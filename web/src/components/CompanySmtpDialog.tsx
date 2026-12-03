@@ -26,6 +26,6 @@ export function CompanySmtpDialog({company,onClose,isActive=false}:{company:{id:
     </fieldset>
     <MailSignatureSection companyId={company.id} />
     {isActive?<><p className="text-sm"><Link href="/settings/api" className="font-semibold text-emerald-300 underline">{t('api.recognitionMoved')}</Link></p><DocumentInboxSection /></>:<p className="text-xs text-slate-400">{t('docs.settingsActiveOnly')}</p>}
-    <div className="flex justify-end gap-3"><button type="button" disabled={busy} onClick={onClose} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800">{t('common.close')}</button><button disabled={loading||busy} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40">{busy?t('companies.saving'):t('common.save')}</button></div>
+    <div className="flex justify-end gap-3"><button type="button" disabled={busy} onClick={onClose} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-colors">{t('common.close')}</button><button disabled={loading||busy} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{busy?t('companies.saving'):t('common.save')}</button></div>
   </form></div>;
 }

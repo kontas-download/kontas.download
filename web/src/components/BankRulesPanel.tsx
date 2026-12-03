@@ -4,8 +4,8 @@ import { useI18n } from '@/lib/i18n/client';
 
 interface Rule { direction: 'IN' | 'OUT' | 'ANY'; party: string; details: string; account: string; active: boolean }
 interface Change { id: number; date: string; sum: number; clientName: string; bankFrom: string; bankTo: string; counterFrom: string; counterTo: string }
-const field = 'h-9 w-full rounded border border-slate-700 bg-slate-950 px-2 text-sm text-slate-100';
-const button = 'px-3 py-2 rounded border border-slate-700 text-sm disabled:opacity-50';
+const field = 'h-9 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 text-sm text-slate-100';
+const button = 'px-3 py-2 rounded-lg border border-slate-700 text-sm disabled:opacity-50 hover:bg-slate-800 transition-colors';
 
 // Rules for the second account of synchronized bank rows, and their explicit application to rows already imported.
 export function BankRulesPanel({ onApplied }: { onApplied?: () => void }) {
@@ -62,12 +62,12 @@ export function BankRulesPanel({ onApplied }: { onApplied?: () => void }) {
           </table></div>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => edit([...rules, { direction: 'OUT', party: '', details: '', account: '', active: true }])} className={button}>{t('bank.rules.add')}</button>
-            <button type="button" disabled={busy || !dirty} onClick={save} className="px-3 py-2 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold">{t('bank.rules.save')}</button>
+            <button type="button" disabled={busy || !dirty} onClick={save} className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold text-sm transition-colors">{t('bank.rules.save')}</button>
             <button type="button" disabled={busy || dirty} onClick={preview} className={button}>{t('bank.rules.preview')}</button>
           </div>
           {changes && (changes.length === 0 ? <p className="text-slate-400">{t('bank.rules.noChanges')}</p> : <div className="space-y-2">
             <p>{t('bank.rules.changes', { count: changes.length })}</p>
-            <div className="max-h-96 overflow-auto rounded border border-slate-800"><table className="w-full min-w-[640px] text-xs">
+            <div className="max-h-96 overflow-auto rounded-lg border border-slate-800"><table className="w-full min-w-[640px] text-xs">
               <tbody>{changes.map(c => (
                 <tr key={c.id} className="border-b border-slate-800">
                   <td className="whitespace-nowrap p-2">{c.date}</td><td className="whitespace-nowrap p-2 text-right font-mono">{c.sum.toFixed(2)} €</td><td className="p-2">{c.clientName}</td>
@@ -75,7 +75,7 @@ export function BankRulesPanel({ onApplied }: { onApplied?: () => void }) {
                   <td className="p-2"><span className="font-mono">{c.counterFrom === c.counterTo ? c.counterTo : `${c.counterFrom} → ${c.counterTo}`}</span> <span className="text-slate-400">{name(c.counterTo)}</span></td>
                 </tr>))}</tbody>
             </table></div>
-            <button type="button" disabled={busy} onClick={apply} className="px-3 py-2 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold">{t('bank.rules.apply', { count: changes.length })}</button>
+            <button type="button" disabled={busy} onClick={apply} className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold text-sm transition-colors">{t('bank.rules.apply', { count: changes.length })}</button>
           </div>)}
         </>}
       </div>

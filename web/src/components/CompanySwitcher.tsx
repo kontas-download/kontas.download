@@ -115,7 +115,7 @@ export function CompanySwitcher() {
 
       {isOpen && (
         <div className="absolute left-3 right-3 top-full mt-1.5 z-50 bg-slate-900 border border-slate-700 rounded-xl shadow-xl overflow-hidden py-1.5 animate-in fade-in zoom-in-95 duration-100">
-          <div className="px-3 py-1.5 text-xs font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-800">
+          <div className="px-3 py-1.5 text-xs font-semibold text-slate-400 border-b border-slate-800">
             {t('companies.yourCompanies', { count: companies.length })}
           </div>
 

@@ -184,7 +184,7 @@ export function InvoiceDeliveryDialog({
           <button
             onClick={onClose}
             disabled={busy}
-            className="ml-auto rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-semibold text-slate-200 hover:bg-slate-800"
+            className="ml-auto rounded-lg border border-slate-700 px-3 py-1.5 text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-colors"
             aria-label={t('delivery.close')}
           >
             {t('delivery.close')}
@@ -197,7 +197,7 @@ export function InvoiceDeliveryDialog({
 
         <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
           {/* PDF Preview Area */}
-          <div className="flex-1 min-h-[400px] bg-slate-950 flex flex-col relative overflow-hidden">
+          <div className={`flex-1 min-h-[400px] bg-slate-950 flex-col relative overflow-hidden ${compose ? 'hidden md:flex' : 'flex'}`}>
             {loading ? (
               <div className="flex-1 flex items-center justify-center p-8 text-slate-400">
                 <p className="animate-pulse">{t('delivery.generating')}</p>
@@ -262,7 +262,7 @@ export function InvoiceDeliveryDialog({
               <button
                 type="submit"
                 disabled={loading || busy || sent || !configured || !pdfReady}
-                className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40"
+                className="w-full rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors"
               >
                 {busy ? t('delivery.sending') : sent ? t('delivery.sentShort') : t('delivery.send')}
               </button>

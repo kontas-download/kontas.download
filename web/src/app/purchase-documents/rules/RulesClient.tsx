@@ -1,4 +1,5 @@
 'use client';
+import { FileCheck2 } from '@/components/icons';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useI18n } from '@/lib/i18n/client';
@@ -16,7 +17,7 @@ const EMPTY: FormState = { clientId: '', senderPattern: '', debitAccount: '', ta
 
 const control = 'block mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none';
 const label = 'block text-xs font-medium text-slate-400';
-const btn = 'rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40';
+const btn = 'rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40 transition-colors';
 
 // Management of the per-supplier rules that pre-fill the review of received documents.
 export function RulesClient({ clients, accounts }: Props) {
@@ -80,15 +81,15 @@ export function RulesClient({ clients, accounts }: Props) {
   const set = (field: keyof FormState, value: string) => setForm(f => ({ ...f, [field]: value }));
 
   return (
-    <div className="p-4 sm:p-8 max-w-5xl mx-auto space-y-5">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-white">{t('docs.rulesTitle')}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><FileCheck2 className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" aria-hidden />{t('docs.rulesTitle')}</h1>
           <p className="text-sm text-slate-400 max-w-3xl">{t('docs.rulesIntro')}</p>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-4">
           <Link href="/purchase-documents" className="text-sm font-semibold text-emerald-300 underline">{t('docs.rulesBack')}</Link>
-          <button type="button" disabled={busy} onClick={() => start(null)} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-500 disabled:opacity-40">{t('docs.rulesNew')}</button>
+          <button type="button" disabled={busy} onClick={() => start(null)} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{t('docs.rulesNew')}</button>
         </div>
       </div>
 
@@ -150,20 +151,20 @@ export function RulesClient({ clients, accounts }: Props) {
           </fieldset>
           <div className="flex justify-end gap-3">
             <button type="button" disabled={busy} onClick={() => setEditing(null)} className={btn}>{t('common.cancel')}</button>
-            <button type="button" disabled={busy} onClick={() => { void save(); }} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40">{t('common.save')}</button>
+            <button type="button" disabled={busy} onClick={() => { void save(); }} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{t('common.save')}</button>
           </div>
         </section>
       )}
 
       <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
-        <table className="w-full text-left text-xs text-slate-200">
-          <thead className="bg-slate-950/80 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+        <table className="cards w-full text-left text-xs text-slate-200">
+          <thead className="bg-slate-950/80 text-xs text-slate-400 border-b border-slate-800">
             <tr><th className="p-3">{t('docs.ruleColWho')}</th><th className="p-3">{t('docs.ruleColValues')}</th><th className="p-3">{t('docs.ruleColUsed')}</th><th className="p-3 text-center">{t('docs.colActions')}</th></tr>
           </thead>
           <tbody className="divide-y divide-slate-800/60">
             {rules.map(r => (
               <tr key={r.id} className="align-top hover:bg-slate-800/40">
-                <td className="p-3"><div className="font-semibold">{r.name}</div>{r.senderPattern && r.senderPattern !== r.name && <div className="text-[11px] text-slate-400">{r.senderPattern}</div>}{r.notes && <div className="text-[11px] text-slate-500">{r.notes}</div>}</td>
+                <td className="p-3"><div className="font-semibold">{r.name}</div>{r.senderPattern && r.senderPattern !== r.name && <div className="text-xs text-slate-400">{r.senderPattern}</div>}{r.notes && <div className="text-xs text-slate-500">{r.notes}</div>}</td>
                 <td className="p-3">{values(r).map(v => <div key={v}>{v}</div>)}</td>
                 <td className="p-3 whitespace-nowrap">{r.lastUsedAt ? new Date(r.lastUsedAt).toLocaleString(LOCALES[lang], { dateStyle: 'short', timeStyle: 'short' }) : '—'}</td>
                 <td className="p-3"><div className="flex justify-center gap-1.5"><button type="button" disabled={busy} onClick={() => start(r)} className={btn}>{t('common.edit')}</button><button type="button" disabled={busy} onClick={() => { void remove(r); }} className={`${btn} text-rose-300`}>{t('common.delete')}</button></div></td>

@@ -22,8 +22,8 @@ interface Details {
 }
 interface Form { code: string; name: string; category: string; acquisitionDate: string; commissioningDate: string; cost: string; residualValue: string; usefulLifeMonths: string; method: Method; decliningFactor: string; notes: string; reason: string }
 
-const input = 'rounded border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100';
-const btn = 'rounded border border-slate-600 px-3 py-1 text-sm text-slate-100 hover:bg-slate-800 disabled:opacity-50';
+const input = 'rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100';
+const btn = 'rounded-lg border border-slate-700 px-3 py-1 text-sm text-slate-100 hover:bg-slate-800 disabled:opacity-50 transition-colors';
 const blank = (method: Method): Form => ({ code: '', name: '', category: 'COMPUTER', acquisitionDate: '', commissioningDate: '', cost: '', residualValue: '0', usefulLifeMonths: '', method, decliningFactor: '', notes: '', reason: '' });
 
 export function AssetsClient({ initialAssets, initialDefaultMethod, companyId }: { initialAssets: AssetDto[]; initialDefaultMethod: Method; companyId: number }) {
@@ -101,9 +101,9 @@ export function AssetsClient({ initialAssets, initialDefaultMethod, companyId }:
   );
 
   return (
-    <div className="p-4 sm:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2"><Package className="w-6 h-6 text-emerald-400" /><span>{t('assets.title')}</span></h1>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><Package className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" /><span>{t('assets.title')}</span></h1>
         <p className="text-sm text-slate-400 mt-1">{t('assets.subtitle')}</p>
       </header>
       {error && <div role="alert" className="rounded-lg border border-rose-700 bg-rose-950/30 p-3 text-sm text-rose-200">{error}</div>}
@@ -150,7 +150,7 @@ export function AssetsClient({ initialAssets, initialDefaultMethod, companyId }:
           </div>
         )}
         {assets.length === 0 ? <p className="text-sm text-slate-400">{t('assets.empty')}</p> : (
-          <div className="overflow-x-auto"><table className="w-full text-sm text-slate-300">
+          <div className="overflow-x-auto"><table className="cards w-full text-sm text-slate-300">
             <thead className="text-left text-slate-400"><tr>
               <th className="py-1 px-2">{t('assets.code')}</th><th className="py-1 px-2">{t('assets.name')}</th><th className="py-1 px-2">{t('assets.category')}</th>
               <th className="py-1 px-2 text-right">{t('assets.cost')}</th><th className="py-1 px-2 text-right">{t('assets.accumulated')}</th><th className="py-1 px-2 text-right">{t('assets.bookValue')}</th>
@@ -193,7 +193,7 @@ export function AssetsClient({ initialAssets, initialDefaultMethod, companyId }:
           {detail.postings.length > 0 && (
             <div className="space-y-1">
               <h3 className="font-semibold text-white text-sm">{t('assets.postings')}</h3>
-              <div className="overflow-x-auto"><table className="w-full text-xs text-slate-300">
+              <div className="overflow-x-auto"><table className="cards w-full text-xs text-slate-300">
                 <thead className="text-left text-slate-400"><tr><th className="py-1 px-2">{t('assets.period')}</th><th className="py-1 px-2 text-right">{t('assets.amount')}</th><th className="py-1 px-2 text-right">{t('assets.bookValue')}</th></tr></thead>
                 <tbody>{detail.postings.map(p => (
                   <tr key={p.id} className="border-t border-slate-800"><td className="py-1 px-2">{p.period}{p.kind === 'DEPRECIATION' ? '' : ` · ${p.kind}`}</td><td className="py-1 px-2 text-right font-mono">{money(p.amount)}</td><td className="py-1 px-2 text-right font-mono">{money(p.bookValueAfter)}</td></tr>))}</tbody>
@@ -203,7 +203,7 @@ export function AssetsClient({ initialAssets, initialDefaultMethod, companyId }:
           {detail.changes.length > 0 && (
             <div className="space-y-1">
               <h3 className="font-semibold text-white text-sm">{t('assets.changeLog')}</h3>
-              <div className="overflow-x-auto"><table className="w-full text-xs text-slate-300">
+              <div className="overflow-x-auto"><table className="cards w-full text-xs text-slate-300">
                 <thead className="text-left text-slate-400"><tr><th className="py-1 px-2">{t('assets.logDate')}</th><th className="py-1 px-2">{t('assets.logField')}</th><th className="py-1 px-2">{t('assets.logOld')}</th><th className="py-1 px-2">{t('assets.logNew')}</th><th className="py-1 px-2">{t('assets.logReason')}</th><th className="py-1 px-2">{t('assets.logBy')}</th></tr></thead>
                 <tbody>{detail.changes.map(c => (
                   <tr key={c.id} className="border-t border-slate-800"><td className="py-1 px-2">{date(c.createdAt)}</td><td className="py-1 px-2">{c.field}</td><td className="py-1 px-2">{c.oldValue}</td><td className="py-1 px-2">{c.newValue}</td><td className="py-1 px-2">{c.reason}</td><td className="py-1 px-2">{c.actorName}</td></tr>))}</tbody>

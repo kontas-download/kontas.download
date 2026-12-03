@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/i18n/translate';
 import React, { useEffect, useState, useMemo } from 'react';
 import { SuggestionLists } from '@/components/SuggestionLists';
 import type { PurchaseCatalogItem, Suggestions } from '@/lib/suggestions';
@@ -15,7 +16,6 @@ import {
   AlertCircle,
   Filter,
   RotateCcw,
-  Calendar,
   Paperclip
 } from '@/components/icons';
 import { getNextDocumentNumber } from '@/lib/numbering';
@@ -34,10 +34,10 @@ const EMPTY_EXTRAS = { paidBy: '', paidByName: '', reimbursedAt: '', evidenceTyp
 
 // Shared classes of the create/edit modal.
 const fieldCls = 'w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-emerald-500';
-const cellCls = 'w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500';
+const cellCls = 'w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500';
 const numCellCls = `${cellCls} text-right font-mono [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`;
-const sectionHeadingCls = 'text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-800 pb-1';
-const helpCls = 'block mt-1 text-[11px] font-normal text-slate-500';
+const sectionHeadingCls = 'text-xs font-bold text-slate-400 border-b border-slate-800 pb-1';
+const helpCls = 'block mt-1 text-xs font-normal text-slate-500';
 const itemGridCls = 'sm:grid-cols-[minmax(0,1fr)_5.5rem_7rem_5rem_6.5rem_2rem]';
 
 export function PurchasesClient({ 
@@ -331,13 +331,13 @@ export function PurchasesClient({
   const formTotal = formSubtotal + formVat;
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
-      <SuggestionLists lists={{ 'sug-purchase-series': suggest.purchaseSeries, 'sug-purchase-items': catalog.map(c => ({ value: c.name, label: '€' + c.price.toFixed(2) + (c.code ? ' · ' + c.code : '') })) }} />
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
+      <SuggestionLists lists={{ 'sug-purchase-series': suggest.purchaseSeries, 'sug-purchase-items': catalog.map(c => ({ value: c.name, label: formatMoney(lang, c.price) + (c.code ? ' · ' + c.code : '') })) }} />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <ShoppingCart className="w-6 h-6 text-rose-400" />
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center">
+            <ShoppingCart className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" />
             <span>{t('purchases.title')}</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">
@@ -346,7 +346,7 @@ export function PurchasesClient({
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors shadow-sm self-start"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors self-start"
         >
           <Plus className="w-4 h-4" />
           <span>{t('purchases.addNew')}</span>
@@ -411,7 +411,7 @@ export function PurchasesClient({
               <Filter className="w-3.5 h-3.5" />
               <span>{t('purchases.filters')}</span>
               {activeFiltersCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center">
+                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 text-xs font-bold flex items-center justify-center">
                   {activeFiltersCount}
                 </span>
               )}
@@ -479,14 +479,14 @@ export function PurchasesClient({
         )}
 
         {/* Live Filter Summary Strip */}
-        <div className="flex flex-wrap items-center justify-between text-xs pt-2 border-t border-slate-800/60 text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-slate-800/60 text-slate-400">
           <div>
             {t('purchases.found', { shown: filteredAndSorted.length, total: purchases.length })}
           </div>
-          <div className="flex items-center gap-4 font-mono">
-            <span>{t('purchases.exVat')}: <strong className="text-slate-200">€{num(totals.withoutVat)}</strong></span>
-            <span>{t('purchases.vat')}: <strong className="text-slate-200">€{num(totals.vat)}</strong></span>
-            <span>{t('purchases.incVat')}: <strong className="text-rose-400 text-sm font-bold">€{num(totals.withVat)}</strong></span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono">
+            <span>{t('purchases.exVat')}: <strong className="text-slate-200">{formatMoney(lang, totals.withoutVat)}</strong></span>
+            <span>{t('purchases.vat')}: <strong className="text-slate-200">{formatMoney(lang, totals.vat)}</strong></span>
+            <span>{t('purchases.incVat')}: <strong className="text-rose-400 text-sm font-bold">{formatMoney(lang, totals.withVat)}</strong></span>
           </div>
         </div>
       </div>
@@ -496,8 +496,8 @@ export function PurchasesClient({
       {/* Table */}
       <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="text-[11px] uppercase bg-slate-950/80 text-slate-400 border-b border-slate-800 tracking-wider">
+          <table className="cards w-full text-left text-xs">
+            <thead className="text-xs bg-slate-950/80 text-slate-400 border-b border-slate-800">
               <tr>
                 <SortableTh field="document" currentField={sortField} currentDirection={sortDirection} onSort={handleSort}>
                   {t('purchases.document')}
@@ -528,9 +528,8 @@ export function PurchasesClient({
                     <span className="text-slate-400 mr-1">{p.series}</span>
                     <span>{p.number}</span>
                   </td>
-                  <td className="py-2.5 px-3 text-slate-300 font-sans text-xs">
+                  <td className="py-2.5 px-3 text-slate-300 font-sans text-xs whitespace-nowrap">
                     <div className="flex items-center gap-1.5">
-                      <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                       <span>{p.purchaseDate}</span>
                     </div>
                   </td>
@@ -539,28 +538,28 @@ export function PurchasesClient({
                       {p.clientName || '—'}
                     </div>
                     {p.clientCode && (
-                      <div className="text-[10px] text-slate-400 font-mono">{t('purchases.codeLabel', { code: p.clientCode })}</div>
+                      <div className="text-xs text-slate-400 font-mono">{t('purchases.codeLabel', { code: p.clientCode })}</div>
                     )}
-                    {p.paidBy === 'PERSON' && <div className={`text-[10px] font-sans ${p.reimbursedAt ? 'text-emerald-400' : 'text-amber-300'}`}>{p.reimbursedAt ? t('docs.reimbursedOn', { name: p.paidByName, date: p.reimbursedAt }) : t('docs.paidByPersonOwed', { name: p.paidByName })}</div>}
-                    {p.evidenceType === 'RECEIPT' && <div className="text-[10px] text-slate-400 font-sans">{t('docs.evidenceReceipt')}</div>}
+                    {p.paidBy === 'PERSON' && <div className={`text-xs font-sans ${p.reimbursedAt ? 'text-emerald-400' : 'text-amber-300'}`}>{p.reimbursedAt ? t('docs.reimbursedOn', { name: p.paidByName, date: p.reimbursedAt }) : t('docs.paidByPersonOwed', { name: p.paidByName })}</div>}
+                    {p.evidenceType === 'RECEIPT' && <div className="text-xs text-slate-400 font-sans">{t('docs.evidenceReceipt')}</div>}
                   </td>
                   <td className="py-2.5 px-3 text-right text-slate-300">
-                    €{Number(p.sumWithoutVat || 0).toFixed(2)}
+                    {formatMoney(lang, Number(p.sumWithoutVat || 0))}
                   </td>
                   <td className="py-2.5 px-3 text-right text-slate-400">
-                    €{Number(p.vat || 0).toFixed(2)}
+                    {formatMoney(lang, Number(p.vat || 0))}
                   </td>
                   <td className="py-2.5 px-3 text-right font-bold text-rose-400 text-sm">
-                    €{Number(p.sumWithVat || 0).toFixed(2)}
+                    {formatMoney(lang, Number(p.sumWithVat || 0))}
                   </td>
                   <td className="py-2.5 px-3 text-center">
                     <div className="flex items-center justify-center gap-1">
-                      {(p.originalsCount ?? 0) > 1 && <span className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 bg-emerald-950 border border-emerald-800" title={p.hasPaymentReceipt ? t('purchases.originalsInvoiceReceipt') : t('purchases.originalsCount', { n: p.originalsCount })} aria-label={p.hasPaymentReceipt ? t('purchases.originalsInvoiceReceipt') : t('purchases.originalsCount', { n: p.originalsCount })}><Paperclip className="w-3 h-3" />{p.originalsCount}</span>}
-                      {(p.documents?.length ? p.documents : p.documentId ? [{ id: p.documentId, role: 'PRIMARY' }] : []).map((d: { id: number; role: string }, i: number) => <a key={d.id} href={`/api/purchase-documents/${d.id}/file`} target="_blank" rel="noreferrer" className="px-1.5 py-0.5 hover:bg-slate-800 rounded text-[10px] font-bold text-sky-300" title={`${t('docs.openOriginal')} · ${t(`docs.role_${d.role}`)}`}>{i === 0 ? t('docs.originalShort') : ''}{i === 0 && (p.documents?.length ?? 0) > 1 ? ' · ' : ''}{(p.documents?.length ?? 0) > 1 ? t(`docs.roleShort_${d.role}`) : ''}</a>)}
+                      {(p.originalsCount ?? 0) > 1 && <span className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-xs font-bold text-emerald-300 bg-emerald-950 border border-emerald-800" title={p.hasPaymentReceipt ? t('purchases.originalsInvoiceReceipt') : t('purchases.originalsCount', { n: p.originalsCount })} aria-label={p.hasPaymentReceipt ? t('purchases.originalsInvoiceReceipt') : t('purchases.originalsCount', { n: p.originalsCount })}><Paperclip className="w-3 h-3" />{p.originalsCount}</span>}
+                      {(p.documents?.length ? p.documents : p.documentId ? [{ id: p.documentId, role: 'PRIMARY' }] : []).map((d: { id: number; role: string }, i: number) => <a key={d.id} href={`/api/purchase-documents/${d.id}/file`} target="_blank" rel="noreferrer" className="px-1.5 py-0.5 hover:bg-slate-800 rounded text-xs font-bold text-sky-300" title={`${t('docs.openOriginal')} · ${t(`docs.role_${d.role}`)}`}>{i === 0 ? t('docs.originalShort') : ''}{i === 0 && (p.documents?.length ?? 0) > 1 ? ' · ' : ''}{(p.documents?.length ?? 0) > 1 ? t(`docs.roleShort_${d.role}`) : ''}</a>)}
                       {p.docType !== 'KS' && p.paidBy !== 'PERSON' && (
                         <button
                           onClick={() => setBankOpenId(bankOpenId === p.id ? null : p.id)}
-                          className="px-1.5 py-0.5 hover:bg-slate-800 rounded text-[10px] font-bold text-sky-300 transition-colors"
+                          className="px-1.5 py-0.5 hover:bg-slate-800 rounded text-xs font-bold text-sky-300 transition-colors"
                           title={t('bank.pm.rowTitle')}
                         >
                           {t('bank.pm.rowButton')}
@@ -569,7 +568,7 @@ export function PurchasesClient({
                       {p.docType !== 'KS' && (
                         <button
                           onClick={() => setCreditPurchase(p)}
-                          className="px-1.5 py-0.5 hover:bg-slate-800 rounded text-[10px] font-bold text-amber-400 transition-colors"
+                          className="px-1.5 py-0.5 hover:bg-slate-800 rounded text-xs font-bold text-amber-400 transition-colors"
                           title={t('purchases.creditTitle')}
                         >
                           KS
@@ -623,7 +622,7 @@ export function PurchasesClient({
           <div className="bg-slate-900 border border-slate-800 rounded-2xl max-w-4xl w-full shadow-2xl text-slate-100 max-h-[92vh] flex flex-col">
             <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-slate-800">
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                <ShoppingCart className="w-5 h-5 text-rose-400" />
+                <ShoppingCart className="w-5 h-5 text-emerald-400" />
                 <span>{editingPurchase ? t('purchases.editTitle') : t('purchases.newTitle')}</span>
               </h3>
               <button
@@ -720,7 +719,7 @@ export function PurchasesClient({
                 {/* Items */}
                 <section className="space-y-3">
                   <div className="flex items-center justify-between border-b border-slate-800 pb-1">
-                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">{t('purchases.itemsHeading')}</h4>
+                    <h4 className="text-xs font-bold text-slate-400">{t('purchases.itemsHeading')}</h4>
                     <button
                       type="button"
                       onClick={handleAddItemRow}
@@ -731,7 +730,7 @@ export function PurchasesClient({
                     </button>
                   </div>
 
-                  <div className={`hidden sm:grid ${itemGridCls} gap-2 px-2 text-[11px] font-semibold text-slate-400`}>
+                  <div className={`hidden sm:grid ${itemGridCls} gap-2 px-2 text-xs font-semibold text-slate-400`}>
                     <span>{t('purchases.colName')}</span>
                     <span className="text-right">{t('purchases.colQty')}</span>
                     <span className="text-right">{t('purchases.colPrice')}</span>
@@ -759,7 +758,7 @@ export function PurchasesClient({
                             />
                           </div>
                           <label className="block">
-                            <span className="sm:hidden text-[11px] text-slate-500">{t('purchases.colQty')}</span>
+                            <span className="sm:hidden text-xs text-slate-500">{t('purchases.colQty')}</span>
                             <input
                               type="number"
                               min="0.01"
@@ -770,7 +769,7 @@ export function PurchasesClient({
                             />
                           </label>
                           <label className="block">
-                            <span className="sm:hidden text-[11px] text-slate-500">{t('purchases.colPrice')}</span>
+                            <span className="sm:hidden text-xs text-slate-500">{t('purchases.colPrice')}</span>
                             <input
                               type="number"
                               min="0"
@@ -781,7 +780,7 @@ export function PurchasesClient({
                             />
                           </label>
                           <label className="block">
-                            <span className="sm:hidden text-[11px] text-slate-500">{t('purchases.colVat')}</span>
+                            <span className="sm:hidden text-xs text-slate-500">{t('purchases.colVat')}</span>
                             <select
                               value={it.vatRate}
                               onChange={(e) => handleItemChange(idx, 'vatRate', parseInt(e.target.value, 10))}
@@ -795,8 +794,8 @@ export function PurchasesClient({
                             </select>
                           </label>
                           <div className="flex items-center justify-between sm:justify-end gap-2 pb-1.5 sm:pb-0">
-                            <span className="sm:hidden text-[11px] text-slate-500">{t('purchases.colSum')}</span>
-                            <span className="text-right font-mono font-semibold text-rose-400 text-xs whitespace-nowrap">€{rowWithVat.toFixed(2)}</span>
+                            <span className="sm:hidden text-xs text-slate-500">{t('purchases.colSum')}</span>
+                            <span className="text-right font-mono font-semibold text-rose-400 text-xs whitespace-nowrap">{formatMoney(lang, rowWithVat)}</span>
                           </div>
                           <div className="col-span-2 sm:col-span-1 flex justify-end">
                             {formData.items.length > 1 && (
@@ -876,15 +875,15 @@ export function PurchasesClient({
                   <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1 w-full sm:w-64">
                     <div className="flex justify-between text-slate-400">
                       <span>{t('purchases.exVat')}:</span>
-                      <span className="font-mono text-slate-200">€{formSubtotal.toFixed(2)}</span>
+                      <span className="font-mono text-slate-200">{formatMoney(lang, formSubtotal)}</span>
                     </div>
                     <div className="flex justify-between text-slate-400">
                       <span>{t('purchases.vat')}:</span>
-                      <span className="font-mono text-slate-200">€{formVat.toFixed(2)}</span>
+                      <span className="font-mono text-slate-200">{formatMoney(lang, formVat)}</span>
                     </div>
                     <div className="flex justify-between text-white font-bold text-sm border-t border-slate-800 pt-1">
                       <span>{t('purchases.grandTotal')}</span>
-                      <span className="font-mono text-rose-400">€{formTotal.toFixed(2)}</span>
+                      <span className="font-mono text-rose-400">{formatMoney(lang, formTotal)}</span>
                     </div>
                   </div>
                 </div>
@@ -901,7 +900,7 @@ export function PurchasesClient({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg disabled:opacity-50"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg disabled:opacity-50 transition-colors"
                 >
                   {submitting ? t('purchases.saving') : (editingPurchase ? t('purchases.save') : t('purchases.addPurchase'))}
                 </button>

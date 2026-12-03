@@ -1,5 +1,6 @@
 'use client';
 
+import { Bot } from '@/components/icons';
 import { useState } from 'react';
 import Link from 'next/link';
 import { AlertCircle, Check, RotateCcw } from '@/components/icons';
@@ -54,9 +55,9 @@ export function AutomationClient({ settings: initial, runs: initialRuns, templat
   const days = [1, 2, 3, 4, 5, 6, 7];
 
   return (
-    <div className="p-8 max-w-5xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight text-white">{t('automation.title')}</h1>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><Bot className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" aria-hidden />{t('automation.title')}</h1>
         <p className="mt-1 text-sm text-slate-400">{t('automation.subtitle')}</p>
       </header>
       {!smtpReady && <div role="alert" className="flex items-center gap-2 rounded-lg border border-amber-800 bg-amber-950/40 px-3 py-2 text-sm text-amber-300"><AlertCircle className="w-4 h-4 shrink-0" aria-hidden />{t('automation.smtpMissing')}</div>}
@@ -86,8 +87,8 @@ export function AutomationClient({ settings: initial, runs: initialRuns, templat
 
       {admin && (
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={save} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"><Check className="w-4 h-4" aria-hidden />{t('automation.save')}</button>
-          <button type="button" disabled={busy} onClick={runNow} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-50"><RotateCcw className="w-4 h-4" aria-hidden />{busy ? t('automation.running') : t('automation.runNow')}</button>
+          <button type="button" disabled={busy} onClick={save} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors"><Check className="w-4 h-4" aria-hidden />{t('automation.save')}</button>
+          <button type="button" disabled={busy} onClick={runNow} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-50 transition-colors"><RotateCcw className="w-4 h-4" aria-hidden />{busy ? t('automation.running') : t('automation.runNow')}</button>
         </div>
       )}
       <p className="text-xs text-slate-500">{t('automation.scheduleNote')}</p>
@@ -102,7 +103,7 @@ export function AutomationClient({ settings: initial, runs: initialRuns, templat
                   <summary className="cursor-pointer">
                     <span className="font-mono text-xs text-slate-500">{r.createdAt.slice(0, 16).replace('T', ' ')}</span>
                     <span className="ml-2 text-slate-200">{t(`automation.job_${r.job}`)}</span>
-                    <span className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-bold ${r.status === 'OK' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-950/60 text-rose-300'}`}>{r.status === 'OK' ? t('automation.ok', { count: r.details.length }) : t('automation.error')}</span>
+                    <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-bold ${r.status === 'OK' ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-950/60 text-rose-300'}`}>{r.status === 'OK' ? t('automation.ok', { count: r.details.length }) : t('automation.error')}</span>
                     <span className="ml-2 text-xs text-slate-500">{t(`automation.trigger_${r.trigger}`)}</span>
                   </summary>
                   {r.message && <p className="mt-1 text-xs text-rose-300">{r.message}</p>}

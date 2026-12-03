@@ -58,8 +58,8 @@ function CredentialCard({ provider, titleKey, introKey, userKey, initial }: { pr
       {cred.lastCheckedAt && <p className="text-xs text-slate-500">{t('api.lastChecked', { at: cred.lastCheckedAt })}</p>}
       {cred.lastError && <p className="text-xs text-rose-300">{t('api.lastError', { error: cred.lastError })}</p>}
       <div className="flex flex-wrap gap-3">
-        <button disabled={busy} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40">{busy ? t('api.saving') : t('api.save')}</button>
-        {(cred.username || cred.hasSecret) && <button type="button" disabled={busy} onClick={() => void send('DELETE', undefined, t('api.removed'))} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-rose-300 hover:bg-slate-800 disabled:opacity-40">{t('api.remove')}</button>}
+        <button disabled={busy} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{busy ? t('api.saving') : t('api.save')}</button>
+        {(cred.username || cred.hasSecret) && <button type="button" disabled={busy} onClick={() => void send('DELETE', undefined, t('api.removed'))} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-rose-300 hover:bg-slate-800 disabled:opacity-40 transition-colors">{t('api.remove')}</button>}
       </div>
     </form>
   </section>;
@@ -100,7 +100,7 @@ function BaseUrlCard({ initial, effective, admin }: { initial: string; effective
         <input type="url" value={value} disabled={!admin || busy} onChange={e => setValue(e.target.value)} placeholder="https://apskaita.example.lt" className={`${input} disabled:opacity-50`} />
       </label>
       <p className="text-xs text-slate-500">{t('api.baseEffective', { url: shown || t('api.baseNone') })}</p>
-      {admin ? <button disabled={busy} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40">{busy ? t('api.saving') : t('api.save')}</button> : <p className="text-xs text-slate-500">{t('api.baseAdminOnly')}</p>}
+      {admin ? <button disabled={busy} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{busy ? t('api.saving') : t('api.save')}</button> : <p className="text-xs text-slate-500">{t('api.baseAdminOnly')}</p>}
     </form>
   </section>;
 }

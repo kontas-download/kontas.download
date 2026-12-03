@@ -97,12 +97,12 @@ export function ReconciliationClient({ company, clients }: Props) {
   const currentClient = clients.find(c => c.id.toString() === selectedClientId);
 
   return (
-    <div className="p-8 max-w-5xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <FileCheck2 className="w-6 h-6 text-emerald-400" />
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+            <FileCheck2 className="w-6 h-6 shrink-0 text-emerald-400" />
             <span>{t('reconciliation.title')}</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">
@@ -225,7 +225,7 @@ export function ReconciliationClient({ company, clients }: Props) {
                 ))}
                 {data.rows.length === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-6 text-center text-slate-500 font-sans italic">
+                    <td colSpan={6} className="py-6 text-center text-slate-500 font-sans ">
                       {t('reconciliation.empty')}
                     </td>
                   </tr>
@@ -283,7 +283,7 @@ export function ReconciliationClient({ company, clients }: Props) {
                 </>
               )}
             </div>
-            <div className="text-[11px] text-slate-500 italic mt-2">
+            <div className="text-[11px] text-slate-500  mt-2">
               {t('reconciliation.confirmNote')}
             </div>
           </div>

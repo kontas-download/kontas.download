@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/i18n/translate';
 import { usePrintMode } from '@/lib/use-print-mode';
 import React, { useState, useMemo } from 'react';
 import { 
@@ -97,11 +98,11 @@ export function TrialBalanceClient({ initialData }: { initialData: AccountBalanc
   const isBalanced = Math.abs(totals.turnoverDebit - totals.turnoverCredit) < 0.05;
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6 printable-doc">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 printable-doc">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <FileSpreadsheet className="w-6 h-6 text-emerald-400" />
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center">
+            <FileSpreadsheet className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" />
             <span>{t('trialBalance.title')}</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">
@@ -111,7 +112,7 @@ export function TrialBalanceClient({ initialData }: { initialData: AccountBalanc
 
         <button
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold no-print self-start"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-semibold no-print self-start transition-colors"
         >
           <Printer className="w-4 h-4 text-emerald-400" />
           <span>{t('trialBalance.print')}</span>
@@ -124,7 +125,7 @@ export function TrialBalanceClient({ initialData }: { initialData: AccountBalanc
           ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' 
           : 'bg-rose-950/40 border-rose-800/60 text-rose-300'
       }`}>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           {isBalanced ? (
             <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
           ) : (
@@ -135,8 +136,8 @@ export function TrialBalanceClient({ initialData }: { initialData: AccountBalanc
               {isBalanced ? t('trialBalance.balanced') : t('trialBalance.unbalanced')}
             </div>
             <div className="text-xs opacity-80 mt-0.5">
-              {t('trialBalance.debitTurnover')}: €{totals.turnoverDebit.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 })} • 
-              {t('trialBalance.creditTurnover')}: €{totals.turnoverCredit.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              {t('trialBalance.debitTurnover')}: {formatMoney(lang, totals.turnoverDebit)} • 
+              {t('trialBalance.creditTurnover')}: {formatMoney(lang, totals.turnoverCredit)}
             </div>
           </div>
         </div>
@@ -192,7 +193,7 @@ export function TrialBalanceClient({ initialData }: { initialData: AccountBalanc
                 <th colSpan={2} className="py-2 px-3 text-center border-l border-slate-800 text-emerald-400 font-bold">{t('trialBalance.turnover')}</th>
                 <th colSpan={2} className="py-2 px-3 text-center border-l border-slate-800 text-slate-400">{t('trialBalance.closing')}</th>
               </tr>
-              <tr className="border-t border-slate-800/80 text-[11px] text-slate-400">
+              <tr className="border-t border-slate-800/80 text-xs text-slate-400">
                 <SortableTh field="openingDebit" currentField={sortField} currentDirection={sortDirection} onSort={handleSort} align="right" className="border-l border-slate-800">{t('trialBalance.debit')}</SortableTh>
                 <SortableTh field="openingCredit" currentField={sortField} currentDirection={sortDirection} onSort={handleSort} align="right">{t('trialBalance.credit')}</SortableTh>
                 <SortableTh field="turnoverDebit" currentField={sortField} currentDirection={sortDirection} onSort={handleSort} align="right" className="border-l border-slate-800 font-bold text-slate-300">{t('trialBalance.debit')}</SortableTh>
@@ -209,46 +210,46 @@ export function TrialBalanceClient({ initialData }: { initialData: AccountBalanc
                     {item.name}
                   </td>
                   <td className="py-2 px-3 text-right text-slate-400 border-l border-slate-800/60">
-                    {item.openingDebit > 0 ? `€${item.openingDebit.toFixed(2)}` : '—'}
+                    {item.openingDebit > 0 ? formatMoney(lang, item.openingDebit) : '—'}
                   </td>
                   <td className="py-2 px-3 text-right text-slate-400">
-                    {item.openingCredit > 0 ? `€${item.openingCredit.toFixed(2)}` : '—'}
+                    {item.openingCredit > 0 ? formatMoney(lang, item.openingCredit) : '—'}
                   </td>
                   <td className="py-2 px-3 text-right text-slate-100 font-bold border-l border-slate-800/60">
-                    {item.turnoverDebit > 0 ? `€${item.turnoverDebit.toFixed(2)}` : '—'}
+                    {item.turnoverDebit > 0 ? formatMoney(lang, item.turnoverDebit) : '—'}
                   </td>
                   <td className="py-2 px-3 text-right text-slate-100 font-bold">
-                    {item.turnoverCredit > 0 ? `€${item.turnoverCredit.toFixed(2)}` : '—'}
+                    {item.turnoverCredit > 0 ? formatMoney(lang, item.turnoverCredit) : '—'}
                   </td>
                   <td className="py-2 px-3 text-right text-emerald-400 font-bold border-l border-slate-800/60">
-                    {item.closingDebit > 0 ? `€${item.closingDebit.toFixed(2)}` : '—'}
+                    {item.closingDebit > 0 ? formatMoney(lang, item.closingDebit) : '—'}
                   </td>
                   <td className="py-2 px-3 text-right text-blue-400 font-bold">
-                    {item.closingCredit > 0 ? `€${item.closingCredit.toFixed(2)}` : '—'}
+                    {item.closingCredit > 0 ? formatMoney(lang, item.closingCredit) : '—'}
                   </td>
                 </tr>
               ))}
             </tbody>
             <tfoot className="bg-slate-950 font-mono font-bold text-white border-t-2 border-slate-700">
               <tr>
-                <td colSpan={2} className="py-3 px-3 uppercase text-xs">{t('trialBalance.totalLabel')}</td>
+                <td colSpan={2} className="py-3 px-3 text-xs">{t('trialBalance.totalLabel')}</td>
                 <td className="py-3 px-3 text-right text-slate-300 border-l border-slate-800">
-                  €{totals.openingDebit.toFixed(2)}
+                  {formatMoney(lang, totals.openingDebit)}
                 </td>
                 <td className="py-3 px-3 text-right text-slate-300">
-                  €{totals.openingCredit.toFixed(2)}
+                  {formatMoney(lang, totals.openingCredit)}
                 </td>
                 <td className="py-3 px-3 text-right text-emerald-400 text-sm border-l border-slate-800">
-                  €{totals.turnoverDebit.toFixed(2)}
+                  {formatMoney(lang, totals.turnoverDebit)}
                 </td>
                 <td className="py-3 px-3 text-right text-emerald-400 text-sm">
-                  €{totals.turnoverCredit.toFixed(2)}
+                  {formatMoney(lang, totals.turnoverCredit)}
                 </td>
                 <td className="py-3 px-3 text-right text-emerald-400 border-l border-slate-800">
-                  €{totals.closingDebit.toFixed(2)}
+                  {formatMoney(lang, totals.closingDebit)}
                 </td>
                 <td className="py-3 px-3 text-right text-blue-400">
-                  €{totals.closingCredit.toFixed(2)}
+                  {formatMoney(lang, totals.closingCredit)}
                 </td>
               </tr>
             </tfoot>

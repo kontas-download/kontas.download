@@ -1,3 +1,5 @@
+import { LayoutDashboard } from '@/components/icons';
+import { openDocuments } from '@/lib/payments';
 import React from 'react';
 import { requirePageAccess } from '@/lib/access';
 import Link from 'next/link';
@@ -51,12 +53,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   // Recent 8 Sales for this company
   const recentSales = db.prepare(`
-    SELECT id, series, number, saleDate, clientName, clientCode, sumWithVat, statusName, warehouseName
+    SELECT id, series, number, saleDate, clientName, clientCode, sumWithVat, statusName, warehouseName, docType
     FROM Sale
     WHERE companyId = ?
     ORDER BY saleDate DESC, id DESC
     LIMIT 8
   `).all(companyId) as any[];
+
+  // The stored flag is only a hint: the same rule as in the invoice list (paid when nothing is left to collect).
+  const openIds = new Set(openDocuments(db, companyId).filter(d => d.kind === 'SALE').map(d => d.id));
+  for (const s of recentSales) if (s.docType !== 'KS') s.statusName = openIds.has(s.id) ? 'Neapmokėta' : 'Apmokėta';
 
   // Top Clients for this company
   const topClients = db.prepare(`
@@ -112,24 +118,24 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const formatEur = (v: number) => v.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-8">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400 mb-1">
+          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-400 mb-1">
             <Building2 className="w-3.5 h-3.5" />
             <span>{company.name}</span>
             {company.code && <span className="text-slate-500 font-mono">({company.code})</span>}
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">{t('dashboard.title')}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><LayoutDashboard className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" aria-hidden />{t('dashboard.title')}</h1>
           <p className="text-sm text-slate-400 mt-1">
             {t('dashboard.subtitle')}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
             href="/invoices"
-            className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm"
+            className="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors"
           >
             <PlusCircle className="w-4 h-4" />
             <span>{t('dashboard.newInvoice')}</span>
@@ -147,7 +153,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {/* Tax rules registry freshness */}
       <div className={`rounded-xl border p-4 text-sm ${taxRules.overdue.length || taxRules.stale ? 'border-amber-700 bg-amber-950/30 text-amber-200' : 'border-slate-800 bg-slate-900 text-slate-300'}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Scale className="w-4 h-4 text-emerald-400" />
             <span>{taxRules.asOf ? t('rules.asOf', { date: formatDate(lang, taxRules.asOf) }) : t('rules.asOfUnknown')}</span>
           </div>
@@ -163,10 +169,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <p className="-mt-5 text-xs text-slate-500">{period.from || period.to ? t('dashboard.periodShowing', { from: period.from ? formatDate(lang, period.from) : '…', to: period.to ? formatDate(lang, period.to) : '…' }) : t('dashboard.periodShowingAll')}</p>
 
       {/* Metric Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">{t('dashboard.revenue')}</span>
+            <span className="text-xs font-medium text-slate-400">{t('dashboard.revenue')}</span>
             <div className="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
               <TrendingUp className="w-5 h-5" />
             </div>
@@ -184,7 +190,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">{t('dashboard.expenses')}</span>
+            <span className="text-xs font-medium text-slate-400">{t('dashboard.expenses')}</span>
             <div className="w-9 h-9 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center">
               <TrendingDown className="w-5 h-5" />
             </div>
@@ -201,7 +207,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">{t('dashboard.netMargin')}</span>
+            <span className="text-xs font-medium text-slate-400">{t('dashboard.netMargin')}</span>
             <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${
               netIncome >= 0 ? 'bg-emerald-500/10 text-emerald-400' : 'bg-rose-500/10 text-rose-400'
             }`}>
@@ -220,7 +226,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400 uppercase tracking-wider">{t('dashboard.counterpartiesBank')}</span>
+            <span className="text-xs font-medium text-slate-400">{t('dashboard.counterpartiesBank')}</span>
             <div className="w-9 h-9 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
               <Landmark className="w-5 h-5" />
             </div>
@@ -262,9 +268,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <div className="mt-2 text-xs">{t('demo.dashboardHint')}</div>
               </div>
             ) : (
-              <table className="w-full text-left text-sm">
+              <table className="cards w-full text-left text-sm">
                 <thead>
-                  <tr className="text-xs text-slate-400 uppercase tracking-wider border-b border-slate-800">
+                  <tr className="text-xs text-slate-400 border-b border-slate-800">
                     <th className="py-2 px-3">{t('dashboard.colNumber')}</th>
                     <th className="py-2 px-3">{t('common.date')}</th>
                     <th className="py-2 px-3">{t('dashboard.colClient')}</th>
@@ -289,7 +295,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                       </td>
                       <td className="py-2.5 px-3 text-center">
                         {/* Same colours as the invoice list: paid green, unpaid amber. */}
-                        <span className={`inline-block px-2 py-0.5 text-[11px] rounded-full border font-medium ${(inv.statusName || 'Apmokėta') === 'Apmokėta' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/30'}`}>
+                        <span className={`inline-block px-2 py-0.5 text-xs rounded-full border font-medium ${(inv.statusName || 'Apmokėta') === 'Apmokėta' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/30'}`}>
                           {statusLabel(inv.statusName || 'Apmokėta')}
                         </span>
                       </td>

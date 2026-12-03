@@ -1,4 +1,5 @@
 'use client';
+import { formatMoney } from '@/lib/i18n/translate';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -74,13 +75,13 @@ function OriginalViewer({ id, mimeType, fileName, hasVisual }: { id: number; mim
   if (isXml && !hasVisual) {
     return (
       <div className="space-y-2">
-        <a className="inline-block rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800" href={src} target="_blank" rel="noreferrer">{t('docs.openOriginal')}</a>
-        <pre className="h-[70vh] overflow-auto whitespace-pre-wrap break-all rounded-lg border border-slate-800 bg-slate-950 p-3 text-[11px] text-slate-300 lg:h-[calc(100vh-6rem)]">{xmlSource}</pre>
+        <a className="inline-block rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition-colors" href={src} target="_blank" rel="noreferrer">{t('docs.openOriginal')}</a>
+        <pre className="h-[70vh] overflow-auto whitespace-pre-wrap break-all rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs text-slate-300 lg:h-[calc(100vh-6rem)]">{xmlSource}</pre>
       </div>
     );
   }
   if (isXml || mimeType === 'application/pdf') return <iframe title={fileName} src={src} className="h-[70vh] w-full rounded-lg border border-slate-800 bg-white lg:h-[calc(100vh-2rem)] lg:min-h-[70vh]" />;
-  const tool = 'rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800';
+  const tool = 'rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition-colors';
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
@@ -212,7 +213,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
   const flagged = (path: string) => Boolean(errors[path] || serverFields[path] || (preview?.missing[path] && !touched[path]));
   const ring = (path: string) => (flagged(path) ? 'border-amber-500 ring-1 ring-amber-500' : 'border-slate-700');
   const problem = (path: string) => (errors[path] ? t(errors[path].key, errors[path].params) : serverFields[path]);
-  const err = (path: string) => { const text = problem(path); return text ? <span role="alert" className="mt-0.5 block text-[11px] text-amber-300">{text}</span> : null; };
+  const err = (path: string) => { const text = problem(path); return text ? <span role="alert" className="mt-0.5 block text-xs text-amber-300">{text}</span> : null; };
 
   const setLine = (i: number, field: keyof FormLine, value: string) => edit([`lines.${i}.${field}`], f => ({ ...f, lines: f.lines.map((l, j) => (j === i ? { ...l, [field]: value } : l)) }));
   const money = (v: number) => v.toLocaleString(lang === 'lt' ? 'lt-LT' : lang === 'ru' ? 'ru-RU' : 'en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -423,8 +424,8 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
           <h2 className="font-bold text-white">{t('docs.allowOfferTitle', { address: allowOffer.address })}</h2>
           <p className="text-sm text-slate-300">{t('docs.allowOfferBody')}</p>
           <div className="flex gap-3">
-            <button type="button" disabled={busy} onClick={() => { void answerAllow(true); }} className="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-500 disabled:opacity-40">{t('docs.allowOfferYes')}</button>
-            <button type="button" disabled={busy} onClick={() => { void answerAllow(false); }} className="rounded-lg border border-slate-700 px-5 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40">{t('docs.allowOfferNo')}</button>
+            <button type="button" disabled={busy} onClick={() => { void answerAllow(true); }} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{t('docs.allowOfferYes')}</button>
+            <button type="button" disabled={busy} onClick={() => { void answerAllow(false); }} className="rounded-lg border border-slate-700 px-5 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40 transition-colors">{t('docs.allowOfferNo')}</button>
           </div>
         </div>
       </div>
@@ -436,7 +437,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
       <div className="p-4 sm:p-6 max-w-3xl mx-auto space-y-4">
         <p role="status" className="rounded-xl border border-emerald-800 bg-emerald-950/30 p-3 text-sm text-emerald-100">{t('bank.pm.afterConfirm')}</p>
         <PurchaseBankMatches purchaseId={bankPurchaseId} />
-        <button type="button" onClick={goNext} className="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-500">{t('bank.pm.continue')}</button>
+        <button type="button" onClick={goNext} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors">{t('bank.pm.continue')}</button>
       </div>
     );
   }
@@ -451,9 +452,9 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
   const lowQuality = shouldShowLowQualityBanner(preview);
   const nonEur = Boolean(form && form.currency.toUpperCase() !== 'EUR');
   const foreignMode = Boolean(form && isForeign(form));
-  const lineLabel = 'block text-[11px] font-medium text-slate-400';
+  const lineLabel = 'block text-xs font-medium text-slate-400';
   const label = 'block text-xs font-medium text-slate-400';
-  const btn = 'rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40';
+  const btn = 'rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40 transition-colors';
 
   return (
     <div className="p-4 sm:p-6 max-w-[1500px] mx-auto space-y-4">
@@ -461,8 +462,8 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
         <div className="min-w-0">
           <h1 className="text-lg font-bold text-white truncate">{t('docs.reviewTitle')}: {info.fileName}</h1>
           <p className="flex flex-wrap items-center gap-x-1 gap-y-1 text-xs text-slate-400">{t(`docs.status_${info.status}`)}{info.source === 'EMAIL' && info.sender ? ` · ${info.originalSender ? t('docs.originalSender', { sender: info.sender, original: info.originalSender }) : info.sender}` : ''}{info.costEur ? ` · ${t('docs.costApprox', { cost: info.costEur.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 4 }) })}` : ''}</p>
-          {(pairing?.receipt || pairing?.related?.some(d => d.role === 'PAYMENT_RECEIPT')) && <p className="mt-1"><span className="inline-flex items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-[11px] font-bold text-emerald-300"><Paperclip className="h-3 w-3" />{t('docs.pairMerged')}</span></p>}
-          {(pairing?.pairedWithId || info.role === 'PAYMENT_RECEIPT') && !pairing?.receipt && (() => { const inv = pairing?.pairedWithId ?? pairing?.related?.find(d => (d.role ?? 'PRIMARY') === 'PRIMARY')?.id; return inv ? <p className="mt-1"><Link href={`/purchase-documents/${inv}`} className="inline-flex items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-[11px] font-bold text-emerald-300 hover:bg-emerald-900"><Paperclip className="h-3 w-3" />{t('docs.pairIsReceiptOf', { id: inv })}</Link></p> : null; })()}
+          {(pairing?.receipt || pairing?.related?.some(d => d.role === 'PAYMENT_RECEIPT')) && <p className="mt-1"><span className="inline-flex items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-xs font-bold text-emerald-300"><Paperclip className="h-3 w-3" />{t('docs.pairMerged')}</span></p>}
+          {(pairing?.pairedWithId || info.role === 'PAYMENT_RECEIPT') && !pairing?.receipt && (() => { const inv = pairing?.pairedWithId ?? pairing?.related?.find(d => (d.role ?? 'PRIMARY') === 'PRIMARY')?.id; return inv ? <p className="mt-1"><Link href={`/purchase-documents/${inv}`} className="inline-flex items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-xs font-bold text-emerald-300 hover:bg-emerald-900"><Paperclip className="h-3 w-3" />{t('docs.pairIsReceiptOf', { id: inv })}</Link></p> : null; })()}
         </div>
         <div className="flex gap-2">
           <Link href="/purchase-documents" className={btn}>{t('docs.backToList')}</Link>
@@ -471,7 +472,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
         </div>
       </div>
 
-      <p className="hidden text-[11px] text-slate-500 sm:block">{t('docs.shortcutHint')}</p>
+      <p className="hidden text-xs text-slate-500 sm:block">{t('docs.shortcutHint')}</p>
       {!open && <p role="status" className="rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm text-slate-300">{t('docs.alreadyDone')}</p>}
       {info.error && <p role="alert" className="rounded-xl border border-rose-800 bg-rose-950/40 p-3 text-sm text-rose-200">{info.error}</p>}
       {attachNotice && <p role="status" className="rounded-xl border border-emerald-800 bg-emerald-950/30 p-3 text-sm text-emerald-100">{attachNotice}</p>}
@@ -481,18 +482,18 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <strong>{t('docs.pairedTitle')}</strong>
-              <div className="text-[11px] text-emerald-200/80">{[pairing.receipt.fileName, pairing.receipt.supplier, pairing.receipt.gross != null ? `€${money(pairing.receipt.gross)}` : null].filter(Boolean).join(' · ')}</div>
-              <div className="text-[11px] text-emerald-200/80">{t('docs.pairedHint')}</div>
+              <div className="text-xs text-emerald-200/80">{[pairing.receipt.fileName, pairing.receipt.supplier, pairing.receipt.gross != null ? `${money(pairing.receipt.gross)} €` : null].filter(Boolean).join(' · ')}</div>
+              <div className="text-xs text-emerald-200/80">{t('docs.pairedHint')}</div>
             </div>
             <div className="flex gap-2">
               <a href={`/api/purchase-documents/${pairing.receipt.id}/file`} target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-700 px-2.5 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-900">{t('docs.pairedOpen')}</a>
-              <button type="button" disabled={busy} onClick={unpair} className="rounded-lg border border-slate-600 px-2.5 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-800 disabled:opacity-40">{t('docs.unpair')}</button>
+              <button type="button" disabled={busy} onClick={unpair} className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-800 disabled:opacity-40 transition-colors">{t('docs.unpair')}</button>
             </div>
           </div>
         </section>
       )}
       {open && pairing?.pairedWithId && !pairing.receipt && (
-        <p role="note" className="rounded-xl border border-emerald-800 bg-emerald-950/30 p-3 text-sm text-emerald-100">{t('docs.pairBadge')}: <Link href={`/purchase-documents/${pairing.pairedWithId}`} className="font-semibold underline">#{pairing.pairedWithId}</Link> <button type="button" disabled={busy} onClick={unpair} className="ml-2 rounded-lg border border-slate-600 px-2.5 py-1 text-xs font-semibold text-slate-100 hover:bg-slate-800 disabled:opacity-40">{t('docs.unpair')}</button></p>
+        <p role="note" className="rounded-xl border border-emerald-800 bg-emerald-950/30 p-3 text-sm text-emerald-100">{t('docs.pairBadge')}: <Link href={`/purchase-documents/${pairing.pairedWithId}`} className="font-semibold underline">#{pairing.pairedWithId}</Link> <button type="button" disabled={busy} onClick={unpair} className="ml-2 rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-semibold text-slate-100 hover:bg-slate-800 disabled:opacity-40 transition-colors">{t('docs.unpair')}</button></p>
       )}
       {open && pairing?.siblings && pairing.siblings.length > 0 && (
         <section aria-label={t('docs.batchGroup', { n: pairing.siblings.length + 1 })} className="space-y-2 rounded-xl border border-amber-800 bg-amber-950/30 p-3 text-sm text-amber-100">
@@ -502,7 +503,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
               <span className="max-w-[240px] truncate font-semibold" title={s.fileName}>{s.fileName}</span>
               <a href={`/api/purchase-documents/${s.id}/file`} target="_blank" rel="noreferrer" className="rounded-lg border border-amber-700 px-2.5 py-1.5 text-xs font-semibold hover:bg-amber-900">{t('docs.pairOpenFile')}</a>
               <button type="button" disabled={busy} onClick={() => { void pairSibling(s.id, true); }} className="rounded-lg border border-emerald-700 px-2.5 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-900 disabled:opacity-40">{t('docs.siblingIsReceipt')}</button>
-              <button type="button" disabled={busy} onClick={() => { void pairSibling(s.id, false); }} className="rounded-lg border border-slate-600 px-2.5 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-800 disabled:opacity-40">{t('docs.siblingIsMain')}</button>
+              <button type="button" disabled={busy} onClick={() => { void pairSibling(s.id, false); }} className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-800 disabled:opacity-40 transition-colors">{t('docs.siblingIsMain')}</button>
             </div>
           ))}
         </section>
@@ -525,7 +526,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
               <li key={`${d.kind}-${d.id}`}>
                 <span className="font-semibold">{t(d.strength === 'strong' ? 'docs.dupStrong' : 'docs.dupPossible')}</span>{' '}
                 <Link href={d.kind === 'document' ? `/purchase-documents/${d.id}` : '/purchases'} className="underline">{t(d.kind === 'document' ? 'docs.dupInQueue' : 'docs.dupInPurchases', { number: d.number || `#${d.id}` })}</Link>
-                {d.date ? ` · ${d.date}` : ''}{d.gross !== null ? ` · €${money(d.gross)}` : ''}
+                {d.date ? ` · ${d.date}` : ''}{d.gross !== null ? ` · ${money(d.gross)} €` : ''}
               </li>
             ))}
           </ul>
@@ -557,7 +558,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
                 {hits.length > 0 && <p className="text-xs text-sky-200">{t('docs.samePurchaseHint')}</p>}
                 {hits.map(d => (
                   <div key={`p-${d.id}`} className="rounded-lg border border-sky-900 p-2">
-                    <span className="font-semibold">{d.number || `#${d.id}`}</span>{d.date ? ` · ${d.date}` : ''}{d.gross !== null ? ` · €${money(d.gross)}` : ''}{d.evidenceType ? ` · ${t(`docs.purchaseEvidence_${d.evidenceType}`)}` : ''}
+                    <span className="font-semibold">{d.number || `#${d.id}`}</span>{d.date ? ` · ${d.date}` : ''}{d.gross !== null ? ` · ${money(d.gross)} €` : ''}{d.evidenceType ? ` · ${t(`docs.purchaseEvidence_${d.evidenceType}`)}` : ''}
                     {actions(d.id, d.number || `#${d.id}`, d.evidenceType, Boolean(d.promotable))}
                   </div>
                 ))}
@@ -573,7 +574,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
                     {found && found.length === 0 && <p className="text-xs text-sky-200">{t('docs.attachSearchNone')}</p>}
                     {found?.map(p => (
                       <div key={`s-${p.id}`} className="rounded-lg border border-sky-900 p-2">
-                        <span className="font-semibold">{p.number}</span> · {p.date} · {p.supplier || '—'} · €{money(p.gross)}{p.evidenceType ? ` · ${t(`docs.purchaseEvidence_${p.evidenceType}`)}` : ''}
+                        <span className="font-semibold">{p.number}</span> · {p.date} · {p.supplier || '—'} · {formatMoney(lang, p.gross)}{p.evidenceType ? ` · ${t(`docs.purchaseEvidence_${p.evidenceType}`)}` : ''}
                         {actions(p.id, p.number, p.evidenceType, p.evidenceType === 'RECEIPT')}
                       </div>
                     ))}
@@ -611,7 +612,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
             <div className={card}>
               {notice.messageKey && <p className="text-sm text-slate-300">{t(notice.messageKey)}</p>}
               {notice.settingsLink && <p className="text-sm text-amber-200">{t('docs.notReady')} <Link href="/settings/api" className="underline">{t('docs.notReadyLink')}</Link></p>}
-              {recognitionReady && <div><button disabled={busy || recognizingNow} onClick={recognizeAgain} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-500 disabled:opacity-40">{busy || recognizingNow ? t('docs.recognizingShort') : t('docs.recognize')}</button></div>}
+              {recognitionReady && <div><button disabled={busy || recognizingNow} onClick={recognizeAgain} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{busy || recognizingNow ? t('docs.recognizingShort') : t('docs.recognize')}</button></div>}
             </div>
           )}
 
@@ -626,13 +627,13 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
                   {xml.xml.supplier && <p className="text-sm text-slate-200"><span className="text-slate-400">{t('docs.sectionSupplier')}: </span>{xml.xml.supplier.name}{xml.xml.supplier.code ? ` (${xml.xml.supplier.code})` : ''} · {xml.xml.supplier.clientId ? <span className="text-emerald-300">{t('docs.xmlSupplierKnown')}</span> : <span className="text-sky-300">{t('docs.xmlSupplierNew')}</span>}</p>}
                   {xml.xml.invoice && (
                     <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">
-                      <div><dt className="text-[11px] text-slate-400">{xml.xml.kind === 'credit' ? t('docs.xmlKindCredit') : t('docs.number')}</dt><dd className="text-slate-100">{xml.xml.invoice.number}</dd></div>
-                      <div><dt className="text-[11px] text-slate-400">{t('docs.issueDate')}</dt><dd className="text-slate-100">{xml.xml.invoice.issueDate}</dd></div>
-                      <div><dt className="text-[11px] text-slate-400">{t('docs.dueDate')}</dt><dd className="text-slate-100">{xml.xml.invoice.dueDate || '—'}</dd></div>
-                      <div><dt className="text-[11px] text-slate-400">{t('docs.total_net')}</dt><dd className="font-mono text-slate-100">€{money(xml.xml.invoice.net)}</dd></div>
-                      <div><dt className="text-[11px] text-slate-400">{t('docs.total_vat')}</dt><dd className="font-mono text-slate-100">€{money(xml.xml.invoice.vat)}</dd></div>
-                      <div><dt className="text-[11px] text-slate-400">{t('docs.total_gross')}</dt><dd className="font-mono text-slate-100">€{money(xml.xml.invoice.gross)}</dd></div>
-                      <div><dt className="text-[11px] text-slate-400">{t('docs.xmlLines')}</dt><dd className="text-slate-100">{xml.xml.invoice.lines}</dd></div>
+                      <div><dt className="text-xs text-slate-400">{xml.xml.kind === 'credit' ? t('docs.xmlKindCredit') : t('docs.number')}</dt><dd className="text-slate-100">{xml.xml.invoice.number}</dd></div>
+                      <div><dt className="text-xs text-slate-400">{t('docs.issueDate')}</dt><dd className="text-slate-100">{xml.xml.invoice.issueDate}</dd></div>
+                      <div><dt className="text-xs text-slate-400">{t('docs.dueDate')}</dt><dd className="text-slate-100">{xml.xml.invoice.dueDate || '—'}</dd></div>
+                      <div><dt className="text-xs text-slate-400">{t('docs.total_net')}</dt><dd className="font-mono text-slate-100">{formatMoney(lang, xml.xml.invoice.net)}</dd></div>
+                      <div><dt className="text-xs text-slate-400">{t('docs.total_vat')}</dt><dd className="font-mono text-slate-100">{formatMoney(lang, xml.xml.invoice.vat)}</dd></div>
+                      <div><dt className="text-xs text-slate-400">{t('docs.total_gross')}</dt><dd className="font-mono text-slate-100">{formatMoney(lang, xml.xml.invoice.gross)}</dd></div>
+                      <div><dt className="text-xs text-slate-400">{t('docs.xmlLines')}</dt><dd className="text-slate-100">{xml.xml.invoice.lines}</dd></div>
                     </dl>
                   )}
                   {xml.xml.needsSupplier && <label className="flex items-start gap-2 text-sm text-sky-100"><input type="checkbox" className="mt-1 h-4 w-4 accent-emerald-500" checked={xmlOptions.createSupplier} onChange={e => setXmlOptions(o => ({ ...o, createSupplier: e.target.checked }))} /><span>{t('docs.xmlCreateSupplier')}</span></label>}
@@ -642,12 +643,12 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
                     <h2 className="font-bold text-white text-sm">{t('docs.creditOriginal')}</h2>
                     {xml.xml.credit.reference && <p className="text-xs text-slate-300">{t('docs.creditReference', { number: xml.xml.credit.reference.number })}</p>}
                     {xml.xml.credit.original
-                      ? <p className="text-sm text-emerald-300">{(xml.xml.credit.original.series || '') + xml.xml.credit.original.number} · {xml.xml.credit.original.purchaseDate} · €{money(xml.xml.credit.original.sumWithVat)}</p>
+                      ? <p className="text-sm text-emerald-300">{(xml.xml.credit.original.series || '') + xml.xml.credit.original.number} · {xml.xml.credit.original.purchaseDate} · {formatMoney(lang, xml.xml.credit.original.sumWithVat)}</p>
                       : xml.xml.credit.candidates.length > 0 && (
                         <label className={label}>{t('docs.creditOriginalPick')}
                           <select value={xmlOptions.originalId} onChange={e => { void chooseOriginal(e.target.value); }} className={`${control} border-slate-700`}>
                             <option value="">{t('docs.creditOriginalPick')}</option>
-                            {xml.xml.credit.candidates.map(c => <option key={c.id} value={c.id}>{(c.series || '') + c.number} · {c.purchaseDate} · €{money(c.sumWithVat)}</option>)}
+                            {xml.xml.credit.candidates.map(c => <option key={c.id} value={c.id}>{(c.series || '') + c.number} · {c.purchaseDate} · {formatMoney(lang, c.sumWithVat)}</option>)}
                           </select>
                         </label>
                       )}
@@ -659,21 +660,21 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
                     <div className="grid gap-3 sm:grid-cols-2">
                       <label className={label}>{t('docs.deduction')}
                         <input inputMode="decimal" value={xmlOptions.deduction} placeholder={t('docs.deductionDefault')} onChange={e => setXmlOptions(o => ({ ...o, deduction: e.target.value }))} className={`${control} border-slate-700 text-right font-mono`} />
-                        {serverFields.deductionPercent && <span role="alert" className="mt-0.5 block text-[11px] text-amber-300">{serverFields.deductionPercent}</span>}
+                        {serverFields.deductionPercent && <span role="alert" className="mt-0.5 block text-xs text-amber-300">{serverFields.deductionPercent}</span>}
                       </label>
                       <label className={label}>{t('docs.expenseAccount')}
                         <select value={xmlOptions.debitAccount} onChange={e => setXmlOptions(o => ({ ...o, debitAccount: e.target.value, accountSource: 'USER' }))} className={`${control} border-slate-700`}>
                           <option value="">{t('docs.expenseAccountDefault')}</option>
                           {accounts.map(a => <option key={a.code} value={a.code}>{a.code} — {a.name}</option>)}
                         </select>
-                        {xmlOptions.debitAccount && xmlOptions.accountSource === 'HISTORY' && xml.accountHistory && <span className="mt-0.5 block text-[11px] text-emerald-300">{t('docs.accountFromHistory', { number: xml.accountHistory.number, date: xml.accountHistory.date })}</span>}
+                        {xmlOptions.debitAccount && xmlOptions.accountSource === 'HISTORY' && xml.accountHistory && <span className="mt-0.5 block text-xs text-emerald-300">{t('docs.accountFromHistory', { number: xml.accountHistory.number, date: xml.accountHistory.date })}</span>}
                       </label>
                     </div>
                   </section>
                 )}
               </fieldset>
               <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/95 p-3 backdrop-blur">
-                <button type="button" data-review-confirm disabled={!open || busy || !xml.xml.ok || (xml.xml.needsSupplier && !xmlOptions.createSupplier)} onClick={confirmXml} className="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-500 disabled:opacity-40">{busy ? t('docs.saving') : t('docs.confirm')}</button>
+                <button type="button" data-review-confirm disabled={!open || busy || !xml.xml.ok || (xml.xml.needsSupplier && !xmlOptions.createSupplier)} onClick={confirmXml} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{busy ? t('docs.saving') : t('docs.confirm')}</button>
                 <button type="button" disabled={!open || busy} onClick={reject} className={btn}>{t('docs.reject')}</button>
                 <span className="text-xs text-slate-400" aria-live="polite">{xml.xml.ok ? t('docs.readyToConfirm') : t('docs.unresolved', { count: xml.xml.issues.length })}</span>
               </div>
@@ -724,7 +725,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
                       <label className={label}>{t('docs.creditOriginal')}
                         <select value={form.creditOriginalId} onChange={e => edit(['credit.original', 'credit'], f => ({ ...f, creditOriginalId: e.target.value }))} className={`${control} ${ring('credit.original')}`}>
                           <option value="">{t('docs.creditOriginalPick')}</option>
-                          {creditCandidates.map(c => <option key={c.id} value={c.id}>{c.number} · {c.date} · €{money(c.gross)}</option>)}
+                          {creditCandidates.map(c => <option key={c.id} value={c.id}>{c.number} · {c.date} · {formatMoney(lang, c.gross)}</option>)}
                         </select>
                         {err('credit.original')}{err('credit')}
                       </label>
@@ -835,7 +836,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
                             <label className={lineLabel}>{t('docs.assetCode')}<input value={l.assetCode} placeholder={t('docs.assetCodeAuto')} onChange={e => setLine(i, 'assetCode', e.target.value)} className={`${control} border-slate-700`} /></label>
                           </div>
                         )}
-                        {l.assetCreate && <p className="text-[11px] text-slate-400">{t('docs.assetHint')}</p>}
+                        {l.assetCreate && <p className="text-xs text-slate-400">{t('docs.assetHint')}</p>}
                         {err(`lines.${i}.asset`)}
                       </div>
                     )}
@@ -875,8 +876,8 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
                           <div className="flex items-end"><button type="button" disabled={rateBusy} onClick={fetchRate} className="rounded-lg border border-emerald-700 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-950 disabled:opacity-40">{rateBusy ? t('docs.rateFetching') : t('docs.rateFetch')}</button></div>
                         </div>
                         {rateMessage && <p role="status" className="text-xs text-amber-200">{rateMessage}</p>}
-                        {(() => { const eur = eurTotals(form); return eur ? <p className="text-sm text-slate-100">{t('docs.eurAmounts')}: {t('docs.total_net')} €{money(eur.net)} · {t('docs.total_vat')} €{money(eur.vat)} · {t('docs.total_gross')} €{money(eur.gross)}</p> : null; })()}
-                        <p className="text-[11px] text-slate-400">{t('docs.rateRule')}</p>
+                        {(() => { const eur = eurTotals(form); return eur ? <p className="text-sm text-slate-100">{t('docs.eurAmounts')}: {t('docs.total_net')} {formatMoney(lang, eur.net)} · {t('docs.total_vat')} {formatMoney(lang, eur.vat)} · {t('docs.total_gross')} {formatMoney(lang, eur.gross)}</p> : null; })()}
+                        <p className="text-xs text-slate-400">{t('docs.rateRule')}</p>
                       </>
                     )}
                   </div>
@@ -892,9 +893,9 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
                       {accounts.map(a => <option key={a.code} value={a.code}>{a.code} — {a.name}</option>)}
                     </select>
                     {err('debitAccount')}
-                    {form.debitAccount && form.accountSource === 'HISTORY' && form.accountInfo && <span className="mt-0.5 block text-[11px] text-emerald-300">{t('docs.accountFromHistory', { number: form.accountInfo.number || '', date: form.accountInfo.date || '' })}</span>}
-                    {form.debitAccount && form.accountSource === 'RULE' && form.accountInfo && <span className="mt-0.5 block text-[11px] text-emerald-300">{t('docs.accountFromRule', { name: form.accountInfo.ruleName || '' })}</span>}
-                    {form.debitAccount && form.accountSource === 'MODEL' && form.accountInfo && <span className="mt-0.5 block text-[11px] text-sky-300">{t('docs.accountFromModel', { reason: form.accountInfo.reason || '' })}</span>}
+                    {form.debitAccount && form.accountSource === 'HISTORY' && form.accountInfo && <span className="mt-0.5 block text-xs text-emerald-300">{t('docs.accountFromHistory', { number: form.accountInfo.number || '', date: form.accountInfo.date || '' })}</span>}
+                    {form.debitAccount && form.accountSource === 'RULE' && form.accountInfo && <span className="mt-0.5 block text-xs text-emerald-300">{t('docs.accountFromRule', { name: form.accountInfo.ruleName || '' })}</span>}
+                    {form.debitAccount && form.accountSource === 'MODEL' && form.accountInfo && <span className="mt-0.5 block text-xs text-sky-300">{t('docs.accountFromModel', { reason: form.accountInfo.reason || '' })}</span>}
                   </label>
                 </div>
                 {preview.suggestions.debitAccount && form.debitAccount !== preview.suggestions.debitAccount && (
@@ -908,12 +909,12 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
 
           {preview && form && (
             <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/95 p-3 backdrop-blur">
-              <button type="button" data-review-confirm disabled={!open || busy || issueCount > 0 || (Boolean(preview.duplicates.some(d => d.strength === 'strong')) && !notDuplicate)} onClick={confirm} className="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-500 disabled:opacity-40">{busy ? t('docs.saving') : t('docs.confirm')}</button>
+              <button type="button" data-review-confirm disabled={!open || busy || issueCount > 0 || (Boolean(preview.duplicates.some(d => d.strength === 'strong')) && !notDuplicate)} onClick={confirm} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{busy ? t('docs.saving') : t('docs.confirm')}</button>
               <button type="button" disabled={!open || busy} onClick={reject} className={btn}>{t('docs.reject')}</button>
               {recognitionReady && preview.recognized && <button type="button" disabled={!open || busy || recognizingNow} onClick={recognizeAgain} className={btn}>{recognizingNow ? t('docs.recognizingShort') : t('docs.recognizeAgain')}</button>}
               <span className="text-xs text-slate-400" aria-live="polite">{issueCount > 0 ? t('docs.unresolved', { count: issueCount }) : t('docs.readyToConfirm')}</span>
               {open && !form.isCredit && <label className="flex w-full items-start gap-2 text-xs text-slate-300"><input type="checkbox" className="mt-0.5 h-4 w-4 accent-emerald-500" checked={saveRule} disabled={busy} onChange={e => setSaveRule(e.target.checked)} /><span>{t('docs.saveRule')}<span className="block text-slate-500">{t('docs.saveRuleHint')}</span></span></label>}
-              {preview.extracted.totals.gross !== null && <span className="ml-auto text-xs text-slate-400">{t('docs.recognizedTotal')}: €{money(preview.extracted.totals.gross)}</span>}
+              {preview.extracted.totals.gross !== null && <span className="ml-auto text-xs text-slate-400">{t('docs.recognizedTotal')}: {formatMoney(lang, preview.extracted.totals.gross)}</span>}
             </div>
           )}
         </div>

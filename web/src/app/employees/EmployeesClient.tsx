@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/i18n/translate';
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Plus, Search, UserCheck } from '@/components/icons';
@@ -19,17 +20,17 @@ export function EmployeesClient({ employees }: { employees: EmployeeListItem[] }
     return employees.filter(e => (filter === 'all' || (filter === 'active') === e.active)
       && (!q || [e.name, e.personalCode, e.position].some(v => (v || '').toLowerCase().includes(q))));
   }, [employees, query, filter]);
-  const money = (v: number) => '€' + v.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = (v: number) => formatMoney(lang, v);
   const filters: [Filter, string][] = [['active', t('employees.filterActive')], ['inactive', t('employees.filterInactive')], ['all', t('employees.filterAll')]];
 
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-white"><UserCheck className="w-6 h-6 text-emerald-400" aria-hidden />{t('employees.title')}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><UserCheck className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" aria-hidden />{t('employees.title')}</h1>
           <p className="mt-1 text-sm text-slate-400">{t('employees.subtitle')}</p>
         </div>
-        <Link href="/employees/new" className="inline-flex items-center gap-2 self-start rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-500"><Plus className="w-4 h-4" aria-hidden />{t('employees.add')}</Link>
+        <Link href="/employees/new" className="inline-flex items-center gap-2 self-start rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors"><Plus className="w-4 h-4" aria-hidden />{t('employees.add')}</Link>
       </header>
 
       <div className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-slate-900 p-4 sm:flex-row sm:items-center">
@@ -45,8 +46,8 @@ export function EmployeesClient({ employees }: { employees: EmployeeListItem[] }
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-800 bg-slate-950/80 text-[11px] uppercase tracking-wider text-slate-400">
+        <table className="cards w-full text-left text-sm">
+          <thead className="border-b border-slate-800 bg-slate-950/80 text-xs text-slate-400">
             <tr><th className="px-4 py-2.5">{t('employees.colName')}</th><th className="px-4 py-2.5">{t('employees.colPosition')}</th><th className="px-4 py-2.5 text-right">{t('employees.colSalary')}</th><th className="px-4 py-2.5">{t('employees.colStart')}</th><th className="px-4 py-2.5">{t('employees.colStatus')}</th></tr>
           </thead>
           <tbody className="divide-y divide-slate-800/60">
@@ -56,7 +57,7 @@ export function EmployeesClient({ employees }: { employees: EmployeeListItem[] }
                 <td className="px-4 py-3 text-slate-300">{e.position || '–'}</td>
                 <td className="px-4 py-3 text-right font-mono text-slate-200">{money(e.baseSalary)}</td>
                 <td className="px-4 py-3 font-mono text-xs text-slate-400">{e.startDate || '–'}</td>
-                <td className="px-4 py-3"><span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${e.active ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' : 'border-slate-700 bg-slate-800 text-slate-400'}`}>{e.active ? t('employees.active') : t('employees.inactive')}</span></td>
+                <td className="px-4 py-3"><span className={`rounded-full border px-2 py-0.5 text-xs font-bold ${e.active ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400' : 'border-slate-700 bg-slate-800 text-slate-400'}`}>{e.active ? t('employees.active') : t('employees.inactive')}</span></td>
               </tr>
             ))}
             {shown.length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-400">{t('employees.empty')}</td></tr>}

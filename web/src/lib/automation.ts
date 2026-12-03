@@ -253,5 +253,10 @@ export function runAutomation(db: Database.Database, options: { companyId?: numb
 
 export function listAutomationRuns(db: Database.Database, companyId: number, limit = 100) {
   return (db.prepare('SELECT id, job, runDate, status, message, detailsJson, trigger, createdAt FROM AutomationRun WHERE companyId=? ORDER BY id DESC LIMIT ?').all(companyId, limit) as (Row & { detailsJson: string })[])
-    .map(r => ({ ...r, details: JSON.parse(r.detailsJson) as Detail[] }));
+    .map(r => {
+      const stored = JSON.parse(r.detailsJson) as unknown;
+      if (Array.isArray(stored)) return { ...r, details: stored as Detail[] };
+      // Bank synchronization keeps one result object; its summary is in the message (an error message stays an error).
+      return r.status === 'OK' && r.message ? { ...r, message: null, details: [{ text: String(r.message), ok: true }] as Detail[] } : { ...r, details: [] as Detail[] };
+    });
 }

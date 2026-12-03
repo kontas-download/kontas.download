@@ -11,7 +11,7 @@ type HistoryEvent = { id: number; createdAt: string; entity: string; recordId: n
 const SECTIONS = ['clients', 'stock', 'sales', 'purchases', 'journal', 'bank'] as const;
 const PAGE = 50;
 const button = 'px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs disabled:opacity-40';
-const primary = 'px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm disabled:opacity-40';
+const primary = 'px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm disabled:opacity-50 transition-colors';
 
 // Export / import of company data and the company change history. Self-contained: mount it with the company id and name.
 export function CompanyDataPanel({ companyId, companyName }: { companyId: number; companyName: string }) {
@@ -111,7 +111,7 @@ export function CompanyDataPanel({ companyId, companyName }: { companyId: number
         <a href={`/api/companies/${companyId}/export`} className={primary + ' inline-block'}>{t('dataTransfer.exportPackage')}</a>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {SECTIONS.map(s => (
-            <div key={s} className="flex items-center justify-between gap-2 rounded border border-slate-800 px-3 py-2">
+            <div key={s} className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 px-3 py-2">
               <span>{t('dataTransfer.section_' + s)}</span>
               <span className="flex gap-1">
                 <a className={button} href={`/api/export/${s}?format=csv&companyId=${companyId}`}>CSV</a>
@@ -134,7 +134,7 @@ export function CompanyDataPanel({ companyId, companyName }: { companyId: number
           <div className="space-y-2">
             <div className="flex flex-wrap gap-3 items-end">
               <label className="text-xs text-slate-300">{t('dataTransfer.newName')}
-                <input value={newName} placeholder={preview.companyName} maxLength={200} onChange={e => setNewName(e.target.value)} className="block mt-1 rounded border border-slate-700 bg-slate-950 p-2 text-sm" />
+                <input value={newName} placeholder={preview.companyName} maxLength={200} onChange={e => setNewName(e.target.value)} className="block mt-1 rounded-lg border border-slate-700 bg-slate-950 p-2 text-sm" />
               </label>
               <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={allowDuplicate} onChange={e => setAllowDuplicate(e.target.checked)} />{t('dataTransfer.allowDuplicate')}</label>
               <button type="button" disabled={busy || !pkgText} onClick={() => sendPackage(false)} className={button}>{t('dataTransfer.recheck')}</button>
@@ -143,13 +143,13 @@ export function CompanyDataPanel({ companyId, companyName }: { companyId: number
             {Object.keys(preview.counts).length > 0 && (
               <table className="text-xs"><tbody>{Object.entries(preview.counts).filter(([, n]) => n > 0).map(([k, n]) => <tr key={k}><td className="pr-4 text-slate-400">{t('dataTransfer.count_' + k)}</td><td className="text-right">{n}</td></tr>)}</tbody></table>
             )}
-            {preview.problems.length > 0 && <ul className="list-disc pl-5 rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200">{preview.problems.map((p, i) => <li key={i}>{problemText(p)}</li>)}</ul>}
+            {preview.problems.length > 0 && <ul className="list-disc pl-5 rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200">{preview.problems.map((p, i) => <li key={i}>{problemText(p)}</li>)}</ul>}
             {preview.warnings.length > 0 && <ul className="list-disc pl-5 text-slate-400">{preview.warnings.map((p, i) => <li key={i}>{problemText(p)}</li>)}</ul>}
             <button type="button" disabled={blocked} onClick={() => sendPackage(true)} className={primary}>{t('dataTransfer.confirmImport')}</button>
           </div>
         )}
         {preview?.committed && preview.companyId && (
-          <div className="rounded border border-emerald-700 bg-emerald-950/30 p-3 text-emerald-200 space-y-2">
+          <div className="rounded-lg border border-emerald-700 bg-emerald-950/30 p-3 text-emerald-200 space-y-2">
             <p>{t('dataTransfer.imported', { name: preview.companyName })}</p>
             <button type="button" onClick={() => openCompany(preview.companyId!)} className={button}>{t('dataTransfer.openCompany')}</button>
           </div>
@@ -161,7 +161,7 @@ export function CompanyDataPanel({ companyId, companyName }: { companyId: number
         <p className="text-xs text-slate-400">{t('dataTransfer.csvImportNote')}</p>
         <div className="flex flex-wrap gap-3 items-end">
           <label className="text-xs text-slate-300">{t('dataTransfer.csvKind')}
-            <select value={csvKind} onChange={e => { setCsvKind(e.target.value as 'clients' | 'stock'); setCsvPreview(null); setCsvText(''); }} className="block mt-1 rounded border border-slate-700 bg-slate-950 p-2">
+            <select value={csvKind} onChange={e => { setCsvKind(e.target.value as 'clients' | 'stock'); setCsvPreview(null); setCsvText(''); }} className="block mt-1 rounded-lg border border-slate-700 bg-slate-950 p-2">
               <option value="clients">{t('dataTransfer.section_clients')}</option>
               <option value="stock">{t('dataTransfer.section_stock')}</option>
             </select>
@@ -174,7 +174,7 @@ export function CompanyDataPanel({ companyId, companyName }: { companyId: number
           <div className="space-y-2">
             <p>{csvPreview.committed ? t('dataTransfer.csvInserted', { count: csvPreview.inserted }) : t('dataTransfer.csvPreview', { total: csvPreview.total, count: csvPreview.toInsert, skipped: csvPreview.skipped.length })}</p>
             {csvPreview.skipped.length > 0 && <ul className="list-disc pl-5 text-slate-400 text-xs">{csvPreview.skipped.slice(0, 100).map(s => <li key={s.line}>{t(s.reason === 'exists' ? 'dataTransfer.skippedExists' : 'dataTransfer.skippedRepeated', { line: s.line, key: s.key })}</li>)}</ul>}
-            {csvPreview.errors.length > 0 && <ul className="list-disc pl-5 rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-xs">{csvPreview.errors.slice(0, 100).map((e, i) => <li key={i}>{t('dataTransfer.csvError', { line: e.line, message: e.message })}</li>)}</ul>}
+            {csvPreview.errors.length > 0 && <ul className="list-disc pl-5 rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-xs">{csvPreview.errors.slice(0, 100).map((e, i) => <li key={i}>{t('dataTransfer.csvError', { line: e.line, message: e.message })}</li>)}</ul>}
             {!csvPreview.committed && <button type="button" disabled={busy || !csvPreview.ok || csvPreview.toInsert === 0} onClick={() => sendCsv(true)} className={primary}>{t('dataTransfer.csvCommit', { count: csvPreview.toInsert })}</button>}
           </div>
         )}
@@ -183,10 +183,10 @@ export function CompanyDataPanel({ companyId, companyName }: { companyId: number
       <section className="rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-3">
         <h3 className="font-semibold text-white">{t('dataTransfer.historyTitle')}</h3>
         <div className="flex flex-wrap gap-3 items-end">
-          <label className="text-xs text-slate-300">{t('dataTransfer.from')}<input type="date" value={from} onChange={e => { setFrom(e.target.value); setOffset(0); }} className="block mt-1 rounded border border-slate-700 bg-slate-950 p-2" /></label>
-          <label className="text-xs text-slate-300">{t('dataTransfer.to')}<input type="date" value={to} onChange={e => { setTo(e.target.value); setOffset(0); }} className="block mt-1 rounded border border-slate-700 bg-slate-950 p-2" /></label>
+          <label className="text-xs text-slate-300">{t('dataTransfer.from')}<input type="date" value={from} onChange={e => { setFrom(e.target.value); setOffset(0); }} className="block mt-1 rounded-lg border border-slate-700 bg-slate-950 p-2" /></label>
+          <label className="text-xs text-slate-300">{t('dataTransfer.to')}<input type="date" value={to} onChange={e => { setTo(e.target.value); setOffset(0); }} className="block mt-1 rounded-lg border border-slate-700 bg-slate-950 p-2" /></label>
           <label className="text-xs text-slate-300">{t('dataTransfer.entity')}
-            <select value={entity} onChange={e => { setEntity(e.target.value); setOffset(0); }} className="block mt-1 rounded border border-slate-700 bg-slate-950 p-2">
+            <select value={entity} onChange={e => { setEntity(e.target.value); setOffset(0); }} className="block mt-1 rounded-lg border border-slate-700 bg-slate-950 p-2">
               <option value="">{t('dataTransfer.allEntities')}</option>
               {entities.map(e => <option key={e} value={e}>{e}</option>)}
             </select>

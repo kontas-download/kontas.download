@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/i18n/translate';
 import React, { useState, useMemo } from 'react';
 import { 
   Wallet, 
@@ -314,13 +315,13 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
   const formTotalSodra = formData.employees.reduce((acc, emp) => acc + (Number(emp.sodraEmployee) || 0) + (Number(emp.sodraEmployer) || 0), 0);
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <datalist id="sug-employees">{employeesList.map(e => <option key={e.name} value={e.name}>{e.personalCode || ''}</option>)}</datalist>
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Wallet className="w-6 h-6 text-emerald-400" />
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center">
+            <Wallet className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" />
             <span>{t('payroll.title')}</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">
@@ -328,13 +329,13 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 self-start">
-        <Link href="/payrolls/references" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-700 text-slate-200 hover:bg-slate-800 font-bold text-xs transition-colors">
+        <Link href="/payrolls/references" className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-700 text-slate-200 hover:bg-slate-800 font-semibold text-sm transition-colors">
           <BookOpen className="w-4 h-4" />
           <span>{t('payroll.refsLink')}</span>
         </Link>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors shadow-sm"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors"
         >
           <Plus className="w-4 h-4" />
           <span>{t('payroll.new')}</span>
@@ -394,7 +395,7 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
               <Filter className="w-3.5 h-3.5" />
               <span>{t('payroll.filters')}</span>
               {activeFiltersCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center">
+                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 text-xs font-bold flex items-center justify-center">
                   {activeFiltersCount}
                 </span>
               )}
@@ -440,14 +441,14 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
         )}
 
         {/* Live Filter Summary Strip */}
-        <div className="flex flex-wrap items-center justify-between text-xs pt-2 border-t border-slate-800/60 text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-slate-800/60 text-slate-400">
           <div>
             {rich(t('payroll.found', { count: '{count}', total: payrolls.length }), { count: <strong className="text-white font-mono">{filteredAndSorted.length}</strong> })}
           </div>
-          <div className="flex items-center gap-4 font-mono">
-            <span>{t('payroll.sumGross')} <strong className="text-slate-200">€{totals.gross.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
-            <span>{t('payroll.sumGpm')} <strong className="text-slate-400">€{totals.gpm.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
-            <span>{t('payroll.sumNet')} <strong className="text-emerald-400 text-sm font-bold">€{totals.net.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono">
+            <span>{t('payroll.sumGross')} <strong className="text-slate-200">{formatMoney(lang, totals.gross)}</strong></span>
+            <span>{t('payroll.sumGpm')} <strong className="text-slate-400">{formatMoney(lang, totals.gpm)}</strong></span>
+            <span>{t('payroll.sumNet')} <strong className="text-emerald-400 text-sm font-bold">{formatMoney(lang, totals.net)}</strong></span>
           </div>
         </div>
       </div>
@@ -455,8 +456,8 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
       {/* Payrolls Table */}
       <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="text-[11px] uppercase bg-slate-950/80 text-slate-400 border-b border-slate-800 tracking-wider">
+          <table className="cards w-full text-left text-xs">
+            <thead className="text-xs bg-slate-950/80 text-slate-400 border-b border-slate-800">
               <tr>
                 <SortableTh field="period" currentField={sortField} currentDirection={sortDirection} onSort={handleSort}>
                   {t('payroll.colPeriod')}
@@ -482,22 +483,22 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                     <span>{t('payroll.monthShort', { month: String(p.month).padStart(2, '0') })}</span>
                   </td>
                   <td className="py-3 px-3 text-center">
-                    <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300">
+                    <span className="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-xs text-slate-300">
                       {t('payroll.persons', { count: p.empCount || 1 })}
                     </span>
                   </td>
                   <td className="py-3 px-3 text-right text-slate-200">
-                    €{(p.totalGross || p.sumWithVat || 0).toFixed(2)}
+                    {formatMoney(lang, p.totalGross || p.sumWithVat || 0)}
                   </td>
                   <td className="py-3 px-3 text-right font-bold text-emerald-400 text-sm">
-                    €{(p.totalNet || 0).toFixed(2)}
+                    {formatMoney(lang, p.totalNet || 0)}
                   </td>
                   <td className="py-3 px-3 text-center font-sans">
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span className="px-2 py-0.5 rounded-full whitespace-nowrap inline-block text-xs font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                       {t('payroll.statusCalculated')}
                     </span>
                     {p.postedInJournal === 1 && (
-                      <span title={t('payroll.postedInJournalHint')} className="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                      <span title={t('payroll.postedInJournalHint')} className="ml-1 px-2 py-0.5 rounded-full whitespace-nowrap inline-block text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700">
                         {t('payroll.postedInJournal')}
                       </span>
                     )}
@@ -622,8 +623,8 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                 <div className="space-y-2">
                   {formData.employees.map((emp, idx) => (
                     <div key={idx} className="bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-2">
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <div className="basis-full sm:flex-1 sm:basis-0">
                           <input
                             type="text"
                             required
@@ -631,7 +632,7 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                             list="sug-employees"
                             value={emp.employeeName}
                             onChange={(e) => handleEmpFieldChange(idx, 'employeeName', e.target.value)}
-                            className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+                            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
                           />
                         </div>
                         <div className="w-32">
@@ -640,7 +641,7 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                             placeholder={t('payroll.codePlaceholder')}
                             value={emp.employeeCode}
                             onChange={(e) => handleEmpFieldChange(idx, 'employeeCode', e.target.value)}
-                            className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-emerald-500"
+                            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-emerald-500"
                           />
                         </div>
                         <div className="w-24">
@@ -652,7 +653,7 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                             placeholder={t('payroll.grossPlaceholder')}
                             value={emp.grossSalary}
                             onChange={(e) => handleGrossChange(idx, parseFloat(e.target.value) || 0)}
-                            className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100 font-mono text-right focus:outline-none focus:border-emerald-500"
+                            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 font-mono text-right focus:outline-none focus:border-emerald-500"
                           />
                         </div>
                         {formData.employees.length > 1 && (
@@ -667,18 +668,18 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                       </div>
 
                       {/* Tax Breakdown */}
-                      <div className="grid grid-cols-4 gap-2 pt-1 border-t border-slate-900 text-[11px] font-mono">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-slate-900 text-xs font-mono">
                         <div>
-                          <span className="text-slate-500 font-sans">{t('payroll.gpm20', { rate: payrollRules.gpm })}</span> €{emp.gpm.toFixed(2)}
+                          <span className="text-slate-500 font-sans">{t('payroll.gpm20', { rate: payrollRules.gpm })}</span> {formatMoney(lang, emp.gpm)}
                         </div>
                         <div>
-                          <span className="text-slate-500 font-sans">{t('payroll.sodra195', { rate: payrollRules.sodraEmployee })}</span> €{emp.sodraEmployee.toFixed(2)}
+                          <span className="text-slate-500 font-sans">{t('payroll.sodra195', { rate: payrollRules.sodraEmployee })}</span> {formatMoney(lang, emp.sodraEmployee)}
                         </div>
                         <div>
-                          <span className="text-slate-500 font-sans">{t('payroll.employer177', { rate: payrollRules.sodraEmployer })}</span> €{emp.sodraEmployer.toFixed(2)}
+                          <span className="text-slate-500 font-sans">{t('payroll.employer177', { rate: payrollRules.sodraEmployer })}</span> {formatMoney(lang, emp.sodraEmployer)}
                         </div>
                         <div className="text-right font-bold text-emerald-400">
-                          <span className="text-slate-500 font-sans font-normal">{t('payroll.net')}</span> €{emp.netSalary.toFixed(2)}
+                          <span className="text-slate-500 font-sans font-normal">{t('payroll.net')}</span> {formatMoney(lang, emp.netSalary)}
                         </div>
                       </div>
                     </div>
@@ -686,22 +687,22 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                 </div>
 
                 {/* Form Totals */}
-                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 grid grid-cols-4 gap-2 text-center text-xs">
+                <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
                   <div>
                     <div className="text-slate-400">{t('payroll.totalGross')}</div>
-                    <div className="font-bold text-slate-100 font-mono">€{formTotalGross.toFixed(2)}</div>
+                    <div className="font-bold text-slate-100 font-mono">{formatMoney(lang, formTotalGross)}</div>
                   </div>
                   <div>
                     <div className="text-slate-400">{t('payroll.totalGpm', { rate: payrollRules.gpm })}</div>
-                    <div className="font-bold text-slate-300 font-mono">€{formTotalGpm.toFixed(2)}</div>
+                    <div className="font-bold text-slate-300 font-mono">{formatMoney(lang, formTotalGpm)}</div>
                   </div>
                   <div>
                     <div className="text-slate-400">{t('payroll.totalSodra')}</div>
-                    <div className="font-bold text-slate-300 font-mono">€{formTotalSodra.toFixed(2)}</div>
+                    <div className="font-bold text-slate-300 font-mono">{formatMoney(lang, formTotalSodra)}</div>
                   </div>
                   <div>
                     <div className="text-slate-400">{t('payroll.totalNet')}</div>
-                    <div className="font-bold text-emerald-400 font-mono text-sm">€{formTotalNet.toFixed(2)}</div>
+                    <div className="font-bold text-emerald-400 font-mono text-sm">{formatMoney(lang, formTotalNet)}</div>
                   </div>
                 </div>
               </div>
@@ -717,7 +718,7 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg disabled:opacity-50"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg disabled:opacity-50 transition-colors"
                 >
                   {submitting ? t('payroll.saving') : (editingPayroll ? t('payroll.save') : t('payroll.create'))}
                 </button>

@@ -44,10 +44,10 @@ export function PurchaseXmlImport({ companyId, warehouses }: { companyId: number
         <label className="text-xs text-slate-300">{t('purchases.xmlLabel')}
           <input type="file" accept=".xml,text/xml,application/xml" onChange={e => pick(e.target.files?.[0])} className="block mt-1 text-slate-300" />
         </label>
-        {warehouses.length > 0 && <label className="text-xs text-slate-300">{t('purchases.warehouse')}<select value={warehouseName} onChange={e => { setWarehouseName(e.target.value); if (xml) send(false, xml, originalId, e.target.value); }} className="block mt-1 rounded border border-slate-700 bg-slate-950 p-1 text-slate-200"><option value="Pagrindinis">Pagrindinis</option>{warehouses.filter(w => w !== 'Pagrindinis').map(w => <option key={w} value={w}>{w}</option>)}</select><span className="text-slate-400">{t('purchases.warehouseHint')}</span></label>}
-        {preview && <button disabled={busy || blocked} onClick={() => send(true)} className="px-4 py-2 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold">{t('purchases.xmlImport')}</button>}
+        {warehouses.length > 0 && <label className="text-xs text-slate-300">{t('purchases.warehouse')}<select value={warehouseName} onChange={e => { setWarehouseName(e.target.value); if (xml) send(false, xml, originalId, e.target.value); }} className="block mt-1 rounded-lg border border-slate-700 bg-slate-950 p-1 text-slate-200"><option value="Pagrindinis">Pagrindinis</option>{warehouses.filter(w => w !== 'Pagrindinis').map(w => <option key={w} value={w}>{w}</option>)}</select><span className="text-slate-400">{t('purchases.warehouseHint')}</span></label>}
+        {preview && <button disabled={busy || blocked} onClick={() => send(true)} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold text-sm transition-colors">{t('purchases.xmlImport')}</button>}
       </div>
-      {message && <div className="rounded border border-emerald-700 bg-emerald-950/30 p-2 text-emerald-200">{message}</div>}
+      {message && <div className="rounded-lg border border-emerald-700 bg-emerald-950/30 p-2 text-emerald-200">{message}</div>}
       {preview && (
         <div className="space-y-2">
           {preview.invoice && <div>{preview.kind === 'credit' ? t('purchases.xmlCredit') : t('purchases.xmlInvoice')} <strong>{preview.invoice.number}</strong> · {preview.invoice.issueDate} · {t('purchases.xmlNet', { amount: preview.invoice.net.toFixed(2) })} · {t('purchases.xmlVat', { amount: preview.invoice.vat.toFixed(2) })} · {t('purchases.xmlGross', { amount: preview.invoice.gross.toFixed(2) })} · {t('purchases.xmlLines', { count: preview.invoice.lines })}{preview.invoice.dueDate && <> · {t('purchases.xmlDueDate', { date: preview.invoice.dueDate })}</>}</div>}
@@ -58,7 +58,7 @@ export function PurchaseXmlImport({ companyId, warehouses }: { companyId: number
               {preview.credit.reference && <div className="text-slate-300">{t('purchases.xmlCreditRef', { number: preview.credit.reference.number + (preview.credit.reference.issueDate ? ` (${preview.credit.reference.issueDate})` : '') })}</div>}
               {!preview.credit.reference && preview.credit.candidates.length > 0 && (
                 <label className="block text-slate-300">{t('purchases.xmlCreditPick')}
-                  <select value={originalId} onChange={e => { setOriginalId(e.target.value); send(false, xml, e.target.value); }} className="block mt-1 rounded border border-slate-700 bg-slate-950 p-1 text-slate-200">
+                  <select value={originalId} onChange={e => { setOriginalId(e.target.value); send(false, xml, e.target.value); }} className="block mt-1 rounded-lg border border-slate-700 bg-slate-950 p-1 text-slate-200">
                     <option value="">{t('purchases.xmlCreditPickNone')}</option>
                     {preview.credit.candidates.map(c => <option key={c.id} value={c.id}>{(c.series || '') + c.number} · {c.purchaseDate} · {c.sumWithVat.toFixed(2)}</option>)}
                   </select>
@@ -69,7 +69,7 @@ export function PurchaseXmlImport({ companyId, warehouses }: { companyId: number
             </div>
           )}
           {preview.invoice && preview.ok && preview.kind !== 'credit' && <p className="text-xs text-slate-400">{t('purchases.xmlDeductionNote')}</p>}
-          {preview.issues.length > 0 && <div className="rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200"><strong>{t('purchases.xmlNotImported')}</strong><ul className="list-disc pl-5 mt-1">{preview.issues.map(i => <li key={i}>{i}</li>)}</ul></div>}
+          {preview.issues.length > 0 && <div className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200"><strong>{t('purchases.xmlNotImported')}</strong><ul className="list-disc pl-5 mt-1">{preview.issues.map(i => <li key={i}>{i}</li>)}</ul></div>}
           {preview.warnings.length > 0 && <ul className="list-disc pl-5 text-slate-400">{preview.warnings.map(w => <li key={w}>{w}</li>)}</ul>}
         </div>
       )}

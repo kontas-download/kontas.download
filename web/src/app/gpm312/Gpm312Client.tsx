@@ -1,4 +1,5 @@
 'use client';
+import { FileCheck } from '@/components/icons';
 import { useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { buildGpm312Ffdata } from '@/lib/ffdata';
@@ -58,24 +59,24 @@ export function Gpm312Client({ today }: { today: string }) {
   const exportJson = () => result && download(`GPM312_${year}_juodrastis.json`, 'application/json', JSON.stringify({ draft: true, notice: result.notice, header: result.header, dueDate: result.dueDate, fields: { f4: result.draft.totals.f4, f5: result.draft.totals.f5 }, rows: result.draft.rows.map((r, idx) => ({ ...r, ...getMeta(idx) })), provisional: result.draft.provisional, missingCodes: result.draft.missingCodes, notes: result.draft.notes, notFilled: result.draft.notFilled }, null, 2));
 
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-5 text-slate-200">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 text-slate-200">
       <div>
-        <h1 className="text-2xl font-bold text-white">{t('tax.gpm312.title')}</h1>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><FileCheck className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" aria-hidden />{t('tax.gpm312.title')}</h1>
         <p className="text-sm text-slate-400 mt-1">{t('tax.gpm312.intro')}</p>
       </div>
-      <div className="rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-sm font-semibold">{t('tax.gpm312.banner')}</div>
-      <div className="rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-sm">{t('tax.gpm312.provisional')}</div>
+      <div className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-sm font-semibold">{t('tax.gpm312.banner')}</div>
+      <div className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-sm">{t('tax.gpm312.provisional')}</div>
       <div className="flex flex-wrap items-end gap-3 print:hidden">
-        <label className="text-sm">{t('tax.gpm312.year')}<input type="number" min={2000} max={2100} value={year} onChange={e => setYear(e.target.value)} className="block mt-1 w-28 bg-slate-950 border border-slate-700 rounded px-2 py-1.5" /></label>
-        <button onClick={calculate} disabled={busy} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold">{busy ? t('tax.fr.calculating') : t('tax.fr.calculate')}</button>
+        <label className="text-sm">{t('tax.gpm312.year')}<input type="number" min={2000} max={2100} value={year} onChange={e => setYear(e.target.value)} className="block mt-1 w-28 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5" /></label>
+        <button onClick={calculate} disabled={busy} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold transition-colors">{busy ? t('tax.fr.calculating') : t('tax.fr.calculate')}</button>
         {result && <>
-          <button onClick={exportFfdata} className="px-3 py-2 rounded-lg border border-slate-700 text-sm">{t('tax.fr564.exportFfdata')}</button>
-          <button onClick={exportCsv} className="px-3 py-2 rounded-lg border border-slate-700 text-sm">{t('tax.fr564.exportCsv')}</button>
-          <button onClick={exportJson} className="px-3 py-2 rounded-lg border border-slate-700 text-sm">{t('tax.fr564.exportJson')}</button>
-          <button onClick={() => window.print()} className="px-3 py-2 rounded-lg border border-slate-700 text-sm">{t('tax.fr564.print')}</button>
+          <button onClick={exportFfdata} className="px-3 py-2 rounded-lg border border-slate-700 text-sm hover:bg-slate-800 transition-colors">{t('tax.fr564.exportFfdata')}</button>
+          <button onClick={exportCsv} className="px-3 py-2 rounded-lg border border-slate-700 text-sm hover:bg-slate-800 transition-colors">{t('tax.fr564.exportCsv')}</button>
+          <button onClick={exportJson} className="px-3 py-2 rounded-lg border border-slate-700 text-sm hover:bg-slate-800 transition-colors">{t('tax.fr564.exportJson')}</button>
+          <button onClick={() => window.print()} className="px-3 py-2 rounded-lg border border-slate-700 text-sm hover:bg-slate-800 transition-colors">{t('tax.fr564.print')}</button>
         </>}
       </div>
-      {error && <div className="rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-sm"><strong>{error}</strong></div>}
+      {error && <div className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-sm"><strong>{error}</strong></div>}
       {result && (
         <div className="space-y-4 text-sm">
           <div className="rounded-xl border border-slate-800 bg-slate-900 p-4">
@@ -97,18 +98,18 @@ export function Gpm312Client({ today }: { today: string }) {
                       <td className="p-3 font-mono">{r.code ?? <span className="text-amber-300">{t('tax.gpm312.missingCode')}</span>}</td>
                       <td className="p-3">
                         <div className="flex items-center gap-1.5">
-                          <select value={m.nonResident ? 'U' : 'L'} onChange={e => updateMeta(i, { nonResident: e.target.value === 'U' })} className="bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-xs">
+                          <select value={m.nonResident ? 'U' : 'L'} onChange={e => updateMeta(i, { nonResident: e.target.value === 'U' })} className="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs">
                             <option value="L">L (LT)</option>
                             <option value="U">U</option>
                           </select>
                           {m.nonResident && (
-                            <input type="text" maxLength={2} placeholder="U14" value={m.country} onChange={e => updateMeta(i, { country: e.target.value.toUpperCase() })} className="w-12 bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-xs font-mono uppercase" />
+                            <input type="text" maxLength={2} placeholder="U14" value={m.country} onChange={e => updateMeta(i, { country: e.target.value.toUpperCase() })} className="w-12 bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono uppercase" />
                           )}
                         </div>
                       </td>
                       <td className="p-3 font-mono">{r.incomeCode}</td>
                       <td className="p-3">
-                        <select value={m.gpmRate} onChange={e => updateMeta(i, { gpmRate: Number(e.target.value) })} className="bg-slate-950 border border-slate-700 rounded px-1.5 py-1 text-xs font-mono">
+                        <select value={m.gpmRate} onChange={e => updateMeta(i, { gpmRate: Number(e.target.value) })} className="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono">
                           {GPM_RATES.map(rate => <option key={rate} value={rate}>{rate},00 %</option>)}
                         </select>
                       </td>
@@ -123,7 +124,7 @@ export function Gpm312Client({ today }: { today: string }) {
             </table>
           </div>
           {!!result.draft.notes.length && <div className="rounded border border-sky-800 bg-sky-950/30 p-3 text-sky-200"><strong>{t('tax.fr.notesTitle')}</strong><ul className="list-disc pl-5 mt-1 space-y-1">{result.draft.notes.map(i => <li key={i}>{i}</li>)}</ul></div>}
-          <div className="rounded border border-slate-700 p-3"><strong>{t('tax.fr564.notFilled')}</strong><ul className="list-disc pl-5 mt-1 space-y-1 text-slate-300">{result.draft.notFilled.map(i => <li key={i}>{i}</li>)}</ul></div>
+          <div className="rounded-lg border border-slate-700 p-3"><strong>{t('tax.fr564.notFilled')}</strong><ul className="list-disc pl-5 mt-1 space-y-1 text-slate-300">{result.draft.notFilled.map(i => <li key={i}>{i}</li>)}</ul></div>
           <p className="text-xs text-slate-500">{result.notice}</p>
         </div>
       )}

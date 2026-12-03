@@ -145,3 +145,4 @@ export const UserCog = wrap(PUserGear);
 export const Users = wrap(PUsers);
 export const Wallet = wrap(PWallet);
 export const X = wrap(PX);
+export const Menu = wrap(PList);

@@ -41,7 +41,7 @@ export function CompanyLogoField({ companyId }: { companyId: number }) {
           {hasLogo
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={url} alt={t('companies.logoLabel')} onError={() => setHasLogo(false)} className="max-h-14 max-w-36 object-contain" />
-            : <span className="text-[11px] text-slate-400">{t('companies.logoNone')}</span>}
+            : <span className="text-xs text-slate-400">{t('companies.logoNone')}</span>}
         </div>
         <div className="flex flex-wrap gap-2">
           <label className={`cursor-pointer rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-200 hover:bg-slate-800 ${busy ? 'pointer-events-none opacity-50' : ''}`}>
@@ -51,7 +51,7 @@ export function CompanyLogoField({ companyId }: { companyId: number }) {
           {hasLogo && <button type="button" onClick={remove} disabled={busy} className="rounded-lg px-3 py-1.5 text-xs font-medium text-rose-300 hover:bg-rose-500/10 disabled:opacity-50">{t('companies.logoRemove')}</button>}
         </div>
       </div>
-      <p className="mt-2 text-[11px] text-slate-400">{t('companies.logoHint')}</p>
+      <p className="mt-2 text-xs text-slate-400">{t('companies.logoHint')}</p>
       {error && <p role="alert" className="mt-1 text-xs text-rose-300">{error}</p>}
     </div>
   );

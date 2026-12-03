@@ -104,7 +104,7 @@ export function RecognitionSettingsSection({ hideTitle = false }: { hideTitle?: 
           </label>
           {otherMode && <label className="block text-xs font-medium text-slate-400">{t('docs.modelOtherName')}
             <input type="text" onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }} value={model} onChange={e => setModel(e.target.value.trim())} className={input} />
-            <span className="mt-1 block text-[11px] text-slate-500">{t('docs.modelOtherHelp')}</span>
+            <span className="mt-1 block text-xs text-slate-500">{t('docs.modelOtherHelp')}</span>
           </label>}
           <p className="text-xs text-slate-400">{t('docs.gatewayKeyHelp')} <a href={POLLINATIONS_KEYS_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-emerald-300 underline">{t('docs.gatewayKeyLink')}</a></p>
           <p className="text-xs text-amber-300/90">{t('docs.gatewayPrivacy')}</p>
@@ -112,7 +112,7 @@ export function RecognitionSettingsSection({ hideTitle = false }: { hideTitle?: 
       )}
       <label className="block text-xs font-medium text-slate-400">{t('docs.limitLabel')}
         <input type="text" inputMode="decimal" onKeyDown={e => { if (e.key === 'Enter') e.preventDefault(); }} value={limit} onChange={e => setLimit(e.target.value)} placeholder={t('docs.limitNone')} className={input} />
-        <span className="mt-1 block text-[11px] text-slate-500">{t('docs.limitHelp')}</span>
+        <span className="mt-1 block text-xs text-slate-500">{t('docs.limitHelp')}</span>
       </label>
       {usage && (
         <div role="status" className={`rounded-lg border p-3 text-sm ${usage.limitReached ? 'border-amber-700 bg-amber-950/40 text-amber-200' : 'border-slate-800 bg-slate-950 text-slate-300'}`}>
@@ -124,8 +124,8 @@ export function RecognitionSettingsSection({ hideTitle = false }: { hideTitle?: 
       )}
     </fieldset>
     <div className="flex flex-wrap justify-end gap-3">
-      <button type="button" disabled={loading || busy || (!apiKey && !hasKey)} onClick={test} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40">{t('docs.testKey')}</button>
-      <button type="button" disabled={loading || busy} onClick={save} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40">{t('docs.settingsSave')}</button>
+      <button type="button" disabled={loading || busy || (!apiKey && !hasKey)} onClick={test} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40 transition-colors">{t('docs.testKey')}</button>
+      <button type="button" disabled={loading || busy} onClick={save} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{t('docs.settingsSave')}</button>
     </div>
   </section>;
 }

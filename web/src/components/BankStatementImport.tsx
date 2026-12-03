@@ -62,20 +62,20 @@ export function BankStatementImport({ onImported }: { onImported?: () => void } 
           <input type="file" accept=".xml,.csv,.sta,.mt940,.txt,text/xml,application/xml,text/csv,text/plain" onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; /* the same file can be chosen again */ readFile(file); }} className="block mt-1 text-slate-300" />
         </label>
         <label className="text-xs text-slate-300">{t('bank.pnl.account')}
-          <input list="statement-accounts" value={account} onChange={e => setAccount(e.target.value)} maxLength={100} className="block mt-1 w-56 bg-slate-950 border border-slate-700 rounded p-2" /><datalist id="statement-accounts">{ibans.map(i => <option key={i} value={i} />)}</datalist>
+          <input list="statement-accounts" value={account} onChange={e => setAccount(e.target.value)} maxLength={100} className="block mt-1 w-56 bg-slate-950 border border-slate-700 rounded-lg p-2" /><datalist id="statement-accounts">{ibans.map(i => <option key={i} value={i} />)}</datalist>
         </label>
-        <button disabled={!csv || busy} onClick={() => runImport(false)} className="px-3 py-2 rounded border border-slate-700 disabled:opacity-50">{t('bank.pnl.check')}</button>
-        <button disabled={!preview || preview.committed || !!preview.errors?.length || !preview.new || busy || (preview.ambiguousDirection && !ackDirection) || (preview.overlap === preview.new && !ackOverlap)} onClick={() => runImport(true)} className="px-3 py-2 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold">{t('bank.pnl.import')}</button>
+        <button disabled={!csv || busy} onClick={() => runImport(false)} className="px-3 py-2 rounded-lg border border-slate-700 disabled:opacity-50 hover:bg-slate-800 transition-colors">{t('bank.pnl.check')}</button>
+        <button disabled={!preview || preview.committed || !!preview.errors?.length || !preview.new || busy || (preview.ambiguousDirection && !ackDirection) || (preview.overlap === preview.new && !ackOverlap)} onClick={() => runImport(true)} className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold text-sm transition-colors">{t('bank.pnl.import')}</button>
       </div>
       {fileName && <div className="text-xs text-slate-400">{t('bank.pnl.file', { name: fileName })}</div>}
       {preview?.format && <div className="text-xs text-slate-400">{t('bank.pnl.format')} <span className="rounded bg-emerald-900/60 px-2 py-0.5 font-semibold text-emerald-200">{FORMATS[preview.format] ?? preview.format}</span></div>}
-      {message && <div className="rounded border border-emerald-700 bg-emerald-950/30 p-2 text-emerald-200">{message}</div>}
-      {preview?.errors && <div className="rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200"><strong>{preview.error}</strong><ul className="list-disc pl-5 mt-1">{preview.errors.map(e => <li key={e}>{e}</li>)}</ul></div>}
+      {message && <div className="rounded-lg border border-emerald-700 bg-emerald-950/30 p-2 text-emerald-200">{message}</div>}
+      {preview?.errors && <div className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200"><strong>{preview.error}</strong><ul className="list-disc pl-5 mt-1">{preview.errors.map(e => <li key={e}>{e}</li>)}</ul></div>}
       {preview?.ambiguousDirection && !preview.errors && (
-        <label className="flex items-start gap-2 rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200"><input type="checkbox" checked={ackDirection} onChange={e => setAckDirection(e.target.checked)} className="mt-1" /><span>{t('bank.pnl.ackDirection')}</span></label>
+        <label className="flex items-start gap-2 rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200"><input type="checkbox" checked={ackDirection} onChange={e => setAckDirection(e.target.checked)} className="mt-1" /><span>{t('bank.pnl.ackDirection')}</span></label>
       )}
       {!!preview?.overlap && !preview.errors && (
-        <label className="flex items-start gap-2 rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200"><input type="checkbox" checked={ackOverlap} onChange={e => setAckOverlap(e.target.checked)} className="mt-1" /><span>{t('bank.pnl.ackOverlap', { count: preview.overlap })}</span></label>
+        <label className="flex items-start gap-2 rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200"><input type="checkbox" checked={ackOverlap} onChange={e => setAckOverlap(e.target.checked)} className="mt-1" /><span>{t('bank.pnl.ackOverlap', { count: preview.overlap })}</span></label>
       )}
       {preview && !preview.errors && (
         <div className="space-y-2">

@@ -62,13 +62,13 @@ export function MailSignatureSection({ companyId }: { companyId: number }) {
         <label className={`flex items-center gap-2 text-sm ${s.hasLogo ? 'text-slate-200' : 'text-slate-500'}`}><input type="checkbox" className={box} disabled={!s.hasLogo} checked={s.includeLogo && s.hasLogo} onChange={e => set({ includeLogo: e.target.checked })} />{s.hasLogo ? t('companies.signatureLogo') : t('companies.signatureNoLogo')}</label>
         {(text || (s.includeLogo && s.hasLogo)) && (
           <div className="rounded-lg bg-white p-3 text-sm text-slate-800">
-            <div className="text-[11px] uppercase tracking-wider text-slate-400">{t('companies.signaturePreview')}</div>
+            <div className="text-xs text-slate-400">{t('companies.signaturePreview')}</div>
             <SignaturePreview signature={{ text, logoUrl: s.includeLogo && s.hasLogo ? `/api/companies/${companyId}/logo` : null }} />
           </div>
         )}
       </fieldset>
       {message && <p role="status" className={`text-sm ${message.ok ? 'text-emerald-400' : 'text-rose-300'}`}>{message.text}</p>}
-      <div className="flex justify-end"><button type="button" disabled={busy} onClick={save} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40">{t('companies.signatureSave')}</button></div>
+      <div className="flex justify-end"><button type="button" disabled={busy} onClick={save} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{t('companies.signatureSave')}</button></div>
     </section>
   );
 }

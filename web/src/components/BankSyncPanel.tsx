@@ -6,7 +6,7 @@ import { LOCALES } from '@/lib/i18n/config';
 
 const PROVIDER = 'enablebanking';
 const base = `/api/bank/connect/${PROVIDER}`;
-const field = 'h-9 rounded border border-slate-700 bg-slate-950 px-2 text-sm text-slate-100';
+const field = 'h-9 rounded-lg border border-slate-700 bg-slate-950 px-2 text-sm text-slate-100';
 interface Settings { enabled: boolean; hasKey: boolean; applicationId: string }
 interface Institution { name: string; country: string }
 interface Session { id: number; aspspName: string; validUntil: string | null; status: string }
@@ -85,7 +85,7 @@ export function BankSyncPanel({ onImported }: { onImported?: () => void } = {}) 
   });
   const disconnect = (id: number) => { if (!window.confirm(t('bank.sync.disconnectConfirm'))) return; return run(async () => { await call(`${base}/session`, { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) }); await reload(); }); };
 
-  if (!settings) return notice ? <p role="alert" className="rounded border border-rose-700 bg-rose-950/30 p-2 text-sm text-rose-200">{notice.text}</p> : null;
+  if (!settings) return notice ? <p role="alert" className="rounded-lg border border-rose-700 bg-rose-950/30 p-2 text-sm text-rose-200">{notice.text}</p> : null;
   const sessionOf = (a: Account) => sessions.find(s => s.id === a.sessionRowId);
 
   const active = accounts.filter(a => a.enabled);
@@ -104,17 +104,17 @@ export function BankSyncPanel({ onImported }: { onImported?: () => void } = {}) 
           <label className="text-xs text-slate-300">{t('bank.sync.country')}
             <input value={country} maxLength={2} onChange={e => setCountry(e.target.value.toUpperCase())} className={`${field} mt-1 block w-16`} />
           </label>
-          <button disabled={busy || country.length !== 2} onClick={loadBanks} className="px-3 py-2 rounded border border-slate-700 disabled:opacity-50">{t('bank.sync.loadBanks')}</button>
+          <button disabled={busy || country.length !== 2} onClick={loadBanks} className="px-3 py-2 rounded-lg border border-slate-700 disabled:opacity-50 hover:bg-slate-800 transition-colors">{t('bank.sync.loadBanks')}</button>
           {institutions.length > 0 && <>
             <label className="text-xs text-slate-300">{t('bank.sync.institution')}
               <select value={institution} onChange={e => setInstitution(e.target.value)} className={`${field} mt-1 block`}>{institutions.map(i => <option key={i.name} value={i.name}>{i.name}</option>)}</select>
             </label>
-            <button disabled={busy || !institution} onClick={connect} className="px-3 py-2 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold">{t('bank.sync.connect')}</button>
+            <button disabled={busy || !institution} onClick={connect} className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold text-sm transition-colors">{t('bank.sync.connect')}</button>
           </>}
         </div>
         <div className="space-y-2">
           <div className="flex items-center justify-between"><strong>{t('bank.sync.accounts')}</strong>
-            {accounts.some(a => a.enabled) && <button disabled={busy} onClick={() => syncNow()} className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold">{t('bank.sync.syncNow')}</button>}
+            {accounts.some(a => a.enabled) && <button disabled={busy} onClick={() => syncNow()} className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold transition-colors">{t('bank.sync.syncNow')}</button>}
           </div>
           {accounts.length === 0 && <p className="text-slate-400">{t('bank.sync.noAccounts')}</p>}
           {accounts.map(a => { const s = sessionOf(a); const ended = !!s && s.status !== 'AUTHORIZED'; return (
@@ -143,7 +143,7 @@ export function BankSyncPanel({ onImported }: { onImported?: () => void } = {}) 
             <strong>{t('bank.sync.period')}</strong>
             <label className="flex items-center gap-2">{t('bank.sync.periodFrom')}<input type="date" value={period.from} disabled={busy} onChange={e => setPeriod(p => ({ ...p, from: e.target.value }))} className={field} /></label>
             <label className="flex items-center gap-2">{t('bank.sync.periodTo')}<input type="date" value={period.to} min={period.from} disabled={busy} onChange={e => setPeriod(p => ({ ...p, to: e.target.value }))} className={field} /></label>
-            <button disabled={busy || !period.from || !period.to || period.from > period.to} onClick={() => syncNow(period)} className="px-3 py-2 rounded border border-slate-700 disabled:opacity-50">{t('bank.sync.periodLoad')}</button>
+            <button disabled={busy || !period.from || !period.to || period.from > period.to} onClick={() => syncNow(period)} className="px-3 py-2 rounded-lg border border-slate-700 disabled:opacity-50 hover:bg-slate-800 transition-colors">{t('bank.sync.periodLoad')}</button>
             <span className="basis-full text-slate-400">{t('bank.sync.periodHint')}</span>
           </div>}
         </div>

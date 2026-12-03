@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/i18n/translate';
 import React, { useState, useMemo } from 'react';
 import { SuggestionLists } from '@/components/SuggestionLists';
 import type { Suggestions } from '@/lib/suggestions';
@@ -227,13 +228,13 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
   };
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <SuggestionLists lists={{ 'sug-warehouses': suggest.warehouses, 'sug-clients': suggest.clients }} />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Package className="w-6 h-6 text-emerald-400" />
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center">
+            <Package className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" />
             <span>{t('stock.title')}</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">
@@ -242,7 +243,7 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors shadow-sm self-start"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors self-start"
         >
           <Plus className="w-4 h-4" />
           <span>{t('stock.addNew')}</span>
@@ -315,7 +316,7 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
               <Filter className="w-3.5 h-3.5" />
               <span>{t('stock.filters')}</span>
               {activeFiltersCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center">
+                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 text-xs font-bold flex items-center justify-center">
                   {activeFiltersCount}
                 </span>
               )}
@@ -361,14 +362,14 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
         )}
 
         {/* Live Filter Summary Strip */}
-        <div className="flex flex-wrap items-center justify-between text-xs pt-2 border-t border-slate-800/60 text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-slate-800/60 text-slate-400">
           <div>
             {t('stock.found', { shown: filteredAndSorted.length, total: stock.length })}
           </div>
-          <div className="flex items-center gap-4 font-mono">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono">
             <span>{t('stock.totalRemainder')}: <strong className="text-slate-200">{t('stock.units', { count: totals.totalUnits.toLocaleString(LOCALES[lang]) })}</strong></span>
-            <span>{t('stock.cost')}: <strong className="text-slate-200">€{money2(totals.totalCostValue)}</strong></span>
-            <span>{t('stock.saleValue')}: <strong className="text-emerald-400 text-sm font-bold">€{money2(totals.totalSaleValue)}</strong></span>
+            <span>{t('stock.cost')}: <strong className="text-slate-200">{formatMoney(lang, totals.totalCostValue)}</strong></span>
+            <span>{t('stock.saleValue')}: <strong className="text-emerald-400 text-sm font-bold">{formatMoney(lang, totals.totalSaleValue)}</strong></span>
           </div>
         </div>
       </div>
@@ -376,8 +377,8 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
       {/* Stock Table */}
       <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="text-[11px] uppercase bg-slate-950/80 text-slate-400 border-b border-slate-800 tracking-wider">
+          <table className="cards w-full text-left text-xs">
+            <thead className="text-xs bg-slate-950/80 text-slate-400 border-b border-slate-800">
               <tr>
                 <SortableTh field="name" currentField={sortField} currentDirection={sortDirection} onSort={handleSort}>
                   {t('stock.itemName')}
@@ -409,14 +410,14 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
                   <td className="py-2.5 px-3 font-semibold text-slate-100 font-sans">
                     <div className="truncate max-w-[240px]" title={item.name}>{item.name}</div>
                     {item.barcode && (
-                      <div className="text-[10px] text-slate-500 font-mono">{t('stock.barcodeLabel', { code: item.barcode })}</div>
+                      <div className="text-xs text-slate-500 font-mono">{t('stock.barcodeLabel', { code: item.barcode })}</div>
                     )}
                   </td>
                   <td className="py-2.5 px-3 text-slate-300">
                     {item.code || '—'}
                   </td>
                   <td className="py-2.5 px-3 text-slate-400 font-sans">
-                    <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700/80 text-[10px]">
+                    <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700/80 text-xs">
                       {item.warehouseName || 'Pagrindinis'}
                     </span>
                   </td>
@@ -426,10 +427,10 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
                     </span>
                   </td>
                   <td className="py-2.5 px-3 text-right text-slate-400">
-                    €{Number(item.cost || 0).toFixed(2)}
+                    {formatMoney(lang, Number(item.cost || 0))}
                   </td>
                   <td className="py-2.5 px-3 text-right font-bold text-slate-200">
-                    €{Number(item.price || 0).toFixed(2)}
+                    {formatMoney(lang, Number(item.price || 0))}
                   </td>
                   <td className="py-2.5 px-3 font-sans text-slate-400 text-xs truncate max-w-[160px]" title={item.clientName || ''}>
                     {item.clientName || '—'}
@@ -591,7 +592,7 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg disabled:opacity-50"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg disabled:opacity-50 transition-colors"
                 >
                   {submitting ? t('stock.saving') : (editingItem ? t('stock.save') : t('stock.addItem'))}
                 </button>

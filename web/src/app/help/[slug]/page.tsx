@@ -30,7 +30,7 @@ export default async function HelpTopicPage({ params }: { params: Promise<{ slug
   const anchors = [...sections.map(({ id, title }) => ({ id, title })), { id: 'sources', title: t('help.sources') }];
 
   return (
-    <div className="p-4 sm:p-8 max-w-7xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
         <aside className="hidden lg:block">
           <div className="sticky top-8 max-h-[calc(100vh-4rem)] overflow-y-auto pr-2">
@@ -43,14 +43,14 @@ export default async function HelpTopicPage({ params }: { params: Promise<{ slug
             <Link href="/help" className="lg:hidden inline-flex items-center gap-1 text-xs text-slate-400 hover:text-emerald-400 mb-3">
               <ArrowLeft className="w-3.5 h-3.5" />{t('help.backToIndex')}
             </Link>
-            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500">{t(groupKey(page.group))}</p>
-            <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2 mt-1">
-              <CircleHelp className="w-6 h-6 text-emerald-400 shrink-0" />
+            <p className="text-xs font-bold text-slate-500">{t(groupKey(page.group))}</p>
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center mt-1">
+              <CircleHelp className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400 shrink-0" />
               <span>{text.title}</span>
             </h1>
             <p className="text-sm text-slate-400 mt-2 leading-relaxed">{text.summary}</p>
             {page.appHref && (
-              <Link href={page.appHref} className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors">
+              <Link href={page.appHref} className="inline-flex items-center gap-2 mt-4 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
                 {t('help.openInApp')}<ArrowRight className="w-3.5 h-3.5" />
               </Link>
             )}
@@ -60,7 +60,7 @@ export default async function HelpTopicPage({ params }: { params: Promise<{ slug
           </header>
 
           <nav aria-label={t('help.onThisPage')} className="rounded-xl border border-slate-800 bg-slate-900 p-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">{t('help.onThisPage')}</p>
+            <p className="text-xs font-bold text-slate-500 mb-2">{t('help.onThisPage')}</p>
             <ul className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm">
               {anchors.map(anchor => (
                 <li key={anchor.id}><a href={`#${anchor.id}`} className="text-slate-300 hover:text-emerald-400">{anchor.title}</a></li>
@@ -78,11 +78,11 @@ export default async function HelpTopicPage({ params }: { params: Promise<{ slug
                   <a href={`#${section.id}`} className="hover:text-emerald-400">{section.title}</a>
                 </h2>
                 {section.id === 'purpose' ? (
-                  <div className="space-y-3 text-[15px] leading-7 text-slate-300">
+                  <div className="space-y-3 text-sm leading-7 text-slate-300">
                     {section.items.map((item, i) => <p key={i}>{item}</p>)}
                   </div>
                 ) : (
-                  <List className={`space-y-2 text-[15px] leading-7 text-slate-300 pl-5 ${section.ordered ? 'list-decimal marker:text-emerald-400 marker:font-bold' : 'list-disc marker:text-slate-600'}`}>
+                  <List className={`space-y-2 text-sm leading-7 text-slate-300 pl-5 ${section.ordered ? 'list-decimal marker:text-emerald-400 marker:font-bold' : 'list-disc marker:text-slate-600'}`}>
                     {section.items.map((item, i) => <li key={i} className="pl-1">{item}</li>)}
                   </List>
                 )}
@@ -116,12 +116,12 @@ export default async function HelpTopicPage({ params }: { params: Promise<{ slug
           <nav className="flex flex-col sm:flex-row justify-between gap-3 border-t border-slate-800 pt-6 text-sm">
             {previous ? (
               <Link href={`/help/${previous.slug}`} className="inline-flex items-center gap-2 text-slate-400 hover:text-emerald-400">
-                <ArrowLeft className="w-4 h-4 shrink-0" /><span><span className="block text-[10px] uppercase tracking-widest text-slate-500">{t('help.previous')}</span>{previous.text[lang].title}</span>
+                <ArrowLeft className="w-4 h-4 shrink-0" /><span><span className="block text-xs text-slate-500">{t('help.previous')}</span>{previous.text[lang].title}</span>
               </Link>
             ) : <span />}
             {next && (
               <Link href={`/help/${next.slug}`} className="inline-flex items-center gap-2 text-slate-400 hover:text-emerald-400 sm:text-right sm:ml-auto">
-                <span><span className="block text-[10px] uppercase tracking-widest text-slate-500">{t('help.next')}</span>{next.text[lang].title}</span><ArrowRight className="w-4 h-4 shrink-0" />
+                <span><span className="block text-xs text-slate-500">{t('help.next')}</span>{next.text[lang].title}</span><ArrowRight className="w-4 h-4 shrink-0" />
               </Link>
             )}
           </nav>

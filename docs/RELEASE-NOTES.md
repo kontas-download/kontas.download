@@ -6,6 +6,22 @@
 
 Pagrindinė dokumentacijos kalba – lietuvių. Jei lietuviškas ir angliškas tekstai skiriasi, viršesnis lietuviškas.
 
+### 0.5.8 – vieninga išvaizda ir patogus darbas telefonu
+
+Archyvas: `kontas-download-0.5.8.zip`, šalia – kontrolinės sumos failas `kontas-download-0.5.8.zip.sha256`. Atnaujinti iš 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6 ar 0.5.7: `update.ps1` / `update.sh`.
+
+- Telefonas: meniu atidaromas mygtuku viršuje ir nebeužima ekrano; sąrašai (sąskaitos, pirkimai, bankas, kontrahentai, žurnalas ir kiti) rodomi kortelėmis su stulpelių pavadinimais; formos, langai ir mygtukai pritaikyti pirštui.
+- Visi puslapiai: vienodos antraštės, paraštės, mygtukai, laukai ir lentelės; nebėra smulkesnio nei 12 px teksto; sumos visur rašomos pagal pasirinktą kalbą (pvz., 300,00 €).
+- Kompiuteris: meniu lieka matomas slenkant puslapį, pažymimas tik vienas – atidarytas – puslapis; sąskaitų ir banko lentelės telpa nešiojamojo kompiuterio ekrane.
+- Ištaisyta: puslapis „Automatizavimas“ neatsidarydavo, kai žurnale buvo automatinio banko įkėlimo įrašų.
+- Ištaisyta: apžvalgoje per banką apmokėtos sąskaitos buvo rodomos kaip neapmokėtos; dabar taikoma ta pati taisyklė kaip sąskaitų sąraše.
+- Debesies diegimas: nauja versija įjungiama iš karto – duomenų bazė išsaugoma ir programa paleidžiama iš naujo.
+
+Kontrolinė suma:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.5.8.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.5.8.zip.sha256).Split(' ')[0]` – turi būti `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.5.8.zip.sha256` – turi būti `OK`.
+- Linux: `sha256sum -c kontas-download-0.5.8.zip.sha256` – turi būti `OK`.
+
 ### 0.5.7 – automatinis banko įkėlimas, Swedbank CSV, kasos knyga ir orderiai
 
 Archyvas: `kontas-download-0.5.7.zip`, šalia – kontrolinės sumos failas `kontas-download-0.5.7.zip.sha256`. Atnaujinti iš 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5 ar 0.5.6: `update.ps1` / `update.sh`.
@@ -277,6 +293,22 @@ Programa ir jos pagalba nėra mokesčių ar teisinė konsultacija; už deklaraci
 
 Основной язык документации – литовский; при расхождении текстов приоритет у литовского.
 
+### 0.5.8 – единый вид и удобная работа с телефона
+
+Архив: `kontas-download-0.5.8.zip`, рядом – файл контрольной суммы `kontas-download-0.5.8.zip.sha256`. Обновление с 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6 или 0.5.7: `update.ps1` / `update.sh`.
+
+- Телефон: меню открывается кнопкой вверху и больше не занимает экран; списки (счета, покупки, банк, контрагенты, журнал и другие) показаны карточками с названиями столбцов; формы, окна и кнопки удобны для пальца.
+- Все страницы: одинаковые заголовки, отступы, кнопки, поля и таблицы; нет текста мельче 12 px; суммы везде пишутся по выбранному языку (например, 300,00 €).
+- Компьютер: меню остаётся на месте при прокрутке, выделена только одна – открытая – страница; таблицы счетов и банка помещаются на экране ноутбука.
+- Исправлено: страница «Автоматизация» не открывалась, если в журнале были записи автоматической загрузки банка.
+- Исправлено: в обзоре счета, оплаченные через банк, показывались как неоплаченные; теперь действует то же правило, что и в списке счетов.
+- Облачная установка: новая версия включается сразу – база данных сохраняется, и программа перезапускается.
+
+Контрольная сумма:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.5.8.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.5.8.zip.sha256).Split(' ')[0]` – должно быть `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.5.8.zip.sha256` – должно быть `OK`.
+- Linux: `sha256sum -c kontas-download-0.5.8.zip.sha256` – должно быть `OK`.
+
 ### 0.5.7 – автоматическая загрузка банка, Swedbank CSV, кассовая книга и ордера
 
 Архив: `kontas-download-0.5.7.zip`, рядом – файл контрольной суммы `kontas-download-0.5.7.zip.sha256`. Обновление с 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5 или 0.5.6: `update.ps1` / `update.sh`.
@@ -547,6 +579,22 @@ Programa ir jos pagalba nėra mokesčių ar teisinė konsultacija; už deklaraci
 ## English
 
 The main documentation language is Lithuanian; if the texts differ, the Lithuanian one prevails.
+
+### 0.5.8 – one look on every screen and comfortable work on a phone
+
+Archive: `kontas-download-0.5.8.zip`, with the checksum file `kontas-download-0.5.8.zip.sha256` next to it. Update from 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6 or 0.5.7: `update.ps1` / `update.sh`.
+
+- Phone: the menu opens with a button at the top and no longer takes up the screen; lists (invoices, purchases, bank, counterparties, ledger and others) are shown as cards with column names; forms, dialogs and buttons fit a finger.
+- All pages: the same headings, margins, buttons, fields and tables; no text smaller than 12 px; amounts are written in the format of the chosen language.
+- Computer: the menu stays in place while the page scrolls and only the open page is marked; the invoice and bank tables fit a laptop screen.
+- Fixed: the "Automation" page did not open when the log had entries of automatic bank loading.
+- Fixed: the overview showed invoices paid through the bank as unpaid; it now uses the same rule as the invoice list.
+- Cloud deployment: a new version starts at once – the database is saved and the program restarts.
+
+Checksum:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.5.8.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.5.8.zip.sha256).Split(' ')[0]` – must be `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.5.8.zip.sha256` – must be `OK`.
+- Linux: `sha256sum -c kontas-download-0.5.8.zip.sha256` – must be `OK`.
 
 ### 0.5.7 – automatic bank loading, Swedbank CSV, cash book and cash orders
 

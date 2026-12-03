@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/i18n/translate';
 import { useEffect, useState } from 'react';
 import { X } from '@/components/icons';
 import { useI18n } from '@/lib/i18n/client';
@@ -23,14 +24,14 @@ export function PayrollSlipDialog({ payrollId, onClose }: { payrollId: number; o
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
 
-  const money = (v: number | null | undefined) => v == null ? '–' : '€' + Number(v).toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = (v: number | null | undefined) => v == null ? '–' : formatMoney(lang, Number(v));
   const linesOf = (e: Employee, kind: Detail['kind']) => (slip?.details || []).filter(d => d.kind === kind && d.employeeName === e.employeeName && (d.employeeCode ?? null) === (e.employeeCode ?? null));
 
   const table = (rows: Detail[], title: string) => rows.length > 0 && (
     <div>
-      <h4 className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-400">{title}</h4>
+      <h4 className="mb-1 text-xs font-semibold text-slate-400">{title}</h4>
       <table className="w-full text-xs">
-        <thead className="text-slate-500"><tr><th className="py-1 pr-2 text-left font-medium">{t('payroll.slipCode')}</th><th className="py-1 pr-2 text-left font-medium">{t('payroll.slipName')}</th><th className="py-1 pr-2 text-right font-medium">{t('payroll.slipHours')}</th><th className="py-1 pr-2 text-right font-medium">{t('payroll.slipDays')}</th><th className="py-1 text-right font-medium">{t('payroll.slipAmount')}</th></tr></thead>
+        <thead className="text-slate-400"><tr><th className="py-1 pr-2 text-left font-medium">{t('payroll.slipCode')}</th><th className="py-1 pr-2 text-left font-medium">{t('payroll.slipName')}</th><th className="py-1 pr-2 text-right font-medium">{t('payroll.slipHours')}</th><th className="py-1 pr-2 text-right font-medium">{t('payroll.slipDays')}</th><th className="py-1 text-right font-medium">{t('payroll.slipAmount')}</th></tr></thead>
         <tbody className="divide-y divide-slate-800/60">
           {rows.map((d, i) => (
             <tr key={i}><td className="py-1 pr-2 font-mono text-slate-400">{d.code ?? ''}</td><td className="py-1 pr-2 text-slate-200">{d.name}</td><td className="py-1 pr-2 text-right font-mono text-slate-400">{d.hours || ''}</td><td className="py-1 pr-2 text-right font-mono text-slate-400">{d.days || ''}</td><td className="py-1 text-right font-mono text-slate-100">{money(d.amount)}</td></tr>
@@ -65,7 +66,7 @@ export function PayrollSlipDialog({ payrollId, onClose }: { payrollId: number; o
           </section>
         ))}
         <div className="mt-5 flex justify-end">
-          <button type="button" onClick={onClose} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800">{t('payroll.slipClose')}</button>
+          <button type="button" onClick={onClose} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-colors">{t('payroll.slipClose')}</button>
         </div>
       </div>
     </div>

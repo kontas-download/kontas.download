@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/i18n/translate';
 import type { SalePayment } from '@/lib/payments';
 import { openCashOrder } from '@/components/cash-order';
 import React, { useState, useMemo, useEffect } from 'react';
@@ -12,7 +13,6 @@ import {
   ChevronRight, 
   Receipt,
   Building2,
-  Calendar,
   Plus,
   Edit3,
   Trash2,
@@ -493,13 +493,13 @@ export function InvoicesClient({
   const paymentLines = (sale: any) => {
     const list: SalePayment[] = sale.payments ?? [];
     const open = (sale.statusName || 'Apmokėta') !== 'Apmokėta';
-    if (!list.length) return !open && Number(sale.dueAmount) > 0 ? <div className="mt-1 text-[10px] text-slate-500">{t('invoices.payUnknown')}</div> : null;
+    if (!list.length) return !open && Number(sale.dueAmount) > 0 ? <div className="mt-1 text-xs text-slate-500">{t('invoices.payUnknown')}</div> : null;
     return <>
-      {list.map((p, i) => <div key={i} className={`mt-1 whitespace-nowrap text-[10px] ${p.method === 'BANK' ? 'text-sky-300' : p.method === 'CASH' ? 'text-amber-300' : 'text-slate-300'}`}>
-        {t(`invoices.pay${p.method}`)} {p.date}{list.length > 1 || open ? ` · €${Number(p.amount).toFixed(2)}` : ''}
+      {list.map((p, i) => <div key={i} className={`mt-1 whitespace-nowrap text-xs ${p.method === 'BANK' ? 'text-sky-300' : p.method === 'CASH' ? 'text-amber-300' : 'text-slate-300'}`}>
+        {t(`invoices.pay${p.method}`)} {p.date}{list.length > 1 || open ? ` · ${formatMoney(lang, Number(p.amount))}` : ''}
         {p.method === 'CASH' && p.settlementId && <button type="button" onClick={() => openCashOrder(`SETTLEMENT:${p.settlementId}`, t('common.error')).catch(e => alert(e.message))} className="mx-auto block underline">{t('cash.orderLink')}</button>}
       </div>)}
-      {open && <div className="mt-1 text-[10px] text-amber-400">{t('invoices.receivedOf', { paid: list.reduce((a, p) => a + Number(p.amount), 0).toFixed(2), due: Number(sale.dueAmount).toFixed(2) })}</div>}
+      {open && <div className="mt-1 text-xs text-amber-400">{t('invoices.receivedOf', { paid: list.reduce((a, p) => a + Number(p.amount), 0).toFixed(2), due: Number(sale.dueAmount).toFixed(2) })}</div>}
     </>;
   };
 
@@ -542,13 +542,13 @@ export function InvoicesClient({
   const formTotal = formSubtotal + formVat;
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <SuggestionLists lists={{ 'sug-sale-series': suggest.saleSeries }} />
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Receipt className="w-6 h-6 text-emerald-400" />
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center">
+            <Receipt className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" />
             <span>{t('invoices.heading')}</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">
@@ -561,14 +561,14 @@ export function InvoicesClient({
             onClick={() => { const s = sales.find(x => x.id === selectedId); if (s) openCopyModal(s); }}
             disabled={selectedId === null}
             title={selectedId === null ? t('invoices.copyHint') : undefined}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-700 text-slate-200 font-bold text-xs transition-colors hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-700 text-slate-200 font-semibold text-sm transition-colors hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed"
           >
             <Copy className="w-4 h-4" />
             <span>{t('invoices.copyInvoice')}</span>
           </button>
           <button
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>{t('invoices.newInvoice')}</span>
@@ -644,7 +644,7 @@ export function InvoicesClient({
               <Filter className="w-3.5 h-3.5" />
               <span>{t('invoices.filters')}</span>
               {activeFiltersCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center">
+                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 text-xs font-bold flex items-center justify-center">
                   {activeFiltersCount}
                 </span>
               )}
@@ -708,14 +708,14 @@ export function InvoicesClient({
         )}
 
         {/* Live Filter Summary Strip */}
-        <div className="flex flex-wrap items-center justify-between text-xs pt-2 border-t border-slate-800/60 text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-slate-800/60 text-slate-400">
           <div>
             {t('invoices.recordsFound')} <strong className="text-white font-mono">{filteredAndSortedSales.length}</strong> {t('invoices.ofTotal', { total: sales.length })}
           </div>
-          <div className="flex items-center gap-4 font-mono">
-            <span>{t('invoices.withoutVat')}: <strong className="text-slate-200">€{totals.withoutVat.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
-            <span>{t('invoices.vat')}: <strong className="text-slate-200">€{totals.vat.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
-            <span>{t('invoices.withVat')}: <strong className="text-emerald-400 text-sm font-bold">€{totals.withVat.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono">
+            <span>{t('invoices.withoutVat')}: <strong className="text-slate-200">{formatMoney(lang, totals.withoutVat)}</strong></span>
+            <span>{t('invoices.vat')}: <strong className="text-slate-200">{formatMoney(lang, totals.vat)}</strong></span>
+            <span>{t('invoices.withVat')}: <strong className="text-emerald-400 text-sm font-bold">{formatMoney(lang, totals.withVat)}</strong></span>
           </div>
         </div>
       </div>
@@ -723,8 +723,8 @@ export function InvoicesClient({
       {/* Invoices Table */}
       <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="text-[11px] uppercase bg-slate-950/80 text-slate-400 border-b border-slate-800 tracking-wider">
+          <table className="cards w-full text-left text-xs">
+            <thead className="text-xs bg-slate-950/80 text-slate-400 border-b border-slate-800">
               <tr>
                 <th className="w-8 py-2.5 px-2 text-center"></th>
                 <th className="w-8 py-2.5 px-2 text-center"><span className="sr-only">{t('invoices.selectCol')}</span></th>
@@ -786,13 +786,12 @@ export function InvoicesClient({
                           <span>{sale.number}</span>
                         </div>
                       </td>
-                      <td className="py-2 px-3 text-slate-300 font-sans text-xs">
+                      <td className="py-2 px-3 text-slate-300 font-sans text-xs whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                           <span>{sale.saleDate}</span>
                         </div>
                       </td>
-                      <td className="py-2 px-3 text-slate-400 font-sans text-xs">
+                      <td className="py-2 px-3 text-slate-400 font-sans text-xs whitespace-nowrap">
                         {sale.payUntil || '—'}
                       </td>
                       <td className="py-2 px-3 text-slate-200 font-sans">
@@ -805,28 +804,28 @@ export function InvoicesClient({
                           </button>
                         )}
                         {sale.clientCode && (
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="text-xs text-slate-400 font-mono">
                             {t('invoices.clientCodeLine', { code: sale.clientCode })}
                           </div>
                         )}
                       </td>
                       <td className="py-2 px-3 text-right text-slate-300">
-                        €{Number(sale.sumWithoutVat || 0).toFixed(2)}
+                        {formatMoney(lang, Number(sale.sumWithoutVat || 0))}
                       </td>
                       <td className="py-2 px-3 text-right text-slate-400">
-                        €{Number(sale.vat || 0).toFixed(2)}
+                        {formatMoney(lang, Number(sale.vat || 0))}
                       </td>
                       <td className="py-2 px-3 text-right font-bold text-emerald-400 text-sm">
-                        €{Number(sale.sumWithVat || 0).toFixed(2)}
+                        {formatMoney(lang, Number(sale.sumWithVat || 0))}
                       </td>
                       <td className="py-2 px-3 text-center font-sans">
                         {sale.docType === 'KS' ? (
-                          <span className="inline-block px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                          <span className="inline-block px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                             {statusLabel(sale.statusName || 'Apmokėta')}
                           </span>
                         ) : (
                           <button type="button" onClick={() => handleTogglePaid(sale)} title={t('invoices.statusToggle')} aria-label={`${t('invoices.statusToggle')}: ${sale.series} ${sale.number}`}
-                            className={`inline-block px-2 py-0.5 text-[10px] font-bold rounded-full border transition-colors ${(sale.statusName || 'Apmokėta') === 'Apmokėta' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/30 hover:bg-amber-500/20'}`}>
+                            className={`inline-block px-2 py-0.5 text-xs font-bold rounded-full border transition-colors ${(sale.statusName || 'Apmokėta') === 'Apmokėta' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/30 hover:bg-amber-500/20'}`}>
                             {statusLabel(sale.statusName || 'Apmokėta')}
                           </button>
                         )}
@@ -844,7 +843,7 @@ export function InvoicesClient({
                           {sale.docType !== 'KS' && (
                             <button
                               onClick={() => openCreditModal(sale)}
-                              className="px-1.5 py-0.5 hover:bg-slate-800 rounded text-[10px] font-bold text-amber-400 transition-colors"
+                              className="px-1.5 py-0.5 hover:bg-slate-800 rounded text-xs font-bold text-amber-400 transition-colors"
                               title={t('invoices.createCredit')}
                             >
                               KS
@@ -872,15 +871,15 @@ export function InvoicesClient({
                     {isExpanded && (
                       <tr className="bg-slate-950/60 font-sans">
                         <td colSpan={11} className="p-3 pl-10 border-b border-slate-800">
-                          <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">
+                          <div className="text-xs font-bold text-slate-400 mb-2">
                             {t('invoices.linesHeadingCount', { count: items.length })}
                           </div>
                           {items.length === 0 ? (
-                            <div className="text-xs text-slate-500 py-1 italic">{t('invoices.noLines')}</div>
+                            <div className="text-xs text-slate-500 py-1 ">{t('invoices.noLines')}</div>
                           ) : (
                             <table className="w-full text-left text-xs bg-slate-900 rounded-lg border border-slate-800 overflow-hidden">
                               <thead>
-                                <tr className="text-slate-400 border-b border-slate-800 text-[10px] uppercase">
+                                <tr className="text-slate-400 border-b border-slate-800 text-xs uppercase">
                                   <th className="py-1.5 px-3">{t('invoices.colName')}</th>
                                   <th className="py-1.5 px-3 font-mono">{t('invoices.colCode')}</th>
                                   <th className="py-1.5 px-3 text-right">{t('invoices.colQty')}</th>
@@ -895,9 +894,9 @@ export function InvoicesClient({
                                     <td className="py-1.5 px-3 font-sans text-slate-200 font-medium">{it.itemName}</td>
                                     <td className="py-1.5 px-3 text-slate-400">{it.itemCode || '—'}</td>
                                     <td className="py-1.5 px-3 text-right text-slate-200">{it.quantity}</td>
-                                    <td className="py-1.5 px-3 text-right text-slate-300">€{(it.price || 0).toFixed(2)}</td>
+                                    <td className="py-1.5 px-3 text-right text-slate-300">{formatMoney(lang, it.price || 0)}</td>
                                     <td className="py-1.5 px-3 text-right text-slate-400">{(sale.sellerVatMode ? sale.sellerVatMode === 'STANDARD_VAT' : (sale.sellerIsVatPayer ?? companyChargesVat)) ? `${it.vatRate ?? 0}%` : t('invoices.notApplicable')}</td>
-                                    <td className="py-1.5 px-3 text-right font-bold text-emerald-400">€{(it.sumWithVat || 0).toFixed(2)}</td>
+                                    <td className="py-1.5 px-3 text-right font-bold text-emerald-400">{formatMoney(lang, it.sumWithVat || 0)}</td>
                                   </tr>
                                 ))}
                               </tbody>
@@ -956,7 +955,7 @@ export function InvoicesClient({
             )}
 
             <form onSubmit={handleSaveInvoice} className="mt-4 space-y-4 overflow-y-auto pr-1 flex-1 text-xs">
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 items-end gap-3">
                 <div>
                   <label className="block text-slate-400 font-semibold mb-1">{t('invoices.series')}</label>
                   <input
@@ -1002,9 +1001,9 @@ export function InvoicesClient({
               {/* Payment status of an existing invoice: changes it at once (settlement + journal), independent of Save */}
               {editingSale && editingSale.docType !== 'KS' && (
                 <div className="flex items-center justify-between gap-3 border border-slate-800 rounded-xl p-3 bg-slate-950/60">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <span className="text-slate-400 font-semibold">{t('invoices.paymentStatus')}:</span>
-                    <span className={`inline-block px-2 py-0.5 text-[10px] font-bold rounded-full border ${(editingSale.statusName || 'Apmokėta') === 'Apmokėta' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/30'}`}>
+                    <span className={`inline-block px-2 py-0.5 text-xs font-bold rounded-full border ${(editingSale.statusName || 'Apmokėta') === 'Apmokėta' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/30'}`}>
                       {statusLabel(editingSale.statusName || 'Apmokėta')}
                     </span>
                     <div>{paymentLines(sales.find(x => x.id === editingSale.id) ?? editingSale)}</div>
@@ -1023,8 +1022,8 @@ export function InvoicesClient({
               {/* Client Info */}
               <div className="border border-slate-800 rounded-xl p-3 bg-slate-950/60 space-y-3">
                 <div className="font-semibold text-slate-300">{t('invoices.buyerDetails')}</div>
-                <div className="grid grid-cols-3 gap-3">
-                  <div className="col-span-1">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div className="col-span-2 sm:col-span-1">
                     <label className="block text-slate-400 mb-1">{t('invoices.colName')}</label>
                     <input
                       type="text"
@@ -1092,14 +1091,15 @@ export function InvoicesClient({
                 </div>
 
                 <div className="space-y-2">
-                  <datalist id="invoice-items-datalist">{catalog.map(c => <option key={c.name} value={c.name}>{`€${c.price.toFixed(2)}${c.code ? ' · ' + c.code : ''}`}</option>)}</datalist>
+                  <datalist id="invoice-items-datalist">{catalog.map(c => <option key={c.name} value={c.name}>{`${formatMoney(lang, c.price)}${c.code ? ' · ' + c.code : ''}`}</option>)}</datalist>
                   {formData.items.map((it, idx) => {
                     const rowNoVat = (Number(it.quantity) || 1) * (Number(it.price) || 0);
                     const rowWithVat = rowNoVat * (1 + (Number(it.vatRate) || 0) / 100);
 
                     return (
-                      <div key={idx} className="flex items-center gap-2 bg-slate-950 p-2 rounded-lg border border-slate-800">
-                        <div className="flex-1">
+                      <div key={idx} className="grid grid-cols-6 items-end gap-2 sm:flex sm:items-center bg-slate-950 p-2 rounded-lg border border-slate-800">
+                        <div className="col-span-6 sm:flex-1">
+                          <span className="mb-0.5 block text-xs text-slate-400 sm:hidden">{t('invoices.colName')}</span>
                           <input
                             type="text"
                             required
@@ -1107,44 +1107,48 @@ export function InvoicesClient({
                             list="invoice-items-datalist"
                             value={it.itemName}
                             onChange={(e) => handleItemChange(idx, 'itemName', e.target.value)}
-                            className="w-full bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+                            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
                           />
                         </div>
-                        <div className="w-24">
+                        <div className="col-span-3 sm:w-24">
+                          <span className="mb-0.5 block text-xs text-slate-400 sm:hidden">{t('invoices.colCode')}</span>
                           <input
                             type="text"
                             placeholder={t('invoices.codePlaceholder')}
                             value={it.itemCode}
                             onChange={(e) => handleItemChange(idx, 'itemCode', e.target.value)}
-                            className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-emerald-500"
+                            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 font-mono focus:outline-none focus:border-emerald-500"
                           />
                         </div>
-                        <div className="w-16">
+                        <div className="col-span-3 sm:w-16">
+                          <span className="mb-0.5 block text-xs text-slate-400 sm:hidden">{t('invoices.colQty')}</span>
                           <input
                             type="number"
                             min="0.01"
                             step="any"
                             value={it.quantity}
                             onChange={(e) => handleItemChange(idx, 'quantity', parseFloat(e.target.value) || 0)}
-                            className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100 text-right font-mono focus:outline-none focus:border-emerald-500"
+                            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 text-right font-mono focus:outline-none focus:border-emerald-500"
                           />
                         </div>
-                        <div className="w-24">
+                        <div className="col-span-3 sm:w-24">
+                          <span className="mb-0.5 block text-xs text-slate-400 sm:hidden">{t('invoices.price')}</span>
                           <input
                             type="number"
                             min="0"
                             step="0.01"
                             value={it.price}
                             onChange={(e) => handleItemChange(idx, 'price', parseFloat(e.target.value) || 0)}
-                            className="w-full bg-slate-900 border border-slate-700 rounded px-2 py-1.5 text-xs text-slate-100 text-right font-mono focus:outline-none focus:border-emerald-500"
+                            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-100 text-right font-mono focus:outline-none focus:border-emerald-500"
                           />
                         </div>
-                        <div className="w-16">
+                        <div className="col-span-3 sm:w-16">
+                          <span className="mb-0.5 block text-xs text-slate-400 sm:hidden">{t('invoices.vatRate')}</span>
                           <select
                             disabled={!formIsVatPayer}
                             value={it.vatRate}
                             onChange={(e) => handleItemChange(idx, 'vatRate', parseInt(e.target.value, 10))}
-                            className="w-full bg-slate-900 border border-slate-700 rounded px-1.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+                            className="w-full bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
                           >
                             {/* Rate choices of the line form (not a legal parameter, see lib/rules for how a stored rate is classified). */}
                             <option value={21}>21%</option>
@@ -1153,8 +1157,8 @@ export function InvoicesClient({
                             <option value={0}>{formIsVatPayer ? '0%' : '—'}</option>
                           </select>
                         </div>
-                        <div className="w-24 text-right font-mono font-semibold text-emerald-400 text-xs">
-                          €{rowWithVat.toFixed(2)}
+                        <div className="col-span-5 sm:w-24 text-right font-mono font-semibold text-emerald-400 text-xs">
+                          {formatMoney(lang, rowWithVat)}
                         </div>
                         {formData.items.length > 1 && (
                           <button
@@ -1175,15 +1179,15 @@ export function InvoicesClient({
                   <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1 w-64">
                     <div className="flex justify-between text-slate-400">
                       <span>{t('invoices.sumNoVat')}</span>
-                      <span className="font-mono text-slate-200">€{formSubtotal.toFixed(2)}</span>
+                      <span className="font-mono text-slate-200">{formatMoney(lang, formSubtotal)}</span>
                     </div>
                     <div className="flex justify-between text-slate-400">
                       <span>{t('invoices.vat')}:</span>
-                      <span className="font-mono text-slate-200">€{formVat.toFixed(2)}</span>
+                      <span className="font-mono text-slate-200">{formatMoney(lang, formVat)}</span>
                     </div>
                     <div className="flex justify-between text-white font-bold text-sm border-t border-slate-800 pt-1">
                       <span>{t('invoices.payable')}</span>
-                      <span className="font-mono text-emerald-400">€{formTotal.toFixed(2)}</span>
+                      <span className="font-mono text-emerald-400">{formatMoney(lang, formTotal)}</span>
                     </div>
                   </div>
                 </div>
@@ -1200,7 +1204,7 @@ export function InvoicesClient({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg disabled:opacity-50"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg disabled:opacity-50 transition-colors"
                 >
                   {submitting ? t('invoices.saving') : (editingSale ? t('invoices.saveChanges') : t('invoices.create'))}
                 </button>

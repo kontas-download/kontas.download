@@ -96,3 +96,13 @@ test('recurring template from the client last invoice: series, payment term, not
   assert.equal(data.items[0].itemName, 'Svetainės priežiūra');
   assert.equal((await route.GET(new Request('http://localhost/api/recurring/last-items?clientId=abc'))).status, 400);
 });
+
+test('the run log opens with bank synchronization entries, which store one object instead of a list', () => {
+  const add = db.prepare("INSERT INTO AutomationRun(companyId,job,runDate,status,message,detailsJson,trigger) VALUES(1,'bankSync',?,?,?,?,'schedule')");
+  add.run(today, 'OK', 'nauji 2, dublikatai 5', JSON.stringify({ ok: true, accountId: 1, inserted: 2 }));
+  add.run(today, 'ERROR', 'Banko sesija baigė galioti', JSON.stringify({ accountId: 1 }));
+  const runs = auto.listAutomationRuns(db, 1);
+  assert.ok(runs.every(r => Array.isArray(r.details)));
+  assert.deepEqual([runs[0].message, runs[0].details], ['Banko sesija baigė galioti', []]);
+  assert.deepEqual([runs[1].message, runs[1].details], [null, [{ text: 'nauji 2, dublikatai 5', ok: true }]]);
+});

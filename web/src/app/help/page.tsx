@@ -16,7 +16,7 @@ export default async function HelpIndexPage() {
   const { t, lang } = await getT();
 
   return (
-    <div className="p-4 sm:p-8 max-w-7xl mx-auto">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-10">
         <aside className="hidden lg:block">
           <div className="sticky top-8 max-h-[calc(100vh-4rem)] overflow-y-auto pr-2">
@@ -26,8 +26,8 @@ export default async function HelpIndexPage() {
 
         <div className="space-y-8 min-w-0">
           <header>
-            <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-              <CircleHelp className="w-6 h-6 text-emerald-400" />
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center">
+              <CircleHelp className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" />
               <span>{t('help.title')}</span>
             </h1>
             <p className="text-sm text-slate-400 mt-1">{t('help.subtitle')}</p>
@@ -37,7 +37,7 @@ export default async function HelpIndexPage() {
 
           {HELP_GROUPS.map(group => (
             <section key={group} aria-labelledby={`group-${group}`}>
-              <h2 id={`group-${group}`} className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-3">{t(groupKey(group))}</h2>
+              <h2 id={`group-${group}`} className="text-xs font-bold text-slate-500 mb-3">{t(groupKey(group))}</h2>
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {helpPages.filter(page => page.group === group).map(page => (
                   <Link key={page.slug} href={`/help/${page.slug}`} className="group rounded-xl border border-slate-800 bg-slate-900 p-4 hover:border-emerald-500/50 hover:bg-slate-900/70 transition-colors">

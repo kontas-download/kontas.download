@@ -1,4 +1,5 @@
 'use client';
+import { FileCheck2 } from '@/components/icons';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useI18n } from '@/lib/i18n/client';
@@ -171,18 +172,18 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
   }
   const oldestWaiting = waitingIds(rows)[0];
   const visible = rows.filter(r => filter === 'ALL' || (filter === 'AWAITING' ? OPEN.includes(r.status) : r.status === filter));
-  const btn = 'rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40';
+  const btn = 'rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40 transition-colors';
 
   return (
-    <div className="p-4 sm:p-8 max-w-7xl mx-auto space-y-5">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-white">{t('docs.title')}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><FileCheck2 className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" aria-hidden />{t('docs.title')}</h1>
           <p className="text-sm text-slate-400 max-w-3xl">{t('docs.subtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-4">
           <button type="button" onClick={checkMailNow} disabled={checkingMail} className="rounded-lg border border-emerald-700 px-4 py-2 text-sm font-semibold text-emerald-200 hover:bg-emerald-950 disabled:opacity-50">{checkingMail ? t('docs.checkingMail') : t('docs.checkMailNow')}</button>
-          {oldestWaiting && <Link href={`/purchase-documents/${oldestWaiting}`} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-500">{t('docs.reviewQueue')}</Link>}
+          {oldestWaiting && <Link href={`/purchase-documents/${oldestWaiting}`} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors">{t('docs.reviewQueue')}</Link>}
           <Link href="/help/document-recognition" className="text-sm font-semibold text-emerald-300 underline">{t('docs.helpLink')}</Link>
           <Link href="/purchase-documents/rules" className="text-sm font-semibold text-emerald-300 underline">{t('docs.rulesLink')}</Link>
           <Link href="/purchases/reimbursements" className="text-sm font-semibold text-emerald-300 underline">{t('docs.reimbursementsLink')}</Link>
@@ -208,8 +209,8 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
         <p className="text-sm text-slate-200">{t('docs.dropHint')}</p>
         <p className="text-xs text-slate-400">{t('docs.formats')}</p>
         <div className="flex flex-wrap justify-center gap-3">
-          <button type="button" onClick={() => fileInput.current?.click()} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-500">{t('docs.chooseFiles')}</button>
-          <button type="button" onClick={() => cameraInput.current?.click()} className="rounded-lg border border-slate-600 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-800">{t('docs.takePhoto')}</button>
+          <button type="button" onClick={() => fileInput.current?.click()} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors">{t('docs.chooseFiles')}</button>
+          <button type="button" onClick={() => cameraInput.current?.click()} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-800 transition-colors">{t('docs.takePhoto')}</button>
         </div>
         <input ref={fileInput} type="file" multiple accept={ACCEPT} className="hidden" onChange={e => { upload(Array.from(e.target.files || [])); e.target.value = ''; }} />
         <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={e => { upload(Array.from(e.target.files || [])); e.target.value = ''; }} />
@@ -223,8 +224,8 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
-        <table className="w-full text-left text-xs text-slate-200">
-          <thead className="bg-slate-950/80 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+        <table className="cards w-full text-left text-xs text-slate-200">
+          <thead className="bg-slate-950/80 text-xs text-slate-400 border-b border-slate-800">
             <tr>
               <th className="p-3">{t('docs.colStatus')}</th><th className="p-3">{t('docs.colReceived')}</th><th className="p-3">{t('docs.colSource')}</th><th className="p-3">{t('docs.colFile')}</th>
               <th className="p-3">{t('docs.colSupplier')}</th><th className="p-3 text-right">{t('docs.colTotal')}</th><th className="p-3 text-right">{t('docs.colCost')}</th><th className="p-3 text-center">{t('docs.colActions')}</th>
@@ -239,22 +240,22 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
               <tr key={r.id} className={`hover:bg-slate-800/40 ${grouped ? 'bg-amber-950/10' : ''}`}>
                 <td className={`p-3 ${grouped ? 'border-l-4 border-l-amber-600' : ''}`}>
                   {running
-                    ? <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-800 bg-sky-950 px-2 py-0.5 text-[10px] font-bold text-sky-300" role="status"><span className="h-2.5 w-2.5 animate-spin rounded-full border-2 border-sky-300 border-t-transparent" aria-hidden="true" />{t('docs.recognizingShort')}</span>
-                    : <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${STATUS_STYLE[r.status] || ''}`}>{t(`docs.status_${r.status}`)}</span>}
-                  {!running && r.error && <div className="mt-1 max-w-[220px] text-[11px] text-rose-300">{r.error}</div>}
+                    ? <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-800 bg-sky-950 px-2 py-0.5 text-xs font-bold text-sky-300" role="status"><span className="h-2.5 w-2.5 animate-spin rounded-full border-2 border-sky-300 border-t-transparent" aria-hidden="true" />{t('docs.recognizingShort')}</span>
+                    : <span className={`inline-block rounded-full border px-2 py-0.5 text-xs font-bold ${STATUS_STYLE[r.status] || ''}`}>{t(`docs.status_${r.status}`)}</span>}
+                  {!running && r.error && <div className="mt-1 max-w-[220px] text-xs text-rose-300">{r.error}</div>}
                 </td>
                 <td className="p-3 whitespace-nowrap">{when(r.receivedAt)}</td>
-                <td className="p-3">{r.source === 'EMAIL' ? <>{t('docs.sourceEmail')}{r.sender && <div className="text-[11px] text-slate-400 truncate max-w-[180px]" title={r.sender}>{r.sender}</div>}</> : t('docs.sourceUpload')}</td>
+                <td className="p-3">{r.source === 'EMAIL' ? <>{t('docs.sourceEmail')}{r.sender && <div className="text-xs text-slate-400 truncate max-w-[180px]" title={r.sender}>{r.sender}</div>}</> : t('docs.sourceUpload')}</td>
                 <td className="p-3 max-w-[200px]">
                   <div className="truncate" title={r.fileName}>{r.fileName}</div>
-                  {r.pair?.kind === 'INVOICE' && <Link href={`/purchase-documents/${r.pair.other.id}`} className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-[10px] font-bold text-emerald-300 hover:bg-emerald-900" title={t('docs.pairUnitTitle', { file: r.pair.other.fileName })} aria-label={t('docs.pairUnitTitle', { file: r.pair.other.fileName })}><Paperclip className="h-3 w-3 shrink-0" /><span className="shrink-0">{t('docs.pairUnitBadge')}</span><span className="truncate font-normal text-emerald-200/80">{r.pair.other.fileName}</span></Link>}
-                  {r.pair?.kind === 'RECEIPT' && <Link href={`/purchase-documents/${r.pair.other.id}`} className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-[10px] font-bold text-emerald-300 hover:bg-emerald-900" title={r.pair.other.fileName}><Paperclip className="h-3 w-3 shrink-0" /><span className="truncate">{t('docs.pairReceiptOf', { invoice: r.pair.other.number || r.pair.other.fileName })}</span></Link>}
-                  {r.pairNote && <div className="mt-1 whitespace-normal text-[11px] text-amber-300">{r.pairNote}</div>}
-                  {grouped && <div className="mt-1 whitespace-normal text-[11px] text-amber-300"><span className="inline-block rounded-full border border-amber-700 bg-amber-950 px-2 py-0.5 text-[10px] font-bold">{t('docs.batchGroup', { n: group.length })}</span> {t('docs.batchHint')}</div>}
+                  {r.pair?.kind === 'INVOICE' && <Link href={`/purchase-documents/${r.pair.other.id}`} className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-xs font-bold text-emerald-300 hover:bg-emerald-900" title={t('docs.pairUnitTitle', { file: r.pair.other.fileName })} aria-label={t('docs.pairUnitTitle', { file: r.pair.other.fileName })}><Paperclip className="h-3 w-3 shrink-0" /><span className="shrink-0">{t('docs.pairUnitBadge')}</span><span className="truncate font-normal text-emerald-200/80">{r.pair.other.fileName}</span></Link>}
+                  {r.pair?.kind === 'RECEIPT' && <Link href={`/purchase-documents/${r.pair.other.id}`} className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-xs font-bold text-emerald-300 hover:bg-emerald-900" title={r.pair.other.fileName}><Paperclip className="h-3 w-3 shrink-0" /><span className="truncate">{t('docs.pairReceiptOf', { invoice: r.pair.other.number || r.pair.other.fileName })}</span></Link>}
+                  {r.pairNote && <div className="mt-1 whitespace-normal text-xs text-amber-300">{r.pairNote}</div>}
+                  {grouped && <div className="mt-1 whitespace-normal text-xs text-amber-300"><span className="inline-block rounded-full border border-amber-700 bg-amber-950 px-2 py-0.5 text-xs font-bold">{t('docs.batchGroup', { n: group.length })}</span> {t('docs.batchHint')}</div>}
                 </td>
-                <td className="p-3">{r.summary ? <>{r.summary.supplier || '—'}<div className="text-[11px] text-slate-400">{[r.summary.number, r.summary.issueDate].filter(Boolean).join(' · ')}</div></> : <span className="text-slate-500">—</span>}</td>
-                <td className="p-3 text-right font-mono">{r.summary?.gross != null ? `€${money(r.summary.gross)}` : '—'}</td>
-                <td className="p-3 text-right font-mono text-slate-400" title={t('docs.colCost')}>{r.costEur ? `€${r.costEur.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 4 })}` : '—'}</td>
+                <td className="p-3">{r.summary ? <>{r.summary.supplier || '—'}<div className="text-xs text-slate-400">{[r.summary.number, r.summary.issueDate].filter(Boolean).join(' · ')}</div></> : <span className="text-slate-500">—</span>}</td>
+                <td className="p-3 text-right font-mono">{r.summary?.gross != null ? `${money(r.summary.gross)} €` : '—'}</td>
+                <td className="p-3 text-right font-mono text-slate-400" title={t('docs.colCost')}>{r.costEur ? `${r.costEur.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 4 })} €` : '—'}</td>
                 <td className="p-3">
                   <div className="flex flex-wrap items-center justify-center gap-1.5">
                     {OPEN.includes(r.status) && <Link href={`/purchase-documents/${r.id}`} className={`${btn} bg-emerald-700 border-emerald-600 text-white hover:bg-emerald-600`}>{t('docs.review')}</Link>}
@@ -284,7 +285,7 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
                 {d.mimeType.startsWith('image/') && d.mimeType !== 'image/heic' && d.mimeType !== 'image/heif'
                   // eslint-disable-next-line @next/next/no-img-element -- small preview of a stored original
                   ? <img src={`/api/purchase-documents/${d.id}/file`} alt="" className="h-14 w-14 rounded object-cover" />
-                  : <span className="flex h-14 w-14 items-center justify-center rounded bg-slate-800 text-[10px] font-bold text-slate-400">{d.mimeType === 'application/pdf' ? 'PDF' : 'FILE'}</span>}
+                  : <span className="flex h-14 w-14 items-center justify-center rounded bg-slate-800 text-xs font-bold text-slate-400">{d.mimeType === 'application/pdf' ? 'PDF' : 'FILE'}</span>}
                 <span className="min-w-0 flex-1 truncate" title={d.fileName}>{d.fileName}</span>
                 <a href={`/api/purchase-documents/${d.id}/file`} target="_blank" rel="noreferrer" className={btn}>{t('docs.pairOpenFile')}</a>
               </div>
@@ -304,7 +305,7 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
             )}
             <div className="flex justify-end gap-2">
               <button type="button" onClick={() => setPairDialog(null)} className={btn}>{t('docs.pairCancel')}</button>
-              <button type="button" disabled={!otherId || busyId === pairDialog.row.id} onClick={() => { void confirmPair(); }} className="rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-40">{t('docs.pairConfirmBtn')}</button>
+              <button type="button" disabled={!otherId || busyId === pairDialog.row.id} onClick={() => { void confirmPair(); }} className="rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{t('docs.pairConfirmBtn')}</button>
             </div>
           </div>
         </div>
@@ -337,7 +338,7 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
             <input type="date" value={archiveTo} onChange={e => setArchiveTo(e.target.value)} className="mt-1 block h-10 rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none" />
           </label>
           {archiveFrom && archiveTo && archiveFrom <= archiveTo
-            ? <a href={`/api/purchase-documents/archive?from=${encodeURIComponent(archiveFrom)}&to=${encodeURIComponent(archiveTo)}`} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-500">{t('docs.archiveDownload')}</a>
+            ? <a href={`/api/purchase-documents/archive?from=${encodeURIComponent(archiveFrom)}&to=${encodeURIComponent(archiveTo)}`} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors">{t('docs.archiveDownload')}</a>
             : <span className="text-xs text-amber-300">{t('docs.archiveBadPeriod')}</span>}
         </div>
       </section>

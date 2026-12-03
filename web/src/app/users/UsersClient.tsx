@@ -46,7 +46,7 @@ function PasswordFields({ generate, setGenerate, password, setPassword }: { gene
         <label className="block">
           <span className={label}>{t('users.password')}</span>
           <input type="password" autoComplete="new-password" required minLength={10} maxLength={1024} value={password} onChange={e => setPassword(e.target.value)} className={input} />
-          <span className="text-[11px] text-slate-400">{t('users.passwordHint')}</span>
+          <span className="text-xs text-slate-400">{t('users.passwordHint')}</span>
         </label>
       )}
     </div>
@@ -105,13 +105,13 @@ export function UsersClient({ initialUsers, currentUserId }: { initialUsers: Use
   const when = (iso: string | null) => iso ? new Date(iso.includes('T') ? iso : iso.replace(' ', 'T') + 'Z').toLocaleString(lang) : '';
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5"><UserCog className="w-7 h-7 text-emerald-400" /><span>{t('users.title')}</span></h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><UserCog className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" /><span>{t('users.title')}</span></h1>
           <p className="text-sm text-slate-400 mt-1">{t('users.subtitle')}</p>
         </div>
-        <button onClick={() => open({ kind: 'create' })} className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm shadow-sm">
+        <button onClick={() => open({ kind: 'create' })} className="self-start inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
           <Plus className="w-4 h-4" /><span>{t('users.create')}</span>
         </button>
       </div>
@@ -120,7 +120,7 @@ export function UsersClient({ initialUsers, currentUserId }: { initialUsers: Use
       {notice && <div className="p-3 rounded-lg bg-emerald-500/10 text-emerald-300 text-sm">{notice}</div>}
 
       <div className="bg-slate-900 rounded-2xl border border-slate-800 shadow-sm overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="cards w-full text-sm">
           <thead className="bg-slate-800/50 text-xs text-slate-400 text-left">
             <tr><th className="p-3">{t('users.name')}</th><th className="p-3">{t('users.email')}</th><th className="p-3">{t('users.role')}</th><th className="p-3">{t('users.status')}</th><th className="p-3">{t('users.lastAction')}</th><th className="p-3">{t('common.actions')}</th></tr>
           </thead>
@@ -160,7 +160,7 @@ export function UsersClient({ initialUsers, currentUserId }: { initialUsers: Use
             {generated ? (
               <>
                 <GeneratedPassword password={generated} />
-                <div className="pt-4 flex justify-end"><button onClick={() => setDialog(null)} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium">{t('common.close')}</button></div>
+                <div className="pt-4 flex justify-end"><button onClick={() => setDialog(null)} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold transition-colors">{t('common.close')}</button></div>
               </>
             ) : (
               <form onSubmit={submit} className="mt-4 space-y-4">
@@ -173,14 +173,14 @@ export function UsersClient({ initialUsers, currentUserId }: { initialUsers: Use
                         <option value="accountant">{t('users.roleAccountant')}</option>
                         <option value="admin">{t('users.roleAdmin')}</option>
                       </select>
-                      <span className="text-[11px] text-slate-400">{t('users.roleHint')}</span>
+                      <span className="text-xs text-slate-400">{t('users.roleHint')}</span>
                     </label>
                   </>
                 )}
                 {dialog.kind !== 'edit' && <PasswordFields generate={form.generate} setGenerate={v => setForm({ ...form, generate: v })} password={form.password} setPassword={v => setForm({ ...form, password: v })} />}
                 <div className="pt-2 flex justify-end gap-2">
-                  <button type="button" onClick={() => setDialog(null)} className="px-4 py-2 rounded-lg border border-slate-700 text-sm">{t('common.cancel')}</button>
-                  <button type="submit" disabled={busy} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium disabled:opacity-50">{t('common.save')}</button>
+                  <button type="button" onClick={() => setDialog(null)} className="px-4 py-2 rounded-lg border border-slate-700 text-sm hover:bg-slate-800 transition-colors">{t('common.cancel')}</button>
+                  <button type="submit" disabled={busy} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold disabled:opacity-50 transition-colors">{t('common.save')}</button>
                 </div>
               </form>
             )}

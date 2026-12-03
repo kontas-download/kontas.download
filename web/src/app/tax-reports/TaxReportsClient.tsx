@@ -1,5 +1,6 @@
 'use client';
-import { useT } from '@/lib/i18n/client';
+import { formatMoney } from '@/lib/i18n/translate';
+import { useI18n } from '@/lib/i18n/client';
 import { vatSummary } from '@/lib/vat-summary';
 
 import React, { useState, useMemo } from 'react';
@@ -42,7 +43,7 @@ interface Props {
 import { Fr0600Panel } from '@/components/Fr0600Panel';
 import { TaxCodesPanel } from '@/components/TaxCodesPanel';
 export function TaxReportsClient({ companyName, companyCode, companyVatCode, sales, purchases }: Props) {
-  const t = useT();
+  const { t, lang } = useI18n();
   const currentYear = new Date().getFullYear().toString();
   const [selectedYear, setSelectedYear] = useState<string>(currentYear);
   const [selectedMonth, setSelectedMonth] = useState<string>('ALL');
@@ -128,12 +129,12 @@ export function TaxReportsClient({ companyName, companyCode, companyVatCode, sal
   const summary=useMemo(()=>vatSummary(filteredSales,filteredPurchases),[filteredSales,filteredPurchases]);
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <Receipt className="w-6 h-6 text-emerald-400" />
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center">
+            <Receipt className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" />
             <span>{t('tax.rep.title')}</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">
@@ -141,8 +142,8 @@ export function TaxReportsClient({ companyName, companyCode, companyVatCode, sal
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <button onClick={downloadIsaf} disabled={isafBusy} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold">
+        <div className="flex flex-wrap items-center gap-3">
+          <button onClick={downloadIsaf} disabled={isafBusy} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold transition-colors">
             {isafBusy ? t('tax.rep.preparing') : t('tax.rep.downloadIsaf')}
           </button>
         </div>
@@ -233,7 +234,7 @@ export function TaxReportsClient({ companyName, companyCode, companyVatCode, sal
       </div>
 
       {/* ===================== TAB 1: FR0600 PVM DEKLARACIJA ===================== */}
-      {activeTab === 'fr0600' && <div className="space-y-4"><div className="rounded-xl border border-amber-700 bg-amber-950/30 p-5 text-amber-200"><strong>{t('tax.rep.notReturn')}</strong><p className="text-sm mt-2">{t('tax.rep.notReturnText')}</p>{summary.unreviewedPurchases>0&&<p className="mt-2">{t('tax.rep.unreviewed', { count: summary.unreviewedPurchases })}</p>}</div><div className="grid md:grid-cols-2 gap-4">{[[t('tax.rep.salesNet'),summary.salesNet],[t('tax.rep.salesVat'),summary.salesVat],[t('tax.rep.purchaseVat'),summary.purchaseVat],[t('tax.rep.deductibleVat'),summary.deductibleVat]].map(([label,value])=><div key={String(label)} className="rounded-xl border border-slate-800 bg-slate-900 p-5"><div className="text-sm text-slate-400">{label}</div><div className="font-mono text-xl mt-2">€{Number(value).toFixed(2)}</div></div>)}</div></div>}
+      {activeTab === 'fr0600' && <div className="space-y-4"><div className="rounded-xl border border-amber-700 bg-amber-950/30 p-5 text-amber-200"><strong>{t('tax.rep.notReturn')}</strong><p className="text-sm mt-2">{t('tax.rep.notReturnText')}</p>{summary.unreviewedPurchases>0&&<p className="mt-2">{t('tax.rep.unreviewed', { count: summary.unreviewedPurchases })}</p>}</div><div className="grid md:grid-cols-2 gap-4">{[[t('tax.rep.salesNet'),summary.salesNet],[t('tax.rep.salesVat'),summary.salesVat],[t('tax.rep.purchaseVat'),summary.purchaseVat],[t('tax.rep.deductibleVat'),summary.deductibleVat]].map(([label,value])=><div key={String(label)} className="rounded-xl border border-slate-800 bg-slate-900 p-5"><div className="text-sm text-slate-400">{label}</div><div className="font-mono text-xl mt-2">{formatMoney(lang, Number(value))}</div></div>)}</div></div>}
 
       {activeTab === 'sales' && (
         <div className="space-y-4">
@@ -250,8 +251,8 @@ export function TaxReportsClient({ companyName, companyCode, companyVatCode, sal
 
           <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/80 text-slate-400 border-b border-slate-800 text-[11px] uppercase tracking-wider">
+              <table className="cards w-full text-left text-xs">
+                <thead className="bg-slate-950/80 text-slate-400 border-b border-slate-800 text-xs">
                   <tr>
                     <th className="py-2.5 px-3">{t('tax.rep.colDate')}</th>
                     <th className="py-2.5 px-3">{t('tax.rep.colDoc')}</th>
@@ -275,9 +276,9 @@ export function TaxReportsClient({ companyName, companyCode, companyVatCode, sal
                       <td className="py-2 px-3 text-slate-400">
                         {s.partnerCode || '—'} {s.partnerVatCode ? `(${s.partnerVatCode})` : ''}
                       </td>
-                      <td className="py-2 px-3 text-right text-slate-300">€{s.net.toFixed(2)}</td>
-                      <td className="py-2 px-3 text-right text-emerald-400 font-bold">€{s.vat.toFixed(2)}</td>
-                      <td className="py-2 px-3 text-right text-white font-bold">€{s.gross.toFixed(2)}</td>
+                      <td className="py-2 px-3 text-right text-slate-300">{formatMoney(lang, s.net)}</td>
+                      <td className="py-2 px-3 text-right text-emerald-400 font-bold">{formatMoney(lang, s.vat)}</td>
+                      <td className="py-2 px-3 text-right text-white font-bold">{formatMoney(lang, s.gross)}</td>
                     </tr>
                   ))}
                   {filteredSales.length === 0 && (
@@ -311,8 +312,8 @@ export function TaxReportsClient({ companyName, companyCode, companyVatCode, sal
 
           <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-950/80 text-slate-400 border-b border-slate-800 text-[11px] uppercase tracking-wider">
+              <table className="cards w-full text-left text-xs">
+                <thead className="bg-slate-950/80 text-slate-400 border-b border-slate-800 text-xs">
                   <tr>
                     <th className="py-2.5 px-3">{t('tax.rep.colDate')}</th>
                     <th className="py-2.5 px-3">{t('tax.rep.colDoc')}</th>
@@ -336,9 +337,9 @@ export function TaxReportsClient({ companyName, companyCode, companyVatCode, sal
                       <td className="py-2 px-3 text-slate-400">
                         {p.partnerCode || '—'} {p.partnerVatCode ? `(${p.partnerVatCode})` : ''}
                       </td>
-                      <td className="py-2 px-3 text-right text-slate-300">€{p.net.toFixed(2)}</td>
-                      <td className="py-2 px-3 text-right text-blue-400 font-bold">€{p.vat.toFixed(2)}</td>
-                      <td className="py-2 px-3 text-right text-white font-bold">€{p.gross.toFixed(2)}</td>
+                      <td className="py-2 px-3 text-right text-slate-300">{formatMoney(lang, p.net)}</td>
+                      <td className="py-2 px-3 text-right text-blue-400 font-bold">{formatMoney(lang, p.vat)}</td>
+                      <td className="py-2 px-3 text-right text-white font-bold">{formatMoney(lang, p.gross)}</td>
                     </tr>
                   ))}
                   {filteredPurchases.length === 0 && (

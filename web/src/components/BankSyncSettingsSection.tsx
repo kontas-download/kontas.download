@@ -60,7 +60,7 @@ export function BankSyncSettingsSection() {
         <label>{t('bank.sync.privateKey')}
           <textarea value={privateKey} onChange={e => setPrivateKey(e.target.value)} rows={4} autoComplete="off" spellCheck={false} placeholder={view?.hasKey ? t('bank.sync.keyStored') : t('bank.sync.keyPlaceholder')} className="mt-1 block w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 focus:border-emerald-500 focus:outline-none" />
         </label>
-        <label className="mt-2 inline-block cursor-pointer rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-800">{t('bank.sync.keyFile')}
+        <label className="mt-2 inline-block cursor-pointer rounded-lg border border-slate-700 px-3 py-1.5 text-slate-200 hover:bg-slate-800 transition-colors">{t('bank.sync.keyFile')}
           <input type="file" accept=".pem,.key,text/plain" className="sr-only" onChange={async e => { const f = e.target.files?.[0]; if (f) setPrivateKey(await f.text()); e.target.value = ''; }} />
         </label>
         {view?.hasKey && !privateKey && <span className="ml-3 text-sm text-emerald-400">{t('bank.sync.keyStored')}</span>}
@@ -72,6 +72,6 @@ export function BankSyncSettingsSection() {
       </div>
       <label className="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" className="h-4 w-4 accent-emerald-500" checked={enabled} onChange={e => setEnabled(e.target.checked)} /> {t('bank.sync.enable')}</label>
     </fieldset>
-    <div className="flex justify-end"><button type="button" disabled={!view || busy} onClick={save} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40">{t('bank.sync.save')}</button></div>
+    <div className="flex justify-end"><button type="button" disabled={!view || busy} onClick={save} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{t('bank.sync.save')}</button></div>
   </div>;
 }

@@ -39,17 +39,17 @@ export function ChangePasswordDialog({ onClose }: { onClose: () => void }) {
         {done ? (
           <>
             <div className="mt-4 p-3 rounded-lg bg-emerald-500/10 text-emerald-300 text-sm">{t('users.passwordChanged')}</div>
-            <div className="pt-4 flex justify-end"><button onClick={onClose} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-medium">{t('common.close')}</button></div>
+            <div className="pt-4 flex justify-end"><button onClick={onClose} className="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold transition-colors">{t('common.close')}</button></div>
           </>
         ) : (
           <form onSubmit={submit} className="mt-4 space-y-3">
             <label className="block text-xs font-semibold text-slate-200">{t('users.currentPassword')}<input type="password" autoComplete="current-password" required maxLength={1024} value={current} onChange={e => setCurrent(e.target.value)} className={input} /></label>
             <label className="block text-xs font-semibold text-slate-200">{t('users.newPassword')}<input type="password" autoComplete="new-password" required minLength={10} maxLength={1024} value={next} onChange={e => setNext(e.target.value)} className={input} /></label>
             <label className="block text-xs font-semibold text-slate-200">{t('users.repeatPassword')}<input type="password" autoComplete="new-password" required minLength={10} maxLength={1024} value={repeat} onChange={e => setRepeat(e.target.value)} className={input} /></label>
-            <p className="text-[11px] text-slate-400">{t('users.passwordHint')}</p>
+            <p className="text-xs text-slate-400">{t('users.passwordHint')}</p>
             <div className="pt-2 flex justify-end gap-2">
-              <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-slate-700 text-sm">{t('common.cancel')}</button>
-              <button type="submit" disabled={busy} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium disabled:opacity-50">{t('common.save')}</button>
+              <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg border border-slate-700 text-sm hover:bg-slate-800 transition-colors">{t('common.cancel')}</button>
+              <button type="submit" disabled={busy} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold disabled:opacity-50 transition-colors">{t('common.save')}</button>
             </div>
           </form>
         )}

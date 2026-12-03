@@ -1,4 +1,6 @@
 'use client';
+import { ShoppingCart } from '@/components/icons';
+import { formatMoney } from '@/lib/i18n/translate';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useI18n } from '@/lib/i18n/client';
@@ -44,10 +46,10 @@ export function ReimbursementsClient({ initial, today }: { initial: Data; today:
   }
 
   return (
-    <div className="p-4 sm:p-8 max-w-5xl mx-auto space-y-5">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-white">{t('docs.reimbTitle')}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><ShoppingCart className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" aria-hidden />{t('docs.reimbTitle')}</h1>
           <p className="text-sm text-slate-400 max-w-3xl">{t('docs.reimbIntro')}</p>
         </div>
         <Link href="/purchases" className="text-sm font-semibold text-emerald-300 underline">{t('docs.reimbBack')}</Link>
@@ -59,7 +61,7 @@ export function ReimbursementsClient({ initial, today }: { initial: Data; today:
         <section key={person.name} className="rounded-xl border border-slate-800 bg-slate-900" aria-label={person.name}>
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 p-4">
             <h2 className="font-bold text-white">{person.name}</h2>
-            <span className="text-sm text-slate-300">{t('docs.reimbOwed')}: <strong className="font-mono text-rose-300">€{money(person.owed)}</strong></span>
+            <span className="text-sm text-slate-300">{t('docs.reimbOwed')}: <strong className="font-mono text-rose-300">{formatMoney(lang, person.owed)}</strong></span>
           </header>
           <div className="flex flex-wrap items-center gap-3 border-b border-slate-800 p-4 text-sm text-slate-300">
             <label>{t('docs.reimbAccount')}
@@ -67,21 +69,21 @@ export function ReimbursementsClient({ initial, today }: { initial: Data; today:
             </label>
             <span className="text-slate-400">{data.accounts.find(a => a.code === account)?.name}</span>
             {person.balance !== null && person.account === account && <span className="text-slate-400">{t(person.balance >= 0 ? 'docs.reimbBalanceOwed' : 'docs.reimbBalanceAdvance', { sum: money(Math.abs(person.balance)) })}</span>}
-            {ready.length > 0 && <button disabled={busyId !== null || !account} onClick={() => post(person.name, account, ready.map(p => p.id))} className="ml-auto rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-40">{t('docs.reimbPost', { count: ready.length })}</button>}
+            {ready.length > 0 && <button disabled={busyId !== null || !account} onClick={() => post(person.name, account, ready.map(p => p.id))} className="ml-auto rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{t('docs.reimbPost', { count: ready.length })}</button>}
           </div>
           <ul className="divide-y divide-slate-800/60">
             {data.purchases.filter(p => p.paidByName === person.name).map(p => (
               <li key={p.id} className="flex flex-wrap items-center gap-3 p-3 text-sm text-slate-200">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
                   <div className="font-semibold">{p.series || ''}{p.number} · {p.purchaseDate}</div>
                   <div className="truncate text-xs text-slate-400">{p.clientName || '—'} · {p.personAccount ? t('docs.reimbPosted', { account: p.personAccount }) : t('docs.reimbNotPosted')}</div>
                   {p.bankDate && <div className="mt-1 text-xs text-amber-300">{t('docs.reimbBankWarning', { date: p.bankDate, name: p.bankName || '' })}{!p.personAccount && <button disabled={busyId !== null || !account} onClick={() => post(person.name, account, [p.id])} className="ml-2 underline disabled:opacity-40">{t('docs.reimbPostAnyway')}</button>}</div>}
                 </div>
-                <span className="font-mono">€{money(p.sumWithVat)}</span>
+                <span className="font-mono">{formatMoney(lang, p.sumWithVat)}</span>
                 <label className="text-xs text-slate-400">{t('docs.reimbDate')}
                   <input type="date" min={p.purchaseDate} value={dates[p.id] || today} onChange={e => setDates(d => ({ ...d, [p.id]: e.target.value }))} className="ml-2 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100" />
                 </label>
-                <button disabled={busyId === p.id} onClick={() => mark(p)} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-40">{t('docs.reimbMark')}</button>
+                <button disabled={busyId === p.id} onClick={() => mark(p)} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{t('docs.reimbMark')}</button>
               </li>
             ))}
           </ul>

@@ -43,10 +43,10 @@ export default async function RulesPage() {
   const entries = rules.list().sort((a, b) => a.id.localeCompare(b.id) || a.effectiveFrom.localeCompare(b.effectiveFrom));
 
   return (
-    <div className="p-4 sm:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-          <Scale className="w-6 h-6 text-emerald-400" />
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center">
+          <Scale className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" />
           <span>{t('rules.title')}</span>
         </h1>
         <p className="text-sm text-slate-400 mt-1">{t('rules.subtitle')}</p>
@@ -58,8 +58,8 @@ export default async function RulesPage() {
       <div className="rounded-lg border border-slate-700 bg-slate-900 p-3 text-sm text-slate-300">{t('rules.provisionalWarning')}</div>
 
       <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">
-        <table className="w-full text-sm">
-          <thead className="text-left text-xs uppercase tracking-wider text-slate-400">
+        <table className="cards w-full text-sm">
+          <thead className="text-left text-xs text-slate-400">
             <tr>
               <th className="py-2.5 px-3">{t('rules.colRule')}</th>
               <th className="py-2.5 px-3 text-right">{t('rules.colValue')}</th>
@@ -74,15 +74,15 @@ export default async function RulesPage() {
             {entries.map(entry => (
               <tr key={`${entry.id}|${entry.effectiveFrom}`} className="border-t border-slate-800 align-top">
                 <td className="py-2 px-3"><div className="text-slate-100">{entry.title[lang]}</div><div className="font-mono text-xs text-slate-500">{entry.id}</div></td>
-                <td className="py-2 px-3 text-right font-mono whitespace-nowrap">{valueText(entry, t, lang)}</td>
-                <td className="py-2 px-3 whitespace-nowrap">{entry.effectiveTo ? t('rules.periodClosed', { from: formatDate(lang, entry.effectiveFrom), to: formatDate(lang, entry.effectiveTo) }) : t('rules.periodOpen', { from: formatDate(lang, entry.effectiveFrom) })}</td>
+                <td className="py-2 px-3 text-right font-mono">{valueText(entry, t, lang)}</td>
+                <td className="py-2 px-3">{entry.effectiveTo ? t('rules.periodClosed', { from: formatDate(lang, entry.effectiveFrom), to: formatDate(lang, entry.effectiveTo) }) : t('rules.periodOpen', { from: formatDate(lang, entry.effectiveFrom) })}</td>
                 <td className="py-2 px-3 text-slate-300"><Basis entry={entry} lang={lang} /></td>
-                <td className="py-2 px-3 whitespace-nowrap">
+                <td className="py-2 px-3">
                   <span className={`inline-block rounded px-2 py-0.5 text-xs font-semibold ${entry.status === 'verified' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}`}>{t(entry.status === 'verified' ? 'rules.statusVerified' : 'rules.statusProvisional')}</span>
                   {overdue.has(entry) && <div className="mt-1 text-xs text-rose-300">{t('rules.flagOverdue')}</div>}
                 </td>
-                <td className="py-2 px-3 whitespace-nowrap"><div>{formatDate(lang, entry.verifiedOn)}</div><div className="text-xs text-slate-500">{entry.verifiedBy}</div></td>
-                <td className="py-2 px-3 whitespace-nowrap">{formatDate(lang, entry.reviewBy)}</td>
+                <td className="py-2 px-3"><div>{formatDate(lang, entry.verifiedOn)}</div><div className="text-xs text-slate-500">{entry.verifiedBy}</div></td>
+                <td className="py-2 px-3">{formatDate(lang, entry.reviewBy)}</td>
               </tr>
             ))}
           </tbody>

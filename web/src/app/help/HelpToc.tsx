@@ -13,7 +13,7 @@ export function HelpToc({ lang, t, active }: { lang: Lang; t: T; active?: string
       <Link href="/help" className={`block font-semibold ${active ? 'text-slate-300 hover:text-white' : 'text-emerald-400'}`}>{t('help.backToIndex')}</Link>
       {HELP_GROUPS.map(group => (
         <div key={group}>
-          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-2">{t(groupKey(group))}</p>
+          <p className="text-xs font-bold text-slate-500 mb-2">{t(groupKey(group))}</p>
           <ul className="space-y-1 border-l border-slate-800">
             {helpPages.filter(page => page.group === group).map(page => (
               <li key={page.slug}>

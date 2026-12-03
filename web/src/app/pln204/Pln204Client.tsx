@@ -1,4 +1,5 @@
 'use client';
+import { FileCheck } from '@/components/icons';
 import { useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { buildPln204Ffdata } from '@/lib/ffdata';
@@ -185,12 +186,12 @@ export function Pln204Client({ today }: { today: string }) {
     );
 
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-5 text-slate-200">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 text-slate-200">
       <div>
-        <h1 className="text-2xl font-bold text-white">{t('tax.pln204.title')}</h1>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><FileCheck className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" aria-hidden />{t('tax.pln204.title')}</h1>
         <p className="text-sm text-slate-400 mt-1">{t('tax.pln204.intro')}</p>
       </div>
-      <div className="rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-sm font-semibold">
+      <div className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-sm font-semibold">
         {t('tax.pln204.banner')}
       </div>
       <div className="flex flex-wrap items-end gap-3 print:hidden">
@@ -202,7 +203,7 @@ export function Pln204Client({ today }: { today: string }) {
             max={2100}
             value={year}
             onChange={e => setYear(e.target.value)}
-            className="block mt-1 w-28 bg-slate-950 border border-slate-700 rounded px-2 py-1.5"
+            className="block mt-1 w-28 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5"
           />
         </label>
         <label className="text-sm">
@@ -210,7 +211,7 @@ export function Pln204Client({ today }: { today: string }) {
           <select
             value={tariffCode}
             onChange={e => setTariffCode(e.target.value as '1' | '2' | '3')}
-            className="block mt-1 bg-slate-950 border border-slate-700 rounded px-2 py-1.5"
+            className="block mt-1 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5"
           >
             <option value="1">{t('tax.pln204.tariff1')}</option>
             <option value="2">{t('tax.pln204.tariff2')}</option>
@@ -225,7 +226,7 @@ export function Pln204Client({ today }: { today: string }) {
             step={1}
             value={f20}
             onChange={e => setF20(e.target.value)}
-            className="block mt-1 w-32 bg-slate-950 border border-slate-700 rounded px-2 py-1.5"
+            className="block mt-1 w-32 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5"
           />
         </label>
         <label className="text-sm">
@@ -236,7 +237,7 @@ export function Pln204Client({ today }: { today: string }) {
             step={1}
             value={f26}
             onChange={e => setF26(e.target.value)}
-            className="block mt-1 w-32 bg-slate-950 border border-slate-700 rounded px-2 py-1.5"
+            className="block mt-1 w-32 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5"
           />
         </label>
         <label className="text-sm">
@@ -247,35 +248,35 @@ export function Pln204Client({ today }: { today: string }) {
             step={1}
             value={f45}
             onChange={e => setF45(e.target.value)}
-            className="block mt-1 w-32 bg-slate-950 border border-slate-700 rounded px-2 py-1.5"
+            className="block mt-1 w-32 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5"
           />
         </label>
         <button
           onClick={calculate}
           disabled={busy}
-          className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold"
+          className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold transition-colors"
         >
           {busy ? t('tax.fr.calculating') : t('tax.fr.calculate')}
         </button>
         {result && (
           <>
-            <button onClick={exportFfdata} className="px-3 py-2 rounded-lg border border-slate-700 text-sm">
+            <button onClick={exportFfdata} className="px-3 py-2 rounded-lg border border-slate-700 text-sm hover:bg-slate-800 transition-colors">
               {t('tax.fr564.exportFfdata')}
             </button>
-            <button onClick={exportCsv} className="px-3 py-2 rounded-lg border border-slate-700 text-sm">
+            <button onClick={exportCsv} className="px-3 py-2 rounded-lg border border-slate-700 text-sm hover:bg-slate-800 transition-colors">
               {t('tax.fr564.exportCsv')}
             </button>
-            <button onClick={exportJson} className="px-3 py-2 rounded-lg border border-slate-700 text-sm">
+            <button onClick={exportJson} className="px-3 py-2 rounded-lg border border-slate-700 text-sm hover:bg-slate-800 transition-colors">
               {t('tax.fr564.exportJson')}
             </button>
-            <button onClick={() => window.print()} className="px-3 py-2 rounded-lg border border-slate-700 text-sm">
+            <button onClick={() => window.print()} className="px-3 py-2 rounded-lg border border-slate-700 text-sm hover:bg-slate-800 transition-colors">
               {t('tax.fr564.print')}
             </button>
           </>
         )}
       </div>
       {error && (
-        <div className="rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-sm">
+        <div className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-sm">
           <strong>{error}</strong>
         </div>
       )}
@@ -327,7 +328,7 @@ export function Pln204Client({ today }: { today: string }) {
               </ul>
             </div>
           )}
-          <div className="rounded border border-slate-700 p-3">
+          <div className="rounded-lg border border-slate-700 p-3">
             <strong>{t('tax.fr564.notFilled')}</strong>
             <ul className="list-disc pl-5 mt-1 space-y-1 text-slate-300">
               {result.draft.notFilled.map(i => (

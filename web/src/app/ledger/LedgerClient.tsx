@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/i18n/translate';
 import React, { useState, useMemo } from 'react';
 import { SuggestionLists } from '@/components/SuggestionLists';
 import type { Suggestions } from '@/lib/suggestions';
@@ -229,13 +230,13 @@ export function LedgerClient({
   };
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <SuggestionLists lists={{ 'sug-clients': suggest.clients, 'sug-entry-descriptions': suggest.entryDescriptions }} />
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <BookOpenCheck className="w-6 h-6 text-emerald-400" />
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center">
+            <BookOpenCheck className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" />
             <span>{t('ledger.title')}</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">
@@ -244,7 +245,7 @@ export function LedgerClient({
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors shadow-sm self-start"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors self-start"
         >
           <Plus className="w-4 h-4" />
           <span>{t('ledger.newEntry')}</span>
@@ -319,7 +320,7 @@ export function LedgerClient({
               <Filter className="w-3.5 h-3.5" />
               <span>{t('ledger.filters')}</span>
               {activeFiltersCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center">
+                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 text-xs font-bold flex items-center justify-center">
                   {activeFiltersCount}
                 </span>
               )}
@@ -383,12 +384,12 @@ export function LedgerClient({
         )}
 
         {/* Live Filter Summary Strip */}
-        <div className="flex flex-wrap items-center justify-between text-xs pt-2 border-t border-slate-800/60 text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-slate-800/60 text-slate-400">
           <div>
             {t('ledger.recordsFound')} <strong className="text-white font-mono">{filteredAndSorted.length}</strong> {t('ledger.ofTotal', { total: entries.length })}
           </div>
-          <div className="flex items-center gap-4 font-mono">
-            <span>{t('ledger.turnoverInSelection')}: <strong className="text-emerald-400 text-sm font-bold">€{totalSum.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono">
+            <span>{t('ledger.turnoverInSelection')}: <strong className="text-emerald-400 text-sm font-bold">{formatMoney(lang, totalSum)}</strong></span>
           </div>
         </div>
       </div>
@@ -396,8 +397,8 @@ export function LedgerClient({
       {/* Ledger Table */}
       <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="text-[11px] uppercase bg-slate-950/80 text-slate-400 border-b border-slate-800 tracking-wider">
+          <table className="cards w-full text-left text-xs">
+            <thead className="text-xs bg-slate-950/80 text-slate-400 border-b border-slate-800">
               <tr>
                 <SortableTh field="date" currentField={sortField} currentDirection={sortDirection} onSort={handleSort}>
                   {t('common.date')}
@@ -429,29 +430,29 @@ export function LedgerClient({
             <tbody className="divide-y divide-slate-800/60 font-mono">
               {paginatedEntries.map((e) => (
                 <tr key={e.id} className="hover:bg-slate-800/40 transition-colors">
-                  <td className="py-2.5 px-3 text-slate-400 font-sans">{e.date}</td>
+                  <td className="py-2.5 px-3 text-slate-400 font-sans whitespace-nowrap">{e.date}</td>
                   <td className="py-2.5 px-3 font-semibold text-slate-200">{e.docNumber || '—'}</td>
                   <td className="py-2.5 px-3">
-                    <span className="px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/40 text-emerald-400 font-bold">
+                    <span className="whitespace-nowrap px-2 py-0.5 rounded bg-emerald-950/60 border border-emerald-800/40 text-emerald-400 font-bold">
                       D {e.debitAccount}
                     </span>
                   </td>
                   <td className="py-2.5 px-3">
-                    <span className="px-2 py-0.5 rounded bg-blue-950/60 border border-blue-800/40 text-blue-400 font-bold">
+                    <span className="whitespace-nowrap px-2 py-0.5 rounded bg-blue-950/60 border border-blue-800/40 text-blue-400 font-bold">
                       K {e.creditAccount}
                     </span>
                   </td>
                   <td className="py-2.5 px-3 text-right font-bold text-white text-sm">
-                    €{Number(e.amount).toFixed(2)}
+                    {formatMoney(lang, Number(e.amount))}
                   </td>
-                  <td className="py-2.5 px-3 text-slate-300 font-sans max-w-[180px] truncate" title={e.clientName}>
+                  <td className="py-2.5 px-3 text-slate-300 font-sans max-w-[160px] truncate" title={e.clientName}>
                     {e.clientName || '—'}
                   </td>
-                  <td className="py-2.5 px-3 text-slate-400 font-sans max-w-[260px] truncate" title={e.description}>
+                  <td className="py-2.5 px-3 text-slate-400 font-sans max-w-[170px] truncate" title={e.description}>
                     {e.description || '—'}
                   </td>
                   <td className="py-2.5 px-3 text-center font-sans">
-                    <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                    <span className={`px-2 py-0.5 rounded text-xs font-semibold ${
                       e.sourceType === 'SALE' ? 'bg-emerald-500/10 text-emerald-400' :
                       e.sourceType === 'PURCHASE' ? 'bg-rose-500/10 text-rose-400' :
                       e.sourceType === 'BANK' ? 'bg-blue-500/10 text-blue-400' :
@@ -636,7 +637,7 @@ export function LedgerClient({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg disabled:opacity-50"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg disabled:opacity-50 transition-colors"
                 >
                   {submitting ? t('ledger.saving') : (editingEntry ? t('common.save') : t('ledger.register'))}
                 </button>

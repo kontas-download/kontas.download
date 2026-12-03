@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/i18n/translate';
 import { useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, Check, Edit3, Mail, Plus, Search, Trash2 } from '@/components/icons';
@@ -17,8 +18,8 @@ const PLACEHOLDERS = ['client_name', 'client_code', 'company_name', 'date', 'bal
 const input = 'w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none';
 const label = 'block text-xs font-medium text-slate-400 mb-1';
 const card = 'rounded-xl border border-slate-800 bg-slate-900 p-5';
-const primary = 'inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50';
-const secondary = 'inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-50';
+const primary = 'inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors';
+const secondary = 'inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-50 transition-colors';
 
 async function call(url: string, method: string, body?: unknown) {
   const res = await fetch(url, { method, headers: body ? { 'content-type': 'application/json' } : undefined, body: body ? JSON.stringify(body) : undefined });
@@ -45,7 +46,7 @@ export function MailClient({ clients, templates: initialTemplates, messages, smt
   const [preview, setPreview] = useState<{ email: string; subject: string; body: string }[] | null>(null);
   const [editing, setEditing] = useState<{ id?: number; name: string; subject: string; body: string } | null>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
-  const money = (v: number) => '€' + v.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const money = (v: number) => formatMoney(lang, v);
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -113,9 +114,9 @@ export function MailClient({ clients, templates: initialTemplates, messages, smt
   );
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <header>
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-white"><Mail className="w-6 h-6 text-emerald-400" aria-hidden />{t('mail.title')}</h1>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><Mail className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" aria-hidden />{t('mail.title')}</h1>
         <p className="mt-1 text-sm text-slate-400">{t('mail.subtitle')}</p>
       </header>
       {!smtpReady && <div role="alert" className="flex items-center gap-2 rounded-lg border border-amber-800 bg-amber-950/40 px-3 py-2 text-sm text-amber-300"><AlertCircle className="w-4 h-4 shrink-0" aria-hidden />{t('mail.smtpMissing')}</div>}
@@ -125,7 +126,7 @@ export function MailClient({ clients, templates: initialTemplates, messages, smt
       </div>
 
       {tab === 'compose' && (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <section className={card} aria-labelledby="m-recipients">
             <h2 id="m-recipients" className="mb-3 font-semibold text-white">{t('mail.recipients')} <span className="ml-2 text-xs font-normal text-emerald-400">{t('mail.selected', { count: selected.size })}</span></h2>
             <label className="mb-2 flex items-center gap-2 rounded-lg border border-slate-800 bg-slate-950 px-3 py-2 text-sm"><Search className="w-4 h-4 text-slate-500" aria-hidden /><input value={query} onChange={e => setQuery(e.target.value)} placeholder={t('mail.searchClients')} aria-label={t('mail.searchClients')} className="w-full bg-transparent text-slate-100 placeholder:text-slate-500 focus:outline-none" /></label>
@@ -195,14 +196,14 @@ export function MailClient({ clients, templates: initialTemplates, messages, smt
       {tab === 'sent' && (
         <section className={card}>
           {messages.length === 0 ? <p className="text-sm text-slate-400">{t('mail.noMessages')}</p> : (
-            <div className="overflow-x-auto"><table className="w-full text-sm">
-              <thead className="text-[11px] uppercase tracking-wider text-slate-500"><tr><th className="py-2 pr-3 text-left">{t('mail.colDate')}</th><th className="py-2 pr-3 text-left">{t('mail.colRecipient')}</th><th className="py-2 pr-3 text-left">{t('mail.colSubject')}</th><th className="py-2 text-left">{t('mail.colStatus')}</th></tr></thead>
+            <div className="overflow-x-auto"><table className="cards w-full text-sm">
+              <thead className="text-xs text-slate-400"><tr><th className="py-2 pr-3 text-left">{t('mail.colDate')}</th><th className="py-2 pr-3 text-left">{t('mail.colRecipient')}</th><th className="py-2 pr-3 text-left">{t('mail.colSubject')}</th><th className="py-2 text-left">{t('mail.colStatus')}</th></tr></thead>
               <tbody className="divide-y divide-slate-800/60">{messages.map(m => (
                 <tr key={m.id} className="align-top">
                   <td className="py-2 pr-3 font-mono text-xs text-slate-400 whitespace-nowrap">{m.createdAt.slice(0, 16).replace('T', ' ')}</td>
                   <td className="py-2 pr-3"><div className="text-slate-100">{m.recipientName || m.recipient}</div>{m.recipientName && <div className="text-xs text-slate-500">{m.recipient}</div>}</td>
                   <td className="py-2 pr-3"><details><summary className="cursor-pointer text-slate-200">{m.subject}{m.templateName && <span className="ml-2 text-xs text-slate-500">({m.templateName})</span>}</summary><pre className="mt-2 whitespace-pre-wrap font-sans text-xs text-slate-400">{m.body}</pre></details></td>
-                  <td className="py-2">{m.status === 'SENT' ? <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">{t('mail.statusSent')}</span> : <span title={m.error || ''} className="rounded-full border border-rose-700 bg-rose-950/40 px-2 py-0.5 text-[10px] font-bold text-rose-300">{t('mail.statusFailed')}</span>}</td>
+                  <td className="py-2">{m.status === 'SENT' ? <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-xs font-bold text-emerald-400">{t('mail.statusSent')}</span> : <span title={m.error || ''} className="rounded-full border border-rose-700 bg-rose-950/40 px-2 py-0.5 text-xs font-bold text-rose-300">{t('mail.statusFailed')}</span>}</td>
                 </tr>
               ))}</tbody>
             </table></div>

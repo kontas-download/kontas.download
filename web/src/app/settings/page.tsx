@@ -26,9 +26,9 @@ export default async function SettingsPage() {
     { href: '/rules', label: t('settings.shortcutRules') },
   ];
   return (
-    <div className="p-8 max-w-3xl space-y-8">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-3xl space-y-6">
       <header>
-        <h1 className="flex items-center gap-3 text-2xl font-semibold tracking-tight text-white"><Settings size={24} className="text-emerald-400" aria-hidden />{t('settings.title')}</h1>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><Settings size={24} className="text-emerald-400" aria-hidden />{t('settings.title')}</h1>
         <p className="mt-1 text-slate-400">{t('settings.subtitle')}</p>
       </header>
       <SettingsClient theme={theme} name={user.name || user.email} email={user.email} role={user.role} admin={admin} />

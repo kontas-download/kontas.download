@@ -14,7 +14,7 @@ type Shift = { name: string; weekJson: string };
 type Day = { from: string | null; hours: number };
 
 const card = 'rounded-xl border border-slate-800 bg-slate-900 p-5';
-const th = 'py-2 pr-3 text-left text-[11px] font-semibold uppercase tracking-wider text-slate-400';
+const th = 'py-2 pr-3 text-left text-xs font-semibold text-slate-400';
 const td = 'py-1.5 pr-3 text-slate-200';
 
 // Personnel reference books (read only): positions, payroll codes, time-card markings and work-schedule shifts.
@@ -32,10 +32,10 @@ export default async function PayrollReferencesPage() {
   const week = (json: string) => { try { return (JSON.parse(json) as Day[]).map(d => (d.hours ? `${d.from ?? ''} ${d.hours}h` : '–')).join(' · '); } catch { return ''; } };
 
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <header className="space-y-2">
         <Link href="/payrolls" className="inline-flex items-center gap-1 text-xs text-slate-400 hover:text-emerald-400"><ArrowLeft className="w-3.5 h-3.5" aria-hidden />{t('payroll.title')}</Link>
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight text-white"><BookOpen className="w-6 h-6 text-emerald-400" aria-hidden />{t('payroll.refsTitle')}</h1>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><BookOpen className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" aria-hidden />{t('payroll.refsTitle')}</h1>
         <p className="text-sm text-slate-400">{t('payroll.refsSubtitle')}</p>
       </header>
 

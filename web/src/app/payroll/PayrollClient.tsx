@@ -20,8 +20,8 @@ interface RunDetail { run: { id: number; year: number; month: number; status: 'D
 
 const FIELDS = ['npd', 'gpm', 'vsd', 'psd', 'pension', 'unemployment', 'accident', 'guarantee', 'longTerm'] as const;
 const FIELD_KEY: Record<string, string> = { npd: 'rFieldNpd', gpm: 'rFieldGpm', vsd: 'rFieldVsd', psd: 'rFieldPsd', pension: 'rFieldPension', unemployment: 'rFieldUnemployment', accident: 'rFieldAccident', guarantee: 'rFieldGuarantee', longTerm: 'rFieldLongTerm' };
-const input = 'rounded border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100';
-const btn = 'rounded border border-slate-600 px-3 py-1 text-sm text-slate-100 hover:bg-slate-800 disabled:opacity-50';
+const input = 'rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100';
+const btn = 'rounded-lg border border-slate-700 px-3 py-1 text-sm text-slate-100 hover:bg-slate-800 disabled:opacity-50 transition-colors';
 
 const blankEmployee = { name: '', personalCode: '', position: '', baseSalary: '', contractType: 'OPEN', applyNpd: true, pensionAccumulation: false, accidentRate: '', startDate: '', endDate: '', active: true };
 type EmployeeForm = typeof blankEmployee;
@@ -90,10 +90,10 @@ export function PayrollClient({ initialEmployees, initialRuns, companyId, sugges
   const set = (patch: Partial<EmployeeForm>) => setForm(f => f && { ...f, ...patch });
 
   return (
-    <div className="p-4 sm:p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       <SuggestionLists lists={{ 'sug-positions': suggest.positions }} />
       <header>
-        <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2"><Wallet className="w-6 h-6 text-emerald-400" /><span>{t('payroll.rTitle')}</span></h1>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><Wallet className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" /><span>{t('payroll.rTitle')}</span></h1>
         <p className="text-sm text-slate-400 mt-1">{t('payroll.rSubtitle')}</p>
       </header>
       <div role="alert" className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-sm text-amber-200">{t('payroll.rProvisional')}</div>
@@ -123,8 +123,8 @@ export function PayrollClient({ initialEmployees, initialRuns, companyId, sugges
           </div>
         )}
         {employees.length === 0 ? <p className="text-sm text-slate-400">{t('payroll.rNoEmployees')}</p> : (
-          <div className="overflow-x-auto"><table className="w-full text-sm text-slate-300">
-            <thead className="text-left text-xs uppercase tracking-wider text-slate-400"><tr><th className="py-2 px-2">{t('payroll.rName')}</th><th className="py-2 px-2">{t('payroll.rPosition')}</th><th className="py-2 px-2 text-right">{t('payroll.rBaseSalary')}</th><th className="py-2 px-2">{t('payroll.rContract')}</th><th className="py-2 px-2">{t('payroll.rActive')}</th><th /></tr></thead>
+          <div className="overflow-x-auto"><table className="cards w-full text-sm text-slate-300">
+            <thead className="text-left text-xs text-slate-400"><tr><th className="py-2 px-2">{t('payroll.rName')}</th><th className="py-2 px-2">{t('payroll.rPosition')}</th><th className="py-2 px-2 text-right">{t('payroll.rBaseSalary')}</th><th className="py-2 px-2">{t('payroll.rContract')}</th><th className="py-2 px-2">{t('payroll.rActive')}</th><th /></tr></thead>
             <tbody>{employees.map(e => (
               <tr key={e.id} className="border-t border-slate-800">
                 <td className="py-2 px-2 text-slate-100">{e.name}</td><td className="py-2 px-2">{e.position}</td>
@@ -145,7 +145,7 @@ export function PayrollClient({ initialEmployees, initialRuns, companyId, sugges
           <button className={btn} disabled={busy} onClick={createRun}>{t('payroll.rNewRun')}</button>
         </div>
         {runs.length === 0 ? <p className="text-sm text-slate-400">{t('payroll.rNoRuns')}</p> : (
-          <div className="overflow-x-auto"><table className="w-full text-sm text-slate-300">
+          <div className="overflow-x-auto"><table className="cards w-full text-sm text-slate-300">
             <tbody>{runs.map(r => (
               <tr key={r.id} className="border-t border-slate-800">
                 <td className="py-2 px-2 font-mono">{r.year}-{String(r.month).padStart(2, '0')}</td>
@@ -186,8 +186,8 @@ export function PayrollClient({ initialEmployees, initialRuns, companyId, sugges
                 <div className="text-sm text-slate-300 font-mono">{t('payroll.rGross')}: {money(l.gross)} · {t('payroll.rNet')}: {money(l.result.net)} · {t('payroll.rEmployerCost')}: {money(l.result.totalCost)}</div>
                 {draft && <button className="text-emerald-400 hover:underline text-sm" onClick={() => editGross(l)}>{t('payroll.rGrossEdit')}</button>}
               </div>
-              <div className="overflow-x-auto"><table className="w-full text-sm text-slate-300">
-                <thead className="text-left text-xs uppercase tracking-wider text-slate-400"><tr><th className="py-1 px-2">{t('payroll.rOverrideField')}</th><th className="py-1 px-2 text-right">{t('payroll.rComputed')}</th><th className="py-1 px-2 text-right">{t('payroll.rFinal')}</th><th /></tr></thead>
+              <div className="overflow-x-auto"><table className="cards w-full text-sm text-slate-300">
+                <thead className="text-left text-xs text-slate-400"><tr><th className="py-1 px-2">{t('payroll.rOverrideField')}</th><th className="py-1 px-2 text-right">{t('payroll.rComputed')}</th><th className="py-1 px-2 text-right">{t('payroll.rFinal')}</th><th /></tr></thead>
                 <tbody>{FIELDS.map(f => {
                   const changed = l.result.overridden.includes(f);
                   return (
@@ -215,7 +215,7 @@ export function PayrollClient({ initialEmployees, initialRuns, companyId, sugges
           {detail.log.length > 0 && (
             <div className="space-y-1">
               <h3 className="font-semibold text-white text-sm">{t('payroll.rLog')}</h3>
-              <div className="overflow-x-auto"><table className="w-full text-xs text-slate-300">
+              <div className="overflow-x-auto"><table className="cards w-full text-xs text-slate-300">
                 <thead className="text-left text-slate-400"><tr><th className="py-1 px-2">{t('payroll.rLogAction')}</th><th className="py-1 px-2">{t('payroll.rLineEmployee')}</th><th className="py-1 px-2 text-right">{t('payroll.rComputed')} → {t('payroll.rFinal')}</th><th className="py-1 px-2">{t('payroll.rLogReason')}</th><th className="py-1 px-2">{t('payroll.rLogBy')}</th></tr></thead>
                 <tbody>{detail.log.map(row => (
                   <tr key={row.id} className="border-t border-slate-800">

@@ -40,6 +40,7 @@ const rows: [string, string, string, string][] = [
   ['job_recurring', 'Periodinės sąskaitos', 'Периодические счета', 'Recurring invoices'],
   ['job_reminders', 'Priminimai', 'Напоминания', 'Reminders'],
   ['job_bank', 'Banko susiejimas', 'Разнесение банка', 'Bank matching'],
+  ['job_bankSync', 'Banko operacijų įkėlimas', 'Загрузка операций банка', 'Bank transactions loading'],
   ['job_digest', 'Suvestinė', 'Сводка', 'Summary'],
   ['job_tax', 'Mokesčių terminai', 'Налоговые сроки', 'Tax deadlines'],
   ['trigger_schedule', 'pagal grafiką', 'по расписанию', 'scheduled'],

@@ -152,12 +152,12 @@ export function AccountsClient({ initialAccounts }: { initialAccounts: any[] }) 
   };
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <BookOpen className="w-6 h-6 text-emerald-400" />
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center">
+            <BookOpen className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" />
             <span>{t('accounts.title')}</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">
@@ -166,7 +166,7 @@ export function AccountsClient({ initialAccounts }: { initialAccounts: any[] }) 
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition-colors shadow-sm self-start"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors self-start"
         >
           <Plus className="w-4 h-4" />
           <span>{t('accounts.addNew')}</span>
@@ -232,8 +232,8 @@ export function AccountsClient({ initialAccounts }: { initialAccounts: any[] }) 
       {/* Accounts Table */}
       <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="text-[11px] uppercase bg-slate-950/80 text-slate-400 border-b border-slate-800 tracking-wider">
+          <table className="cards w-full text-left text-xs">
+            <thead className="text-xs bg-slate-950/80 text-slate-400 border-b border-slate-800">
               <tr>
                 <SortableTh field="code" currentField={sortField} currentDirection={sortDirection} onSort={handleSort} className="w-32">
                   {t('accounts.colCode')}
@@ -365,7 +365,7 @@ export function AccountsClient({ initialAccounts }: { initialAccounts: any[] }) 
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-5 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg disabled:opacity-50"
+                  className="px-4 py-2 text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-500 rounded-lg disabled:opacity-50 transition-colors"
                 >
                   {submitting ? t('accounts.saving') : (editingAcc ? t('common.save') : t('accounts.create'))}
                 </button>

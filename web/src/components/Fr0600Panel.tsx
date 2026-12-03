@@ -1,6 +1,7 @@
 'use client';
+import { formatMoney } from '@/lib/i18n/translate';
 import { useState } from 'react';
-import { useT } from '@/lib/i18n/client';
+import { useI18n } from '@/lib/i18n/client';
 import { buildFr0600Ffdata } from '@/lib/ffdata';
 interface Draft { fields: Record<string, number | null>; extended?: Record<string, number>; computed?: { document: string; code: string; net: number; vat: number }[]; complete: boolean; manual: string[]; unreviewed: string[]; notes?: string[]; }
 interface Result { dueDate: string | null; header?: { name: string; code: string; vatCode: string }; draft: Draft; notice: string; }
@@ -8,7 +9,7 @@ const rows = ['f11', 'f29', 'f29a', 'f30', 'f31', 'f25', 'f35', 'f36'];
 const extendedRows = ['f12', 'f13', 'f14', 'f15', 'f16', 'f17', 'f18', 'f19', 'f20', 'f21', 'f22', 'f23', 'f24', 'f32', 'f33', 'f34'];
 
 export function Fr0600Panel({ start, end }: { start: string; end: string }) {
-  const t = useT();
+  const { t, lang } = useI18n();
   const [result, setResult] = useState<Result | null>(null);
   const [f26, setF26] = useState('');
   const [f27, setF27] = useState('');
@@ -49,26 +50,26 @@ export function Fr0600Panel({ start, end }: { start: string; end: string }) {
         </div>
         <div className="flex items-center gap-2">
           {result && (
-            <button onClick={exportFfdata} className="px-3 py-2 rounded-lg border border-slate-700 hover:bg-slate-800 text-slate-200 text-sm">
+            <button onClick={exportFfdata} className="px-3 py-2 rounded-lg border border-slate-700 hover:bg-slate-800 text-slate-200 text-sm transition-colors">
               {t('tax.fr564.exportFfdata')}
             </button>
           )}
-          <button onClick={calculate} disabled={busy} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold">{busy ? t('tax.fr.calculating') : t('tax.fr.calculate')}</button>
+          <button onClick={calculate} disabled={busy} className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold transition-colors">{busy ? t('tax.fr.calculating') : t('tax.fr.calculate')}</button>
         </div>
       </div>
-      {error && <div className="rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-sm"><strong>{error.message}</strong>{error.issues.length > 0 && <ul className="list-disc pl-5 mt-1">{error.issues.map(i => <li key={i}>{i}</li>)}</ul>}</div>}
+      {error && <div className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200 text-sm"><strong>{error.message}</strong>{error.issues.length > 0 && <ul className="list-disc pl-5 mt-1">{error.issues.map(i => <li key={i}>{i}</li>)}</ul>}</div>}
       {result && (
         <div className="space-y-3 text-sm">
-          <table className="w-full"><tbody>{rows.map(key => <tr key={key} className="border-t border-slate-800"><td className="py-1.5 text-slate-300">{t(`tax.fr.${key}`)}</td><td className="py-1.5 text-right font-mono">{result.draft.fields[key] === null ? <span className="text-amber-300 font-sans">{t('tax.fr.f36Eds')}</span> : `€${result.draft.fields[key]!.toFixed(2)}`}</td></tr>)}</tbody></table>
+          <table className="w-full"><tbody>{rows.map(key => <tr key={key} className="border-t border-slate-800"><td className="py-1.5 text-slate-300">{t(`tax.fr.${key}`)}</td><td className="py-1.5 text-right font-mono">{result.draft.fields[key] === null ? <span className="text-amber-300 font-sans">{t('tax.fr.f36Eds')}</span> : `${formatMoney(lang, result.draft.fields[key]!)}`}</td></tr>)}</tbody></table>
           <div className="flex flex-wrap gap-3 pt-2 border-t border-slate-800">
-            <label className="text-xs text-slate-300">{t('tax.fr.f26')}<input type="number" step="1" placeholder="0" value={f26} onChange={e => setF26(e.target.value)} className="block mt-1 w-28 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-sm font-mono" /></label>
-            <label className="text-xs text-slate-300">{t('tax.fr.f27')}<input type="number" step="1" placeholder="0" value={f27} onChange={e => setF27(e.target.value)} className="block mt-1 w-28 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-sm font-mono" /></label>
-            <label className="text-xs text-slate-300">{t('tax.fr.f28')}<input type="number" min="1" max="100" step="1" value={f28} onChange={e => setF28(e.target.value)} className="block mt-1 w-24 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-sm font-mono" /></label>
+            <label className="text-xs text-slate-300">{t('tax.fr.f26')}<input type="number" step="1" placeholder="0" value={f26} onChange={e => setF26(e.target.value)} className="block mt-1 w-28 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-sm font-mono" /></label>
+            <label className="text-xs text-slate-300">{t('tax.fr.f27')}<input type="number" step="1" placeholder="0" value={f27} onChange={e => setF27(e.target.value)} className="block mt-1 w-28 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-sm font-mono" /></label>
+            <label className="text-xs text-slate-300">{t('tax.fr.f28')}<input type="number" min="1" max="100" step="1" value={f28} onChange={e => setF28(e.target.value)} className="block mt-1 w-24 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-sm font-mono" /></label>
           </div>
           {extendedRows.some(key => result.draft.extended?.[key]) && (
             <div>
               <strong className="text-slate-200">{t('tax.fr.extendedTitle')}</strong>
-              <table className="w-full mt-1"><tbody>{extendedRows.filter(key => result.draft.extended?.[key]).map(key => <tr key={key} className="border-t border-slate-800"><td className="py-1.5 text-slate-300">{t(`tax.fr.${key}`)}</td><td className="py-1.5 text-right font-mono">€{result.draft.extended![key].toFixed(2)}</td></tr>)}</tbody></table>
+              <table className="w-full mt-1"><tbody>{extendedRows.filter(key => result.draft.extended?.[key]).map(key => <tr key={key} className="border-t border-slate-800"><td className="py-1.5 text-slate-300">{t(`tax.fr.${key}`)}</td><td className="py-1.5 text-right font-mono">{formatMoney(lang, result.draft.extended![key])}</td></tr>)}</tbody></table>
             </div>
           )}
           {!!result.draft.computed?.length && (
@@ -79,7 +80,7 @@ export function Fr0600Panel({ start, end }: { start: string; end: string }) {
           )}
           {!!result.draft.notes?.length && <div className="rounded border border-sky-800 bg-sky-950/30 p-3 text-sky-200"><strong>{t('tax.fr.notesTitle')}</strong><ul className="list-disc pl-5 mt-1 space-y-1">{result.draft.notes.map(i => <li key={i}>{i}</li>)}</ul></div>}
           {result.dueDate && <p className="text-slate-400">{t('tax.fr.due', { date: result.dueDate })}</p>}
-          {!result.draft.complete && <div className="rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200"><strong>{t('tax.fr.incomplete')}</strong><ul className="list-disc pl-5 mt-1 space-y-1">{[...result.draft.manual, ...result.draft.unreviewed].slice(0, 40).map(i => <li key={i}>{i}</li>)}</ul></div>}
+          {!result.draft.complete && <div className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200"><strong>{t('tax.fr.incomplete')}</strong><ul className="list-disc pl-5 mt-1 space-y-1">{[...result.draft.manual, ...result.draft.unreviewed].slice(0, 40).map(i => <li key={i}>{i}</li>)}</ul></div>}
           <p className="text-xs text-slate-500">{result.notice}</p>
         </div>
       )}

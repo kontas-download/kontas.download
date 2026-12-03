@@ -1,4 +1,5 @@
 'use client';
+import { FileCheck2 } from '@/components/icons';
 import { Fragment, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -13,7 +14,7 @@ interface Attempt { id: number; provider: string; at: string; action: 'SUBMIT' |
 const CODES = ['FR0600', 'FR0564', 'GPM313', 'GPM312', 'PLN204'];
 const PERIODS: [string, string][] = [['MONTH', 'tax.cal.periodMonth'], ['QUARTER', 'tax.cal.periodQuarter'], ['HALF', 'tax.cal.periodHalf']];
 const daysTo = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
-const inputCls = 'bg-slate-950 border border-slate-700 rounded px-2 py-1 text-sm';
+const inputCls = 'bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-sm';
 
 export function TaxCalendarClient({ today, settings, events }: { today: string; settings: Setting[]; events: Event[] }) {
   const t = useT();
@@ -90,7 +91,7 @@ export function TaxCalendarClient({ today, settings, events }: { today: string; 
       <div className="space-y-3 text-sm">
         <div className="flex justify-between gap-3"><strong className="text-white">{e.title}: {t('tax.cal.prepPeriod', { start: d.periodStart, end: d.periodEnd, due: d.dueNominal })}</strong><button onClick={() => setOpen(null)} className="text-xs text-slate-400 underline">{t('tax.cal.prepClose')}</button></div>
         {d.files.length > 0
-          ? <div className="flex flex-wrap gap-2">{d.files.map(f => <button key={f.name} onClick={() => downloadFile(f)} className="px-3 py-1.5 rounded border border-emerald-700 text-emerald-300 text-xs">{t('tax.cal.prepFiles')}: {f.name}</button>)}</div>
+          ? <div className="flex flex-wrap gap-2">{d.files.map(f => <button key={f.name} onClick={() => downloadFile(f)} className="px-3 py-1.5 rounded-lg border border-emerald-700 text-emerald-300 text-xs">{t('tax.cal.prepFiles')}: {f.name}</button>)}</div>
           : <div className="text-amber-200">{t('tax.cal.prepNoFiles')}</div>}
         <div>
           <strong className="text-slate-200">{t('tax.cal.prepChecks')}</strong>
@@ -106,7 +107,7 @@ export function TaxCalendarClient({ today, settings, events }: { today: string; 
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <button disabled={filingBusy || errors.length > 0} onClick={() => void runFiling(e, 'submit')} className="px-3 py-1.5 rounded border border-sky-700 text-sky-300 text-xs font-semibold disabled:opacity-40">{t(`tax.cal.submitTo.${filing.provider.id}`)}</button>
-              <button disabled={filingBusy} onClick={() => void runFiling(e, 'check')} className="px-3 py-1.5 rounded border border-slate-700 text-xs">{t('tax.cal.checkStatus')}</button>
+              <button disabled={filingBusy} onClick={() => void runFiling(e, 'check')} className="px-3 py-1.5 rounded-lg border border-slate-700 text-xs hover:bg-slate-800 transition-colors">{t('tax.cal.checkStatus')}</button>
               <span className="text-xs text-slate-500">{t('tax.cal.connection')}: {t(`api.status${filing.provider.status}`)}</span>
             </div>
             {filingResult && (
@@ -130,7 +131,7 @@ export function TaxCalendarClient({ today, settings, events }: { today: string; 
             <label className="text-xs text-slate-300">{t('tax.cal.submitDate')}<input type="date" value={submittedDate} onChange={x => setSubmittedDate(x.target.value)} className={`block mt-1 ${inputCls}`} /></label>
             <label className="text-xs text-slate-300">{t('tax.cal.submitRegNo')}<input value={registrationNo} maxLength={100} onChange={x => setRegistrationNo(x.target.value)} className={`block mt-1 ${inputCls}`} /></label>
             <label className="text-xs text-slate-300">{t('tax.cal.submitNote')}<input value={submitNote} maxLength={500} onChange={x => setSubmitNote(x.target.value)} className={`block mt-1 w-64 ${inputCls}`} /></label>
-            <button disabled={busy} onClick={async () => { if (await save({ code: e.code, periodEnd: e.periodEnd, done: true, submittedDate, registrationNo, note: submitNote })) setOpen(null); }} className="px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">{t('tax.cal.markSubmitted')}</button>
+            <button disabled={busy} onClick={async () => { if (await save({ code: e.code, periodEnd: e.periodEnd, done: true, submittedDate, registrationNo, note: submitNote })) setOpen(null); }} className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors">{t('tax.cal.markSubmitted')}</button>
           </div>
         )}
         <p className="text-xs text-slate-500">{t('tax.cal.autoSubmitNote')}</p>
@@ -153,8 +154,8 @@ export function TaxCalendarClient({ today, settings, events }: { today: string; 
               : left < 0 ? t('tax.cal.overdueDays', { days: -left }) : left === 0 ? t('tax.cal.today') : t('tax.cal.inDays', { days: left })}
           </td>
           <td className="p-3 text-right space-x-2 whitespace-nowrap">
-            <button disabled={busy} onClick={() => prepare(e)} className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">{t('tax.cal.prepare')}</button>
-            <button disabled={busy} onClick={() => save({ code: e.code, periodEnd: e.periodEnd, done: !e.done })} className="px-3 py-1 rounded border border-slate-700 text-xs">{e.done ? t('tax.cal.unmark') : t('tax.cal.markFiled')}</button>
+            <button disabled={busy} onClick={() => prepare(e)} className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors">{t('tax.cal.prepare')}</button>
+            <button disabled={busy} onClick={() => save({ code: e.code, periodEnd: e.periodEnd, done: !e.done })} className="px-3 py-1 rounded-lg border border-slate-700 text-xs hover:bg-slate-800 transition-colors">{e.done ? t('tax.cal.unmark') : t('tax.cal.markFiled')}</button>
           </td>
         </tr>
         {open?.key === key && <tr className="border-t border-slate-800 bg-slate-950/40"><td colSpan={5} className="p-4">{panel(e)}</td></tr>}
@@ -169,18 +170,18 @@ export function TaxCalendarClient({ today, settings, events }: { today: string; 
   );
 
   return (
-    <div className="p-8 max-w-6xl mx-auto space-y-6 text-slate-200">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 text-slate-200">
       <div>
-        <h1 className="text-2xl font-bold text-white">{t('tax.cal.title')}</h1>
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><FileCheck2 className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" aria-hidden />{t('tax.cal.title')}</h1>
         <p className="text-sm text-slate-400 mt-1">{t('tax.cal.intro', { today })}</p>
       </div>
-      {error && <div className="rounded border border-amber-700 bg-amber-950/30 p-3 text-amber-200">{error}</div>}
+      {error && <div className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200">{error}</div>}
       <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-2">
         <div className="font-semibold text-white">{t('tax.cal.applicable')}</div>
         {settings.map(s => (
           <div key={s.code} className="flex flex-wrap items-center gap-3 text-sm">
-            <label className="flex items-center gap-2 min-w-72"><input type="checkbox" checked={s.enabled} disabled={busy || s.auto} onChange={e => save({ code: s.code, enabled: e.target.checked })} />{CODES.includes(s.code) ? t(`tax.cal.${s.code}`) : s.code}</label>
-            {s.code === 'FR0600' && s.enabled && <select disabled={busy} value={s.period || 'MONTH'} onChange={e => save({ code: 'FR0600', period: e.target.value })} className="bg-slate-950 border border-slate-700 rounded p-1">{PERIODS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}</select>}
+            <label className="flex items-center gap-2 sm:min-w-72"><input type="checkbox" checked={s.enabled} disabled={busy || s.auto} onChange={e => save({ code: s.code, enabled: e.target.checked })} />{CODES.includes(s.code) ? t(`tax.cal.${s.code}`) : s.code}</label>
+            {s.code === 'FR0600' && s.enabled && <select disabled={busy} value={s.period || 'MONTH'} onChange={e => save({ code: 'FR0600', period: e.target.value })} className="bg-slate-950 border border-slate-700 rounded-lg p-1">{PERIODS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}</select>}
             <span className="text-xs text-slate-500">{s.reason}</span>
           </div>
         ))}

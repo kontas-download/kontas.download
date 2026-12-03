@@ -63,7 +63,7 @@ export function PurchaseBankMatches({ purchaseId, onChange }: { purchaseId?: num
   }
 
   const reasons = (s: Suggestion) => s.reasons.map(r => t(`bank.pm.reason_${r}`)).join('; ');
-  const lineText = (l: Line) => `${l.date} · ${l.counterparty || '—'} · €${money(l.sum)}`;
+  const lineText = (l: Line) => `${l.date} · ${l.counterparty || '—'} · ${money(l.sum)} €`;
   const btn = 'rounded-lg border border-emerald-700 px-2.5 py-1 text-xs font-semibold text-emerald-200 hover:bg-emerald-950 disabled:opacity-40';
 
   if (purchaseId) {
@@ -73,8 +73,8 @@ export function PurchaseBankMatches({ purchaseId, onChange }: { purchaseId?: num
         {message && <p role="alert" className="text-xs text-rose-300">{message}</p>}
         {one.linked.map(l => (
           <div key={l.allocationId} className="flex flex-wrap items-center justify-between gap-2">
-            <span>{t('bank.pm.linkedTo', { line: `${l.date} · ${l.counterparty || '—'} · €${money(l.amount)}` })}</span>
-            <button disabled={busy} onClick={() => unlink(l)} className="rounded-lg border border-slate-600 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40">{t('bank.pm.unlink')}</button>
+            <span>{t('bank.pm.linkedTo', { line: `${l.date} · ${l.counterparty || '—'} · ${money(l.amount)} €` })}</span>
+            <button disabled={busy} onClick={() => unlink(l)} className="rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40 transition-colors">{t('bank.pm.unlink')}</button>
           </div>
         ))}
         {one.candidates.map(s => (
@@ -96,7 +96,7 @@ export function PurchaseBankMatches({ purchaseId, onChange }: { purchaseId?: num
     <section className="space-y-3 rounded-xl border border-sky-800 bg-sky-950/20 p-4 text-sm text-slate-200 font-sans" aria-label={t('bank.pm.title')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-bold text-white">{t('bank.pm.title')}</h2>
-        {reliable > 0 && <button disabled={busy} onClick={() => linkAll(reliable)} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-500 disabled:opacity-40">{t('bank.pm.linkAll', { count: reliable })}</button>}
+        {reliable > 0 && <button disabled={busy} onClick={() => linkAll(reliable)} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{t('bank.pm.linkAll', { count: reliable })}</button>}
       </div>
       <p className="text-xs text-slate-400">{t('bank.pm.intro')}</p>
       {message && <p role="alert" className="text-xs text-rose-300">{message}</p>}

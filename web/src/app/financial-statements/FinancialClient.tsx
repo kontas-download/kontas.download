@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@/lib/i18n/translate';
 import React, { useState, useMemo } from 'react';
 import { 
   TrendingUp, 
@@ -84,12 +85,12 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
   const balanceData = useMemo(() => computeBalance(balanceNet(cumulativeEntries), nameOf), [cumulativeEntries, accountMap, t]);
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
+    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-white tracking-tight flex items-center gap-2">
-            <TrendingUp className="w-6 h-6 text-emerald-400" />
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center">
+            <TrendingUp className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" />
             <span>{t('statements.title')}</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">
@@ -99,7 +100,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
 
         <button
           onClick={() => window.print()}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold no-print self-start"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-semibold no-print self-start transition-colors"
         >
           <Printer className="w-4 h-4 text-emerald-400" />
           <span>{t('statements.print')}</span>
@@ -108,7 +109,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
 
       {/* Tabs and Year Filter */}
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 no-print">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setActiveTab('pnl')}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-colors ${
@@ -152,7 +153,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
       {/* Printable Report Header */}
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 shadow-sm printable-doc">
         <div className="text-center pb-6 border-b border-slate-800">
-          <div className="text-xs uppercase tracking-wider text-slate-400 font-bold">
+          <div className="text-xs text-slate-400 font-bold">
             {companyName} ({t('statements.companyCode')}: {companyCode || '—'})
           </div>
           <h2 className="text-xl font-bold text-white mt-1">
@@ -167,9 +168,9 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
         {activeTab === 'pnl' && (
           <div className="mt-6 space-y-1">
             {/* Table structure */}
-            <table className="w-full text-left text-xs border-collapse">
+            <div className="overflow-x-auto"><table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-slate-700 text-slate-400 text-[11px] uppercase tracking-wider">
+                <tr className="border-b border-slate-700 text-slate-400 text-xs">
                   <th className="py-2.5 px-3 w-12 text-center">{t('statements.colNo')}</th>
                   <th className="py-2.5 px-3">{t('statements.colItems')}</th>
                   <th className="py-2.5 px-3 w-28 text-center no-print">{t('statements.colAccounts')}</th>
@@ -188,13 +189,13 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                       </button>
                     )}
                   </td>
-                  <td className="py-2 px-3 text-center font-mono text-[11px] text-slate-400 no-print">5001, 500x</td>
+                  <td className="py-2 px-3 text-center font-mono text-xs text-slate-400 no-print">5001, 500x</td>
                   <td className="py-2 px-4 text-right font-mono font-bold text-emerald-400">
                     {pnlData.salesRevenue.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </td>
                 </tr>
                 {expandedSections['I'] && pnlData.salesRevenue.list.map(item => (
-                  <tr key={item.code} className="bg-slate-950/40 text-[11px] text-slate-400 italic">
+                  <tr key={item.code} className="bg-slate-950/40 text-xs text-slate-400 ">
                     <td></td>
                     <td className="py-1 px-6">{item.code} - {item.name}</td>
                     <td className="py-1 px-3 text-center font-mono no-print">{item.code}</td>
@@ -215,13 +216,13 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                       </button>
                     )}
                   </td>
-                  <td className="py-2 px-3 text-center font-mono text-[11px] text-slate-400 no-print">600x</td>
+                  <td className="py-2 px-3 text-center font-mono text-xs text-slate-400 no-print">600x</td>
                   <td className="py-2 px-4 text-right font-mono text-rose-400">
                     ({pnlData.cogs.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
                   </td>
                 </tr>
                 {expandedSections['II'] && pnlData.cogs.list.map(item => (
-                  <tr key={item.code} className="bg-slate-950/40 text-[11px] text-slate-400 italic">
+                  <tr key={item.code} className="bg-slate-950/40 text-xs text-slate-400 ">
                     <td></td>
                     <td className="py-1 px-6">{item.code} - {item.name}</td>
                     <td className="py-1 px-3 text-center font-mono no-print">{item.code}</td>
@@ -250,7 +251,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                       {expandedSections['IV'] ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
                     </button>
                   </td>
-                  <td className="py-2 px-3 text-center font-mono text-[11px] text-slate-400 no-print">611x, 630x</td>
+                  <td className="py-2 px-3 text-center font-mono text-xs text-slate-400 no-print">611x, 630x</td>
                   <td className="py-2 px-4 text-right font-mono text-rose-400">
                     ({pnlData.totalOperatingExpenses.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
                   </td>
@@ -258,7 +259,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                 {expandedSections['IV'] && (
                   <>
                     {/* Admin expenses */}
-                    <tr className="bg-slate-950/40 text-[11px] text-slate-300">
+                    <tr className="bg-slate-950/40 text-xs text-slate-300">
                       <td></td>
                       <td className="py-1 px-6 font-semibold">{t('statements.pnlAdmin')}</td>
                       <td className="py-1 px-3 text-center font-mono no-print">611x</td>
@@ -267,7 +268,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                       </td>
                     </tr>
                     {pnlData.adminExpenses.list.map(item => (
-                      <tr key={item.code} className="bg-slate-950/70 text-[10px] text-slate-400 italic">
+                      <tr key={item.code} className="bg-slate-950/70 text-xs text-slate-400 ">
                         <td></td>
                         <td className="py-0.5 px-10">{item.code} - {item.name}</td>
                         <td className="py-0.5 px-3 text-center font-mono no-print">{item.code}</td>
@@ -275,7 +276,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                       </tr>
                     ))}
                     {/* Payroll expenses */}
-                    <tr className="bg-slate-950/40 text-[11px] text-slate-300">
+                    <tr className="bg-slate-950/40 text-xs text-slate-300">
                       <td></td>
                       <td className="py-1 px-6 font-semibold">{t('statements.pnlPayroll')}</td>
                       <td className="py-1 px-3 text-center font-mono no-print">6304</td>
@@ -300,7 +301,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                 <tr className="hover:bg-slate-800/30 transition-colors">
                   <td className="py-2 px-3 text-center text-slate-400">VI.</td>
                   <td className="py-2 px-3 text-slate-300">{t('statements.pnlFinancial')}</td>
-                  <td className="py-2 px-3 text-center font-mono text-[11px] text-slate-400 no-print">58x - 68x</td>
+                  <td className="py-2 px-3 text-center font-mono text-xs text-slate-400 no-print">58x - 68x</td>
                   <td className="py-2 px-4 text-right font-mono text-slate-300">
                     {pnlData.finResult.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </td>
@@ -321,27 +322,27 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <td className="py-2 px-3 text-center text-slate-400">VIII.</td>
                   <td className="py-2 px-3 text-slate-300">
                     {t('statements.pnlTax', { rate: `${+(pnlData.taxRate * 100).toFixed(2)}%` })}
-                    <div className="text-[10px] text-amber-400/80 no-print">{t('statements.pnlTaxNote')}</div>
+                    <div className="text-xs text-amber-400/80 no-print">{t('statements.pnlTaxNote')}</div>
                   </td>
-                  <td className="py-2 px-3 text-center font-mono text-[11px] text-slate-400 no-print">651</td>
+                  <td className="py-2 px-3 text-center font-mono text-xs text-slate-400 no-print">651</td>
                   <td className="py-2 px-4 text-right font-mono text-rose-400">
                     ({pnlData.estimatedTax.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
                   </td>
                 </tr>
 
                 {/* IX. GRYNASIS PELNAS */}
-                <tr className="bg-emerald-950/40 border-t-2 border-emerald-500 font-extrabold text-sm text-white">
+                <tr className="bg-emerald-950/40 border-t-2 border-emerald-500 font-bold text-sm text-white">
                   <td className="py-3 px-3 text-center text-emerald-400">IX.</td>
-                  <td className="py-3 px-3 uppercase tracking-wide text-emerald-300">
+                  <td className="py-3 px-3 text-emerald-300">
                     {t('statements.pnlNet')}
                   </td>
                   <td className="py-3 px-3 text-center text-xs text-emerald-400/80 no-print">{t('statements.result')}</td>
                   <td className={`py-3 px-4 text-right font-mono text-base ${pnlData.netProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    €{pnlData.netProfit.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {formatMoney(lang, pnlData.netProfit)}
                   </td>
                 </tr>
               </tbody>
-            </table>
+            </table></div>
           </div>
         )}
 
@@ -354,7 +355,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                 ? 'bg-emerald-950/40 border-emerald-800/60 text-emerald-300' 
                 : 'bg-rose-950/40 border-rose-800/60 text-rose-300'
             }`}>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 {balanceData.isBalanced ? (
                   <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
                 ) : (
@@ -365,8 +366,8 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                     {balanceData.isBalanced ? t('statements.balanced') : t('statements.unbalanced')}
                   </div>
                   <div className="text-xs opacity-80 mt-0.5 font-mono">
-                    {t('statements.assets')}: €{balanceData.totalAssets.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} • 
-                    {t('statements.equityPlusLiabilities')}: €{balanceData.totalEquityAndLiabilities.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    {t('statements.assets')}: {formatMoney(lang, balanceData.totalAssets)} • 
+                    {t('statements.equityPlusLiabilities')}: {formatMoney(lang, balanceData.totalEquityAndLiabilities)}
                   </div>
                 </div>
               </div>
@@ -374,13 +375,13 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
 
             {/* TURTAS (ASSETS) */}
             <div>
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2 flex items-center gap-2 border-b border-slate-800 pb-2">
+              <h3 className="text-sm font-bold text-white mb-2 flex items-center gap-2 border-b border-slate-800 pb-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
                 <span>{t('statements.assetsHeading')}</span>
               </h3>
-              <table className="w-full text-left text-xs border-collapse">
+              <div className="overflow-x-auto"><table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-700 text-slate-400 text-[11px] uppercase tracking-wider">
+                  <tr className="border-b border-slate-700 text-slate-400 text-xs">
                     <th className="py-2 px-3 w-12 text-center">{t('statements.colNoShort')}</th>
                     <th className="py-2 px-3">{t('statements.colItems')}</th>
                     <th className="py-2 px-3 w-28 text-center no-print">{t('statements.colAccounts')}</th>
@@ -392,7 +393,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <tr className="hover:bg-slate-800/30 transition-colors font-semibold">
                     <td className="py-2 px-3 text-center text-slate-400">A.</td>
                     <td className="py-2 px-3 text-slate-100">{t('statements.bsNonCurrent')}</td>
-                    <td className="py-2 px-3 text-center font-mono text-[11px] text-slate-400 no-print">{t('statements.classN', { n: 1 })}</td>
+                    <td className="py-2 px-3 text-center font-mono text-xs text-slate-400 no-print">{t('statements.classN', { n: 1 })}</td>
                     <td className="py-2 px-4 text-right font-mono font-bold text-slate-200">
                       {balanceData.nonCurrentAssets.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
@@ -402,7 +403,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <tr className="hover:bg-slate-800/30 transition-colors font-semibold bg-slate-900/60">
                     <td className="py-2 px-3 text-center text-slate-400">B.</td>
                     <td className="py-2 px-3 text-slate-100">{t('statements.bsCurrent')}</td>
-                    <td className="py-2 px-3 text-center font-mono text-[11px] text-slate-400 no-print">{t('statements.classN', { n: 2 })}</td>
+                    <td className="py-2 px-3 text-center font-mono text-xs text-slate-400 no-print">{t('statements.classN', { n: 2 })}</td>
                     <td className="py-2 px-4 text-right font-mono font-bold text-emerald-400">
                       {balanceData.totalCurrentAssets.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
@@ -412,7 +413,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <tr className="text-slate-300">
                     <td></td>
                     <td className="py-1.5 px-6">{t('statements.bsInventory')}</td>
-                    <td className="py-1.5 px-3 text-center font-mono text-[11px] text-slate-400 no-print">20, 21</td>
+                    <td className="py-1.5 px-3 text-center font-mono text-xs text-slate-400 no-print">20, 21</td>
                     <td className="py-1.5 px-4 text-right font-mono">
                       {balanceData.inventory.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
@@ -422,7 +423,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <tr className="text-slate-300">
                     <td></td>
                     <td className="py-1.5 px-6">{t('statements.bsReceivables')}</td>
-                    <td className="py-1.5 px-3 text-center font-mono text-[11px] text-slate-400 no-print">2410, 2444</td>
+                    <td className="py-1.5 px-3 text-center font-mono text-xs text-slate-400 no-print">2410, 2444</td>
                     <td className="py-1.5 px-4 text-right font-mono text-emerald-300">
                       {balanceData.receivables.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
@@ -432,34 +433,34 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <tr className="text-slate-300">
                     <td></td>
                     <td className="py-1.5 px-6 font-medium">{t('statements.bsCash')}</td>
-                    <td className="py-1.5 px-3 text-center font-mono text-[11px] text-slate-400 no-print">271x</td>
+                    <td className="py-1.5 px-3 text-center font-mono text-xs text-slate-400 no-print">271x</td>
                     <td className="py-1.5 px-4 text-right font-mono font-bold text-emerald-400">
                       {balanceData.cash.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
                   </tr>
 
                   {/* IŠ VISO TURTO */}
-                  <tr className="bg-slate-800 border-t-2 border-slate-700 font-extrabold text-white">
+                  <tr className="bg-slate-800 border-t-2 border-slate-700 font-bold text-white">
                     <td className="py-2.5 px-3 text-center text-emerald-400"></td>
-                    <td className="py-2.5 px-3 uppercase tracking-wider">{t('statements.bsTotalAssets')}</td>
+                    <td className="py-2.5 px-3">{t('statements.bsTotalAssets')}</td>
                     <td className="py-2.5 px-3 text-center text-xs text-slate-400 no-print">—</td>
                     <td className="py-2.5 px-4 text-right font-mono text-sm text-emerald-400">
-                      €{balanceData.totalAssets.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {formatMoney(lang, balanceData.totalAssets)}
                     </td>
                   </tr>
                 </tbody>
-              </table>
+              </table></div>
             </div>
 
             {/* NUOSAVAS KAPITALAS IR ĮSIPAREIGOJIMAI */}
             <div>
-              <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2 flex items-center gap-2 border-b border-slate-800 pb-2">
+              <h3 className="text-sm font-bold text-white mb-2 flex items-center gap-2 border-b border-slate-800 pb-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-400"></span>
                 <span>{t('statements.equityLiabHeading')}</span>
               </h3>
-              <table className="w-full text-left text-xs border-collapse">
+              <div className="overflow-x-auto"><table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-700 text-slate-400 text-[11px] uppercase tracking-wider">
+                  <tr className="border-b border-slate-700 text-slate-400 text-xs">
                     <th className="py-2 px-3 w-12 text-center">{t('statements.colNoShort')}</th>
                     <th className="py-2 px-3">{t('statements.colItems')}</th>
                     <th className="py-2 px-3 w-28 text-center no-print">{t('statements.colAccounts')}</th>
@@ -471,7 +472,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <tr className="hover:bg-slate-800/30 transition-colors font-semibold bg-slate-900/60">
                     <td className="py-2 px-3 text-center text-slate-400">C.</td>
                     <td className="py-2 px-3 text-slate-100">{t('statements.bsEquity')}</td>
-                    <td className="py-2 px-3 text-center font-mono text-[11px] text-slate-400 no-print">{t('statements.classN', { n: 3 })}</td>
+                    <td className="py-2 px-3 text-center font-mono text-xs text-slate-400 no-print">{t('statements.classN', { n: 3 })}</td>
                     <td className="py-2 px-4 text-right font-mono font-bold text-blue-400">
                       {balanceData.totalEquity.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
@@ -480,7 +481,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <tr className="text-slate-300">
                     <td></td>
                     <td className="py-1.5 px-6">{t('statements.bsCapital')}</td>
-                    <td className="py-1.5 px-3 text-center font-mono text-[11px] text-slate-400 no-print">301</td>
+                    <td className="py-1.5 px-3 text-center font-mono text-xs text-slate-400 no-print">301</td>
                     <td className="py-1.5 px-4 text-right font-mono">
                       {balanceData.paidCapital.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
@@ -489,7 +490,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <tr className="text-slate-300">
                     <td></td>
                     <td className="py-1.5 px-6">{t('statements.bsReserves')}</td>
-                    <td className="py-1.5 px-3 text-center font-mono text-[11px] text-slate-400 no-print">31, 32</td>
+                    <td className="py-1.5 px-3 text-center font-mono text-xs text-slate-400 no-print">31, 32</td>
                     <td className="py-1.5 px-4 text-right font-mono">
                       {balanceData.reserves.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
@@ -498,7 +499,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <tr className="text-slate-300">
                     <td></td>
                     <td className="py-1.5 px-6 font-medium">{t('statements.bsRetained')}</td>
-                    <td className="py-1.5 px-3 text-center font-mono text-[11px] text-slate-400 no-print">34, 5-6</td>
+                    <td className="py-1.5 px-3 text-center font-mono text-xs text-slate-400 no-print">34, 5-6</td>
                     <td className={`py-1.5 px-4 text-right font-mono font-bold ${balanceData.cumulativeNetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                       {balanceData.cumulativeNetProfit.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
@@ -508,7 +509,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <tr className="hover:bg-slate-800/30 transition-colors font-semibold bg-slate-900/60">
                     <td className="py-2 px-3 text-center text-slate-400">D.</td>
                     <td className="py-2 px-3 text-slate-100">{t('statements.bsLiabilities')}</td>
-                    <td className="py-2 px-3 text-center font-mono text-[11px] text-slate-400 no-print">{t('statements.classN', { n: 4 })}</td>
+                    <td className="py-2 px-3 text-center font-mono text-xs text-slate-400 no-print">{t('statements.classN', { n: 4 })}</td>
                     <td className="py-2 px-4 text-right font-mono font-bold text-amber-400">
                       {balanceData.totalLiabilities.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
@@ -517,7 +518,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <tr className="text-slate-300">
                     <td></td>
                     <td className="py-1.5 px-6">{t('statements.bsPayables')}</td>
-                    <td className="py-1.5 px-3 text-center font-mono text-[11px] text-slate-400 no-print">4430</td>
+                    <td className="py-1.5 px-3 text-center font-mono text-xs text-slate-400 no-print">4430</td>
                     <td className="py-1.5 px-4 text-right font-mono text-amber-300">
                       {balanceData.tradePayables.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
@@ -526,7 +527,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <tr className="text-slate-300">
                     <td></td>
                     <td className="py-1.5 px-6">{t('statements.bsPayroll')}</td>
-                    <td className="py-1.5 px-3 text-center font-mono text-[11px] text-slate-400 no-print">448x</td>
+                    <td className="py-1.5 px-3 text-center font-mono text-xs text-slate-400 no-print">448x</td>
                     <td className="py-1.5 px-4 text-right font-mono">
                       {balanceData.payrollLiabilities.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
@@ -535,7 +536,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   <tr className="text-slate-300">
                     <td></td>
                     <td className="py-1.5 px-6">{t('statements.bsTaxes')}</td>
-                    <td className="py-1.5 px-3 text-center font-mono text-[11px] text-slate-400 no-print">4492</td>
+                    <td className="py-1.5 px-3 text-center font-mono text-xs text-slate-400 no-print">4492</td>
                     <td className="py-1.5 px-4 text-right font-mono">
                       {balanceData.taxLiabilities.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
@@ -545,7 +546,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                     <tr className="text-slate-300">
                       <td></td>
                       <td className="py-1.5 px-6">{t('statements.bsUnclassified')}</td>
-                      <td className="py-1.5 px-3 text-center font-mono text-[11px] text-slate-400 no-print">{balanceData.unclassified.list.map(i => i.code).join(', ')}</td>
+                      <td className="py-1.5 px-3 text-center font-mono text-xs text-slate-400 no-print">{balanceData.unclassified.list.map(i => i.code).join(', ')}</td>
                       <td className="py-1.5 px-4 text-right font-mono">
                         {balanceData.unclassified.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </td>
@@ -553,16 +554,16 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   )}
 
                   {/* IŠ VISO NUOSAVO KAPITALO IR ĮSIPAREIGOJIMŲ */}
-                  <tr className="bg-slate-800 border-t-2 border-slate-700 font-extrabold text-white">
+                  <tr className="bg-slate-800 border-t-2 border-slate-700 font-bold text-white">
                     <td className="py-2.5 px-3 text-center text-blue-400"></td>
-                    <td className="py-2.5 px-3 uppercase tracking-wider">{t('statements.bsTotalEL')}</td>
+                    <td className="py-2.5 px-3">{t('statements.bsTotalEL')}</td>
                     <td className="py-2.5 px-3 text-center text-xs text-slate-400 no-print">—</td>
                     <td className="py-2.5 px-4 text-right font-mono text-sm text-blue-400">
-                      €{balanceData.totalEquityAndLiabilities.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                      {formatMoney(lang, balanceData.totalEquityAndLiabilities)}
                     </td>
                   </tr>
                 </tbody>
-              </table>
+              </table></div>
             </div>
           </div>
         )}
@@ -572,12 +573,12 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
           <div>
             <div className="font-semibold text-slate-400">{t('statements.signManager')}</div>
             <div className="mt-8 border-b border-dashed border-slate-700 w-3/4"></div>
-            <div className="text-[11px] text-slate-400 mt-1">{t('statements.signHint')}</div>
+            <div className="text-xs text-slate-400 mt-1">{t('statements.signHint')}</div>
           </div>
           <div>
             <div className="font-semibold text-slate-400">{t('statements.signAccountant')}</div>
             <div className="mt-8 border-b border-dashed border-slate-700 w-3/4"></div>
-            <div className="text-[11px] text-slate-400 mt-1">{t('statements.signHint')}</div>
+            <div className="text-xs text-slate-400 mt-1">{t('statements.signHint')}</div>
           </div>
         </div>
       </div>

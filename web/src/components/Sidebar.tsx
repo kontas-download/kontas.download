@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { UpdateBadge } from '@/components/UpdatePanel';
@@ -26,7 +26,9 @@ import {
   KeyRound,
   CircleHelp,
   Scale,
-  Settings
+  Settings,
+  Menu,
+  X
 } from '@/components/icons';
 import { CompanySwitcher } from './CompanySwitcher';
 import { ChangePasswordDialog } from './ChangePasswordDialog';
@@ -78,6 +80,27 @@ export function Sidebar() {
   const [awaitingDocuments, setAwaitingDocuments] = useState(0);
   const [extraItems, setExtraItems] = useState<{ name: string; href: string }[]>([]);
   const onLogin = pathname === '/login';
+  // Below the lg breakpoint the menu is a drawer opened from the top bar; it closes when a page is chosen.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
+  const drawer = useRef<HTMLElement>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const close = () => { setOpenOn(null); opener.current?.focus(); };
+  useEffect(() => {
+    // Only the menu itself scrolls, never the page.
+    const item = drawer.current?.querySelector<HTMLElement>('[aria-current="page"]'), nav = item?.closest('nav');
+    if (!item || !nav) return;
+    const at = item.getBoundingClientRect(), box = nav.getBoundingClientRect();
+    if (at.top < box.top || at.bottom > box.bottom) nav.scrollTop += at.top - box.top - (box.height - at.height) / 2;
+  }, [pathname, open, profile]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpenOn(null); opener.current?.focus(); } };
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    return () => { document.body.style.overflow = before; document.removeEventListener('keydown', onKey); };
+  }, [open]);
   useEffect(() => {
     if (onLogin) return;
     fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(d => setProfile(d && d.email ? { name: d.name || d.email, email: d.email, role: d.role } : null)).catch(() => setProfile(null));
@@ -108,13 +131,17 @@ export function Sidebar() {
     }
   };
 
+  const everyItem: { name: string; href: string }[] = [...operationItems, ...extraItems, ...accountingItems, ...systemItems, { name: 'nav.users', href: '/users' }, { name: 'nav.automation', href: '/automation' }, { name: 'nav.rules', href: '/rules' }, { name: 'nav.settings', href: '/settings' }, { name: 'nav.help', href: '/help' }];
+  const isCurrent = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
+  const current = everyItem.find(item => isCurrent(item.href));
+
   const renderNavGroup = (title: string, items: typeof operationItems) => (
     <div className="space-y-1 mb-4">
-      <div className="px-3 py-1.5 text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+      <div className="px-3 py-1.5 text-xs font-semibold text-slate-400">
         {title}
       </div>
       {items.map((item) => {
-        const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
+        const isActive = isCurrent(item.href);
         const Icon = item.icon;
         return (
           <Link
@@ -122,18 +149,20 @@ export function Sidebar() {
             href={item.href}
             prefetch={false}
             onMouseEnter={() => router.prefetch(item.href)}
-            className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold transition-colors ${
+            onClick={() => setOpenOn(null)}
+            aria-current={isActive ? 'page' : undefined}
+            className={`flex items-center justify-between px-3 py-2.5 lg:py-1.5 rounded-lg text-sm font-medium transition-colors ${
               isActive
-                ? 'bg-emerald-600 text-white shadow-sm font-bold'
+                ? 'bg-emerald-600 text-white'
                 : 'text-slate-300 hover:bg-slate-800 hover:text-white'
             }`}
           >
-            <div className="flex items-center gap-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
               <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
               <span className="truncate">{t(item.name)}</span>
             </div>
             {item.href === '/purchase-documents' && awaitingDocuments > 0 && (
-              <span aria-label={t('docs.navBadge', { count: awaitingDocuments })} className="ml-2 min-w-5 rounded-full bg-amber-500 px-1.5 text-center text-[10px] font-bold leading-5 text-slate-950">{awaitingDocuments}</span>
+              <span aria-label={t('docs.navBadge', { count: awaitingDocuments })} className="ml-2 min-w-5 rounded-full bg-amber-500 px-1.5 text-center text-xs font-bold leading-5 text-slate-950">{awaitingDocuments}</span>
             )}
           </Link>
         );
@@ -142,7 +171,16 @@ export function Sidebar() {
   );
 
   return (
-    <aside className="w-64 bg-slate-900 text-slate-100 flex flex-col border-r border-slate-800 min-h-screen shrink-0">
+    <>
+    <header className="no-print sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-slate-800 bg-slate-900 px-2 lg:hidden">
+      <button ref={opener} type="button" onClick={() => setOpenOn(pathname)} aria-label={t('nav.openMenu')} aria-expanded={open} aria-controls="app-menu" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-200 hover:bg-slate-800">
+        <Menu className="w-6 h-6" />
+      </button>
+      <span className="min-w-0 flex-1 truncate text-base font-semibold text-slate-100">{current ? t(current.name) : 'kontas.download'}</span>
+      <Link href="/" aria-label={t('nav.overview')} className="mr-2 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500 font-bold text-slate-950">K</Link>
+    </header>
+    {open && <div className="menu-fade no-print fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={close} aria-hidden="true" />}
+    <aside id="app-menu" ref={drawer} className={`no-print fixed inset-y-0 left-0 z-40 flex w-72 max-w-[85vw] shrink-0 flex-col border-r border-slate-800 bg-slate-900 text-slate-100 lg:sticky lg:top-0 lg:z-20 lg:h-dvh lg:w-64 ${open ? 'menu-in' : 'max-lg:hidden'}`}>
       <div className="p-4 border-b border-slate-800 flex items-center justify-between">
         <Link href="/" className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-lg bg-emerald-500 flex items-center justify-center font-bold text-slate-950 text-lg shadow-md shadow-emerald-500/20">
@@ -153,12 +191,13 @@ export function Sidebar() {
             <div className="text-xs text-emerald-400 font-medium">{t('nav.tagline')}</div>
           </div>
         </Link>
+        <button type="button" onClick={close} aria-label={t('nav.closeMenu')} className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-300 hover:bg-slate-800 lg:hidden"><X className="w-5 h-5" /></button>
       </div>
 
       {/* Multi-Company Selector */}
       <CompanySwitcher />
 
-      <nav className="flex-1 p-3 overflow-y-auto">
+      <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
         {renderNavGroup(t('nav.groupOperations'), [...operationItems, ...extraItems.map(item => ({ ...item, icon: Wallet }))])}
         {renderNavGroup(t('nav.groupAccounting'), accountingItems)}
         {renderNavGroup(t('nav.groupSystem'), [...systemItems, ...(profile?.role === 'admin' ? [{ name: 'nav.users', href: '/users', icon: UserCog }] : []), { name: 'nav.automation', href: '/automation', icon: Bot }, { name: 'nav.rules', href: '/rules', icon: Scale }, { name: 'nav.settings', href: '/settings', icon: Settings }, { name: 'nav.help', href: '/help', icon: CircleHelp }])}
@@ -174,14 +213,14 @@ export function Sidebar() {
           </div>
           <div className="overflow-hidden">
             <div className="text-xs font-bold text-slate-200 truncate">{profile?.name || ''}</div>
-            <div className="text-[10px] text-emerald-400 font-medium truncate">{profile?.email || ''}</div>
-            {profile && <div className="text-[10px] text-slate-400 truncate">{t(profile.role === 'admin' ? 'nav.roleAdmin' : 'nav.roleAccountant')}</div>}
+            <div className="text-xs text-emerald-400 font-medium truncate">{profile?.email || ''}</div>
+            {profile && <div className="text-xs text-slate-400 truncate">{t(profile.role === 'admin' ? 'nav.roleAdmin' : 'nav.roleAccountant')}</div>}
           </div>
         </div>
 
         <div className="flex items-center shrink-0">
         <button
-          onClick={() => setChangingPassword(true)}
+          onClick={() => { setOpenOn(null); setChangingPassword(true); }}
           title={t('users.changePassword')}
           aria-label={t('users.changePassword')}
           className="p-1.5 text-slate-400 hover:text-emerald-400 hover:bg-slate-800 rounded-lg transition-colors shrink-0"
@@ -197,7 +236,8 @@ export function Sidebar() {
         </button>
         </div>
       </div>
-      {changingPassword && <ChangePasswordDialog onClose={() => setChangingPassword(false)} />}
     </aside>
+    {changingPassword && <ChangePasswordDialog onClose={() => setChangingPassword(false)} />}
+    </>
   );
 }

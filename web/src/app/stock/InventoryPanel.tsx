@@ -13,8 +13,8 @@ interface Movement {
   debitAccount: string | null; creditAccount: string | null; docNumber: string | null; reason: string | null; actorId: number | null;
 }
 
-const input = 'rounded border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100';
-const btn = 'rounded border border-slate-600 px-3 py-1 text-sm text-slate-100 hover:bg-slate-800 disabled:opacity-50';
+const input = 'rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100';
+const btn = 'rounded-lg border border-slate-700 px-3 py-1 text-sm text-slate-100 hover:bg-slate-800 disabled:opacity-50 transition-colors';
 
 // Costing method, per-item movements (with COGS), manual adjustments and the audit trail for the active company. Hidden for roles without access.
 export function InventoryPanel() {

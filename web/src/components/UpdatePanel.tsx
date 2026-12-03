@@ -49,8 +49,8 @@ export function UpdatePanel() {
             <div className="space-y-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-4">
               <p className="font-semibold text-emerald-300">{t('settings.updateAvailable', { version: status.latest || '' })}</p>
               <div className="flex flex-wrap gap-2">
-                {status.notesUrl && <a href={status.notesUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 font-semibold text-slate-200 hover:bg-slate-800"><ArrowUpRight size={14} aria-hidden />{t('settings.updateNotes')}</a>}
-                {status.downloadUrl && <a href={status.downloadUrl} rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 font-semibold text-slate-200 hover:bg-slate-800"><Download size={14} aria-hidden />{t('settings.updateDownload')}</a>}
+                {status.notesUrl && <a href={status.notesUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 font-semibold text-slate-200 hover:bg-slate-800 transition-colors"><ArrowUpRight size={14} aria-hidden />{t('settings.updateNotes')}</a>}
+                {status.downloadUrl && <a href={status.downloadUrl} rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-1.5 font-semibold text-slate-200 hover:bg-slate-800 transition-colors"><Download size={14} aria-hidden />{t('settings.updateDownload')}</a>}
               </div>
               <p className="text-slate-300">{t('settings.updateHow')}</p>
               <div className="grid gap-2">

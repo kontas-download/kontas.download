@@ -107,7 +107,8 @@ export function SortableTh({
       onClick={() => onSort(field)}
       style={style}
       rowSpan={rowSpan}
-      className={`py-2.5 px-3 select-none cursor-pointer group transition-colors hover:text-white ${
+      aria-sort={isActive ? (currentDirection === 'asc' ? 'ascending' : 'descending') : 'none'}
+      className={`sortable py-2.5 px-3 select-none cursor-pointer group transition-colors hover:text-white ${
         align === 'right' ? 'text-right' : align === 'center' ? 'text-center' : 'text-left'
       } ${className}`}
     >
@@ -123,7 +124,7 @@ export function SortableTh({
               <ArrowDown className="w-3.5 h-3.5 text-emerald-400" />
             )
           ) : (
-            <ArrowUpDown className="w-3.5 h-3.5 text-slate-500 opacity-40 group-hover:opacity-100" />
+            <ArrowUpDown className="hidden 2xl:block w-3.5 h-3.5 text-slate-500 opacity-40 group-hover:opacity-100" />
           )}
         </span>
       </div>
@@ -318,7 +319,7 @@ export function TablePagination({
         {/* Quick jump to page */}
         {totalPages > 3 && (
           <form onSubmit={handleJump} className="hidden sm:flex items-center gap-1.5 ml-2">
-            <span className="text-[11px] text-slate-500">{t('table.goTo')}</span>
+            <span className="text-xs text-slate-500">{t('table.goTo')}</span>
             <input
               type="number"
               min="1"

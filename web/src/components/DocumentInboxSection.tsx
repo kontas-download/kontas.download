@@ -81,7 +81,7 @@ export function DocumentInboxSection() {
     </div>}
     <fieldset disabled={loading || busy} className="space-y-3 disabled:opacity-50">
       <label className="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" className="h-4 w-4 accent-emerald-500" checked={enabled} onChange={e => setEnabled(e.target.checked)} /> {t('docs.inboxEnable')}</label>
-      <button type="button" onClick={useGmail} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800">{t('docs.inboxGmail')}</button>
+      <button type="button" onClick={useGmail} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition-colors">{t('docs.inboxGmail')}</button>
       {gmail && <p className="text-xs text-amber-300">{t('docs.inboxGmailNote')}</p>}
       <div className="grid gap-3 sm:grid-cols-[1fr_7rem]">
         <label className="block text-xs font-medium text-slate-400">{t('docs.inboxHost')}<input value={host} onChange={e => setHost(e.target.value)} placeholder="imap.example.com" className={input} /></label>
@@ -106,9 +106,9 @@ export function DocumentInboxSection() {
     </fieldset>
     <p className="text-xs text-slate-400">{t('docs.inboxLastRun')}: {lastRunAt ? new Date(lastRunAt).toLocaleString() : t('docs.inboxNever')}{lastError && <span className="text-rose-300"> · {t('docs.inboxLastError')}: {lastError}</span>}</p>
     <div className="flex flex-wrap justify-end gap-3">
-      <button type="button" disabled={loading || busy} onClick={test} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40">{t('docs.inboxTest')}</button>
-      <button type="button" disabled={loading || busy || !enabled} onClick={poll} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40">{t('docs.inboxPoll')}</button>
-      <button type="button" disabled={loading || busy} onClick={save} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-40">{t('docs.inboxSave')}</button>
+      <button type="button" disabled={loading || busy} onClick={test} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40 transition-colors">{t('docs.inboxTest')}</button>
+      <button type="button" disabled={loading || busy || !enabled} onClick={poll} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40 transition-colors">{t('docs.inboxPoll')}</button>
+      <button type="button" disabled={loading || busy} onClick={save} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{t('docs.inboxSave')}</button>
     </div>
     <div>
       <h4 className="text-sm font-semibold text-slate-200">{t('docs.inboxLog')}</h4>
@@ -117,7 +117,7 @@ export function DocumentInboxSection() {
         <tbody>{log.map(r => <tr key={r.id} className="border-t border-slate-800 align-top">
           <td className="p-1 whitespace-nowrap">{new Date(r.receivedAt).toLocaleString()}</td>
           <td className="p-1 break-all">{r.sender || '—'}{r.subject && <div className="text-slate-500 truncate max-w-[220px]" title={r.subject}>{r.subject}</div>}</td>
-          <td className="p-1"><span className="font-semibold">{t(`docs.inboxStatus${r.status}`)}</span>{r.detail.map((d, i) => <div key={i} className="text-slate-400">{d}</div>)}{r.canAllow && r.sender && <button type="button" disabled={busy} onClick={() => { void allow(r.sender as string); }} className="mt-1 rounded-lg border border-emerald-700 px-2 py-0.5 text-[11px] font-semibold text-emerald-200 hover:bg-emerald-950 disabled:opacity-40">{t('docs.inboxAllowSender')}</button>}</td>
+          <td className="p-1"><span className="font-semibold">{t(`docs.inboxStatus${r.status}`)}</span>{r.detail.map((d, i) => <div key={i} className="text-slate-400">{d}</div>)}{r.canAllow && r.sender && <button type="button" disabled={busy} onClick={() => { void allow(r.sender as string); }} className="mt-1 rounded-lg border border-emerald-700 px-2 py-0.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-950 disabled:opacity-40">{t('docs.inboxAllowSender')}</button>}</td>
         </tr>)}</tbody>
       </table></div>}
     </div>
