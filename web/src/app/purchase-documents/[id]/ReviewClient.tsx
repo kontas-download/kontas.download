@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useI18n } from '@/lib/i18n/client';
 import { LOCALES } from '@/lib/i18n/config';
 import { askConfirm } from '@/components/ConfirmHost';
+import { Paperclip } from '@/components/icons';
 import { PurchaseBankMatches } from '@/components/PurchaseBankMatches';
 import { neighbourId, reviewShortcut, waitingIds } from '@/lib/review-queue';
 import { TAX_CODES } from '@/lib/tax-codes';
@@ -22,7 +23,7 @@ interface Preview {
   rule?: RuleHint | null; supplierFromEmail?: string | null;
 }
 const ASSET_CATEGORIES = ['BUILDING', 'MACHINERY', 'VEHICLE', 'COMPUTER', 'FURNITURE', 'INTANGIBLE', 'OTHER'];
-interface DocumentInfo { id: number; fileName: string; mimeType: string; status: string; error: string | null; source: string; sender: string | null; originalSender?: string | null; receivedAt: string; hasVisual?: boolean; costEur?: number | null }
+interface DocumentInfo { id: number; fileName: string; mimeType: string; status: string; error: string | null; source: string; sender: string | null; originalSender?: string | null; receivedAt: string; hasVisual?: boolean; costEur?: number | null; role?: string | null; recognizing?: boolean }
 // XML e-invoice (UBL) from the queue: the preview of the XML import, not a recognition draft.
 interface CreditOriginalRow { id: number; number: string; series: string | null; purchaseDate: string; sumWithVat: number }
 interface XmlPreview {
@@ -159,6 +160,18 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
   }, [documentId, t]);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- initial data load
   useEffect(() => { load(); }, [load]);
+
+  // While a recognition runs (started here, from the list or by mail intake) the document is checked every 5 s; the draft is reloaded when it ends.
+  const runningNow = Boolean(info?.recognizing);
+  useEffect(() => {
+    if (!runningNow) return;
+    const timer = setInterval(async () => {
+      const res = await fetch(`/api/purchase-documents/${documentId}`, { cache: 'no-store' }).catch(() => null);
+      const data = res?.ok ? await res.json().catch(() => null) : null;
+      if (data && !data.document?.recognizing) void load();
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [runningNow, documentId, load]);
 
   // A foreign currency document asks the bank for the rate of its date as soon as currency and date are known (never over a typed rate).
   const autoCurrency = form?.currency, autoDate = form?.issueDate, autoOn = Boolean(form && isForeign(form));
@@ -382,6 +395,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
   async function recognizeAgain() {
     if (preview?.recognized && !await askConfirm(t('docs.confirmRecognizeAgain'))) return;
     setBusy(true); setMessage('');
+    setInfo(i => (i ? { ...i, recognizing: true } : i));
     try {
       const { ok, data } = await post('recognize');
       if (!ok) setMessage(data.error || t('common.error'));
@@ -431,6 +445,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
   if (!info) return <div className="p-8 space-y-3"><p role="alert" className="text-rose-300">{message}</p><Link href="/purchase-documents" className="text-emerald-300 underline">{t('docs.backToList')}</Link></div>;
 
   const open = OPEN.includes(info.status);
+  const recognizingNow = Boolean(info.recognizing);
   const issueCount = Object.keys(errors).length;
   const notice = manualNotice(info.status, recognitionReady);
   const lowQuality = shouldShowLowQualityBanner(preview);
@@ -445,7 +460,9 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h1 className="text-lg font-bold text-white truncate">{t('docs.reviewTitle')}: {info.fileName}</h1>
-          <p className="text-xs text-slate-400">{t(`docs.status_${info.status}`)}{info.source === 'EMAIL' && info.sender ? ` · ${info.originalSender ? t('docs.originalSender', { sender: info.sender, original: info.originalSender }) : info.sender}` : ''}{info.costEur ? ` · ${t('docs.costApprox', { cost: info.costEur.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 4 }) })}` : ''}</p>
+          <p className="flex flex-wrap items-center gap-x-1 gap-y-1 text-xs text-slate-400">{t(`docs.status_${info.status}`)}{info.source === 'EMAIL' && info.sender ? ` · ${info.originalSender ? t('docs.originalSender', { sender: info.sender, original: info.originalSender }) : info.sender}` : ''}{info.costEur ? ` · ${t('docs.costApprox', { cost: info.costEur.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 4 }) })}` : ''}</p>
+          {(pairing?.receipt || pairing?.related?.some(d => d.role === 'PAYMENT_RECEIPT')) && <p className="mt-1"><span className="inline-flex items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-[11px] font-bold text-emerald-300"><Paperclip className="h-3 w-3" />{t('docs.pairMerged')}</span></p>}
+          {(pairing?.pairedWithId || info.role === 'PAYMENT_RECEIPT') && !pairing?.receipt && (() => { const inv = pairing?.pairedWithId ?? pairing?.related?.find(d => (d.role ?? 'PRIMARY') === 'PRIMARY')?.id; return inv ? <p className="mt-1"><Link href={`/purchase-documents/${inv}`} className="inline-flex items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-[11px] font-bold text-emerald-300 hover:bg-emerald-900"><Paperclip className="h-3 w-3" />{t('docs.pairIsReceiptOf', { id: inv })}</Link></p> : null; })()}
         </div>
         <div className="flex gap-2">
           <Link href="/purchase-documents" className={btn}>{t('docs.backToList')}</Link>
@@ -491,6 +508,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
         </section>
       )}
       {open && pairing?.note && <p role="note" className="rounded-xl border border-amber-800 bg-amber-950/30 p-3 text-sm text-amber-100">{pairing.note}</p>}
+      {recognizingNow && <p role="status" className="flex items-center gap-2 rounded-xl border border-sky-800 bg-sky-950/40 p-3 text-sm font-semibold text-sky-200"><span className="h-3 w-3 animate-spin rounded-full border-2 border-sky-300 border-t-transparent" aria-hidden="true" />{t('docs.recognizingShort')}</p>}
       {lowQuality && <p role="alert" className="rounded-xl border border-amber-700 bg-amber-950/40 p-3 text-sm font-semibold text-amber-200">{t('docs.blurry')}</p>}
       {preview && preview.warnings.length > 0 && (
         <div role="note" className="rounded-xl border border-amber-800 bg-amber-950/30 p-3 text-sm text-amber-100">
@@ -593,7 +611,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
             <div className={card}>
               {notice.messageKey && <p className="text-sm text-slate-300">{t(notice.messageKey)}</p>}
               {notice.settingsLink && <p className="text-sm text-amber-200">{t('docs.notReady')} <Link href="/settings/api" className="underline">{t('docs.notReadyLink')}</Link></p>}
-              {recognitionReady && <div><button disabled={busy} onClick={recognizeAgain} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-500 disabled:opacity-40">{busy ? t('docs.recognizingShort') : t('docs.recognize')}</button></div>}
+              {recognitionReady && <div><button disabled={busy || recognizingNow} onClick={recognizeAgain} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-500 disabled:opacity-40">{busy || recognizingNow ? t('docs.recognizingShort') : t('docs.recognize')}</button></div>}
             </div>
           )}
 
@@ -892,7 +910,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
             <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/95 p-3 backdrop-blur">
               <button type="button" data-review-confirm disabled={!open || busy || issueCount > 0 || (Boolean(preview.duplicates.some(d => d.strength === 'strong')) && !notDuplicate)} onClick={confirm} className="rounded-lg bg-emerald-600 px-5 py-2 text-sm font-bold text-white hover:bg-emerald-500 disabled:opacity-40">{busy ? t('docs.saving') : t('docs.confirm')}</button>
               <button type="button" disabled={!open || busy} onClick={reject} className={btn}>{t('docs.reject')}</button>
-              {recognitionReady && preview.recognized && <button type="button" disabled={!open || busy} onClick={recognizeAgain} className={btn}>{t('docs.recognizeAgain')}</button>}
+              {recognitionReady && preview.recognized && <button type="button" disabled={!open || busy || recognizingNow} onClick={recognizeAgain} className={btn}>{recognizingNow ? t('docs.recognizingShort') : t('docs.recognizeAgain')}</button>}
               <span className="text-xs text-slate-400" aria-live="polite">{issueCount > 0 ? t('docs.unresolved', { count: issueCount }) : t('docs.readyToConfirm')}</span>
               {open && !form.isCredit && <label className="flex w-full items-start gap-2 text-xs text-slate-300"><input type="checkbox" className="mt-0.5 h-4 w-4 accent-emerald-500" checked={saveRule} disabled={busy} onChange={e => setSaveRule(e.target.checked)} /><span>{t('docs.saveRule')}<span className="block text-slate-500">{t('docs.saveRuleHint')}</span></span></label>}
               {preview.extracted.totals.gross !== null && <span className="ml-auto text-xs text-slate-400">{t('docs.recognizedTotal')}: €{money(preview.extracted.totals.gross)}</span>}

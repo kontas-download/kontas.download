@@ -3,8 +3,9 @@ import type Database from 'better-sqlite3';
 // so renaming the code or deleting an account is allowed only when no row anywhere refers to it. Add new account columns here.
 export const ACCOUNT_CODE_COLUMNS: readonly (readonly [table: string, column: string])[] = [
   ['GeneralEntry', 'debitAccount'], ['GeneralEntry', 'creditAccount'],
-  ['Purchase', 'debitAccount'],
-  ['BankTransaction', 'correspondenceAccountCode'],
+  ['Purchase', 'debitAccount'], ['Purchase', 'personAccount'],
+  ['BankTransaction', 'correspondenceAccountCode'], ['BankTransaction', 'counterAccount'],
+  ['BankApiAccount', 'ledgerAccount'], ['BankRule', 'account'],
   ['FixedAsset', 'assetAccount'], ['FixedAsset', 'accumulatedAccount'], ['FixedAsset', 'expenseAccount'], ['FixedAsset', 'disposalAccount'],
   ['FixedAssetPosting', 'debitAccount'], ['FixedAssetPosting', 'creditAccount'],
   ['InventorySettings', 'inventoryAccount'], ['InventorySettings', 'cogsAccount'],

@@ -123,11 +123,11 @@ test('bank import route accepts camt.053 end to end', async t => {
       const overlapping = file(statement({ opening: '1000.00', closing: '339.50' }).replace('</Stmt>', entry({ ref: 'R4', amount: '0.01', dir: 'CRDT', date: '2026-10-08', name: 'X', info: 'y' }) + '</Stmt>').replace('339.50', '339.49'));
       const part = await (await post({ csv: overlapping, commit: true })).json(); assert.equal(part.new, 1); assert.equal(db.prepare('SELECT COUNT(*) n FROM BankTransaction').get().n, 4);
     });
-    await t.test('rows that look like earlier imports (same date and amount, other key) need confirmation', async () => {
+    await t.test('rows that look like earlier imports (same date and amount, other key) are skipped unless confirmed', async () => {
       db.prepare("INSERT INTO BankTransaction(companyId,date,sum,clientName,notes,correspondenceAccountCode) VALUES(1,'2026-11-02',77,'Senas','csv','2711')").run();
       const other = file(statement({ entries: [entry({ ref: 'N1', amount: '77.00', dir: 'CRDT', date: '2026-11-02', name: 'Naujas', info: 'camt' })], opening: '0.00', closing: '77.00', closingDir: 'CRDT' }));
       const preview = await (await post({ csv: other })).json(); assert.equal(preview.overlap, 1);
-      const blocked = await post({ csv: other, commit: true }); assert.equal(blocked.status, 422); assert.match((await blocked.json()).error, /sutampa pagal datą ir sumą/);
+      const skipped = await post({ csv: other, commit: true }); assert.equal(skipped.status, 200); assert.equal((await skipped.json()).inserted, 0);
       const before = db.prepare('SELECT COUNT(*) n FROM BankTransaction').get().n;
       assert.equal(before, 5);
       const ok = await post({ csv: other, commit: true, acknowledgeOverlap: true }); assert.equal(ok.status, 200);

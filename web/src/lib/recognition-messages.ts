@@ -41,6 +41,7 @@ const EXACT: [string, string, string][] = [
   ['Nepavyko paversti PDF failo į paveikslėlius — įkelkite nuotrauką arba naudokite kitą teikėją.', 'Не удалось преобразовать PDF в изображения — загрузите фотографию или используйте другого провайдера.', 'The PDF could not be converted to images - upload a photo or use another provider.'],
   ['Atpažinimo paslauga grąžino netinkamą atsakymą.', 'Сервис распознавания вернул некорректный ответ.', 'The recognition service returned an invalid response.'],
   ['Neteisingas atpažinimo teikėjas', 'Некорректный провайдер распознавания', 'Invalid recognition provider'],
+  ['Dokumentas jau atpažįstamas', 'Документ уже распознаётся', 'The document is already being recognized'],
   ['Nepavyko susisiekti su atpažinimo paslauga.', 'Не удалось связаться с сервисом распознавания.', 'The recognition service could not be reached.'],
   ['Neteisinga PVM atskaitos dalis', 'Некорректная доля вычета PVM', 'Invalid deductible VAT share'],
   ['Neteisinga apmokėjimo data', 'Некорректная дата оплаты', 'Invalid due date'],
@@ -111,6 +112,7 @@ const EXACT: [string, string, string][] = [
 export const RECOGNITION_EXACT: Record<string, { ru: string; en: string }> = Object.fromEntries(EXACT.map(([lt, ru, en]) => [lt, { ru, en }]));
 
 export const RECOGNITION_PATTERNS: { re: RegExp; ru: Ru; en: Ru }[] = [
+  { re: /^Atpažinimo paslauga neatsakė per (\d+) s\.$/, ru: (_, n) => `Сервис распознавания не ответил за ${n} с.`, en: (_, n) => `The recognition service did not respond within ${n} s.` },
   { re: /^Atpažinimo paslaugos klaida \(([^)]+)\)((?:: .+?)?)\. Bandykite vėliau\.$/, ru: (_, s, d) => `Ошибка сервиса распознавания (${s})${d}. Повторите позже.`, en: (_, s, d) => `Recognition service error (${s})${d}. Try again later.` },
   { re: /^Nepavyko paversti PDF failo į paveikslėlius \((.+)\) — įkelkite nuotrauką arba naudokite kitą teikėją\.$/, ru: (_, c) => `Не удалось преобразовать PDF в изображения (${c}) — загрузите фотографию или используйте другого провайдера.`, en: (_, c) => `The PDF could not be converted to images (${c}) - upload a photo or use another provider.` },
   { re: /^Dokumento valiuta (\S+): įveskite sumas eurais ir patvirtinkite$/, ru: (_, c) => `Валюта документа ${c}: введите суммы в евро и подтвердите`, en: (_, c) => `The document currency is ${c}: enter the amounts in euro and confirm` },
@@ -125,6 +127,8 @@ export const RECOGNITION_PATTERNS: { re: RegExp; ru: Ru; en: Ru }[] = [
   { re: /^Eilučių sumų be PVM suma \((.+)\) nesutampa su bendra suma be PVM \((.+)\)\.$/, ru: (_, a, b) => `Сумма строк без PVM (${a}) не совпадает с общей суммой без PVM (${b}).`, en: (_, a, b) => `The sum of line net amounts (${a}) differs from the total net amount (${b}).` },
   { re: /^Eilučių sumų su PVM suma \((.+)\) nesutampa su bendra suma \((.+)\)\.$/, ru: (_, a, b) => `Сумма строк с PVM (${a}) не совпадает с общей суммой (${b}).`, en: (_, a, b) => `The sum of line gross amounts (${a}) differs from the total (${b}).` },
   { re: /^Nepatikimai atpažinti laukai: (.+)\.$/, ru: (_, f) => `Ненадёжно распознанные поля: ${f}.`, en: (_, f) => `Fields recognized with low confidence: ${f}.` },
+  { re: /^Eilutės „(.+)“ suma pataisyta iš (.+) į (.+) pagal kiekį, kainą ir bendrą sumą: patikrinkite\.$/, ru: (_, n, a, b) => `Сумма строки «${n}» исправлена с ${a} на ${b} по количеству, цене и общей сумме: проверьте.`, en: (_, n, a, b) => `The amount of line "${n}" was corrected from ${a} to ${b} by quantity, price and total: please check.` },
+  { re: /^Kortele (\S+) anksčiau mokėjo (.+) savo lėšomis: mokėtojas užpildytas, patikrinkite\.$/, ru: (_, c, n) => `Картой ${c} раньше платил(а) ${n} из своих средств: плательщик заполнен, проверьте.`, en: (_, c, n) => `Card ${c} was earlier used by ${n} with own funds: the payer is filled in, please check.` },
   { re: /^Nuolaidos eilutės \((\d+)\) pridėtos prie prekių eilučių\.$/, ru: (_, n) => `Строки скидок (${n}) добавлены к строкам товаров.`, en: (_, n) => `Discount lines (${n}) were merged into the item lines.` },
   { re: /^PVM klasifikatoriaus kodai parinkti pagal PVM tarifą: patikrinkite\.$/, ru: () => 'Коды классификатора PVM выбраны по ставке PVM: проверьте.', en: () => 'VAT classifier codes were chosen by the VAT rate: please check.' },
   { re: /^Nurodykite bendrą sumą \((be PVM|PVM)\)$/, ru: (_, k) => `Укажите общую сумму (${k === 'be PVM' ? 'без PVM' : 'PVM'})`, en: (_, k) => `Enter the total (${k === 'be PVM' ? 'excl. VAT' : 'VAT'})` },

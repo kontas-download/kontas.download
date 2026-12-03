@@ -51,6 +51,28 @@ test('R2 snapshot daemon uploads changes and restore brings them back (updates i
   } finally { server.closeAllConnections(); server.close(); }
 });
 
+test('POST /flush answers 200 only when the last change is stored', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snap-')), dbPath = path.join(dir, 'a.db');
+  const writer = new Database(dbPath); writer.exec("CREATE TABLE t (id INTEGER PRIMARY KEY, v TEXT); INSERT INTO t VALUES (1, 'old')");
+  const { server, store, url } = await startBridge();
+  const port = await new Promise(r => { const s = http.createServer().listen(0, () => { const p = s.address().port; s.close(() => r(p)); }); });
+  const daemon = spawn(process.execPath, [script, '--daemon'], { env: { ...process.env, R2_BRIDGE_URL: url, INTERNAL_BRIDGE_KEY: 'secret', DATABASE_URL: 'file:' + dbPath, SNAPSHOT_INTERVAL_S: '600', SNAPSHOT_FIRST_DELAY_S: '600', SNAPSHOT_FLUSH_PORT: String(port) }, stdio: 'ignore' });
+  const flush = key => fetch(`http://127.0.0.1:${port}/flush`, { method: 'POST', headers: { 'x-d1-bridge-key': key } });
+  try {
+    let denied; for (let i = 0; i < 100 && !denied; i++) denied = await flush('wrong').catch(() => new Promise(r => setTimeout(r, 100)));
+    assert.equal(denied.status, 401); assert.equal(store.size, 0);
+    for (const v of ['first', 'second']) {
+      writer.prepare('UPDATE t SET v=?').run(v);
+      assert.equal((await flush('secret')).status, 200);
+      const copy = path.join(dir, v + '.db'); fs.writeFileSync(copy, require('node:zlib').gunzipSync(store.get('db/latest.db.gz')));
+      const db = new Database(copy, { readonly: true }); assert.equal(db.prepare('SELECT v FROM t').get().v, v); db.close();
+    }
+    writer.prepare('UPDATE t SET v=?').run('third');
+    server.closeAllConnections(); await new Promise(r => server.close(r));
+    assert.equal((await flush('secret')).status, 500, 'storage unavailable');
+  } finally { const exited = new Promise(r => daemon.once('exit', r)); daemon.kill(); await exited; writer.close(); server.close(); }
+});
+
 // ---- Strict restore (Cloudflare Containers): the image holds no database ----
 const runRestore = (env) => new Promise(resolve => {
   execFile(process.execPath, [script, 'restore'], { env }, (error, stdout, stderr) => resolve({ code: error ? error.code : 0, out: stdout + stderr }));

@@ -1,8 +1,12 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { SuggestionLists } from '@/components/SuggestionLists';
 import type { Suggestions } from '@/lib/suggestions';
+import { BankSyncPanel } from '@/components/BankSyncPanel';
+import { BankRulesPanel } from '@/components/BankRulesPanel';
+import { BankStatementImport } from '@/components/BankStatementImport';
 import { BankPaymentsPanel } from '@/components/BankPaymentsPanel';
 import { PurchaseBankMatches } from '@/components/PurchaseBankMatches';
 import { 
@@ -22,6 +26,8 @@ import { useI18n } from '@/lib/i18n/client';
 import { LOCALES } from '@/lib/i18n/config';
 import { getNextDocumentNumber } from '@/lib/numbering';
 import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadCsv } from '@/components/TableSort';
+import type { LinkedDocument } from '@/lib/bank-list';
+import { bankProof, counterOf, type BankProof } from '@/lib/bank-proof';
 import { askConfirm } from '@/components/ConfirmHost';
 
 // Splits a translated text on {name} markers and substitutes the given nodes.
@@ -35,11 +41,15 @@ function rich(text: string, nodes: Record<string, React.ReactNode>) {
 export function BankClient({ initialTransactions, totalCount, companyId, suggest = {} }: { initialTransactions: any[]; totalCount: number; companyId: number; suggest?: Suggestions }) {
   const { t: tr, lang } = useI18n(); // `t` is used below for transaction rows
   const [transactions, setTransactions] = useState(initialTransactions);
+  const router = useRouter();
+  // router.refresh() after a bank sync re-renders the server page; take its fresh rows without a full reload
+  useEffect(() => { setTransactions(initialTransactions); }, [initialTransactions]);
 
   // Search & Filter state
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<'ALL' | 'IN' | 'OUT'>('ALL');
   const [bankFilter, setBankFilter] = useState('ALL');
+  const [proofFilter, setProofFilter] = useState<'ALL' | 'DOC' | 'TYPE' | 'MISSING'>('ALL');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [minSum, setMinSum] = useState('');
@@ -69,8 +79,15 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
     type: 'IN', // IN or OUT
     accountingBankInternalName: '',
     correspondenceAccountCode: '2710',
+    counterAccount: '',
     notes: ''
   });
+
+  const accountNames = useMemo(() => new Map((suggest.accounts || []).map(a => typeof a === 'string' ? [a, ''] : [a.value, a.label])), [suggest.accounts]);
+  const rows = useMemo(() => transactions.map(t => ({ ...t, counter: counterOf(t), proof: bankProof(t) })), [transactions]);
+  // Money received is our own sale: the invoice exists, only the link to it is missing.
+  const proofKey = (t: { proof: BankProof; sum: number }) => t.proof === 'MISSING' && Number(t.sum) > 0 ? 'UNLINKED' : t.proof;
+  const proofStyle: Record<BankProof, string> = { DOC: 'border-emerald-700 text-emerald-300', TYPE: 'border-sky-700 text-sky-300', PART: 'border-amber-600 text-amber-300', MISSING: 'border-amber-600 text-amber-300', OLD: '' };
 
   // Extract distinct banks
   const banksList = useMemo(() => {
@@ -96,6 +113,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
     setSearch('');
     setTypeFilter('ALL');
     setBankFilter('ALL');
+    setProofFilter('ALL');
     setFromDate('');
     setToDate('');
     setMinSum('');
@@ -107,6 +125,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
     search.trim() !== '',
     typeFilter !== 'ALL',
     bankFilter !== 'ALL',
+    proofFilter !== 'ALL',
     fromDate !== '',
     toDate !== '',
     minSum !== '',
@@ -114,11 +133,12 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
   ].filter(Boolean).length;
 
   const filteredAndSorted = useMemo(() => {
-    const filtered = transactions.filter((t) => {
+    const filtered = rows.filter((t) => {
       const sumNum = Number(t.sum || 0);
       if (typeFilter === 'IN' && sumNum <= 0) return false;
       if (typeFilter === 'OUT' && sumNum >= 0) return false;
       if (bankFilter !== 'ALL' && t.accountingBankInternalName !== bankFilter) return false;
+      if (proofFilter !== 'ALL' && t.proof !== proofFilter && !(proofFilter === 'MISSING' && t.proof === 'PART')) return false;
       if (fromDate && t.date < fromDate) return false;
       if (toDate && t.date > toDate) return false;
 
@@ -133,6 +153,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
         (t.notes && t.notes.toLowerCase().includes(q)) ||
         (t.number && t.number.toLowerCase().includes(q)) ||
         (t.clientCode && t.clientCode.toLowerCase().includes(q)) ||
+        t.counter.includes(q) ||
         (t.correspondenceAccountCode && t.correspondenceAccountCode.toLowerCase().includes(q))
       );
     });
@@ -148,7 +169,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
 
       return compareValues(valA, valB, sortDirection);
     });
-  }, [transactions, search, typeFilter, bankFilter, fromDate, toDate, minSum, maxSum, sortField, sortDirection]);
+  }, [rows, search, typeFilter, bankFilter, proofFilter, fromDate, toDate, minSum, maxSum, sortField, sortDirection]);
 
   // Totals
   const totals = useMemo(() => {
@@ -180,6 +201,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
       type: 'IN',
       accountingBankInternalName: '',
       correspondenceAccountCode: '2710',
+    counterAccount: '',
       notes: ''
     });
     setErrorMsg('');
@@ -198,6 +220,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
       type: isOut ? 'OUT' : 'IN',
       accountingBankInternalName: t.accountingBankInternalName || '',
       correspondenceAccountCode: t.correspondenceAccountCode || '2710',
+      counterAccount: t.counterAccount || '',
       notes: t.notes || ''
     });
     setErrorMsg('');
@@ -284,8 +307,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
         </button>
       </div>
 
-      <BankPaymentsPanel />
-      <PurchaseBankMatches />
+      <BankPaymentsPanel onChange={() => router.refresh()} />
+      <PurchaseBankMatches onChange={() => router.refresh()} />
 
       {/* Filter Bar */}
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
@@ -321,6 +344,19 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
                 <option value="ALL" className="bg-slate-900 text-slate-200">{tr('bank.allFlows')}</option>
                 <option value="IN" className="bg-slate-900 text-slate-200">{tr('bank.flowIn')}</option>
                 <option value="OUT" className="bg-slate-900 text-slate-200">{tr('bank.flowOut')}</option>
+              </select>
+            </div>
+
+            {/* Proof selector */}
+            <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
+              <label htmlFor="bank-proof" className="text-slate-400">{tr('bank.proof')}:</label>
+              <select
+                id="bank-proof"
+                value={proofFilter}
+                onChange={(e) => { setProofFilter(e.target.value as typeof proofFilter); setCurrentPage(1); }}
+                className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer"
+              >
+                {(['ALL', 'MISSING', 'DOC', 'TYPE'] as const).map(p => <option key={p} value={p} className="bg-slate-900 text-slate-200">{tr(p === 'MISSING' ? 'bank.proofTodo' : `bank.proof${p}`)}</option>)}
               </select>
             </div>
 
@@ -447,7 +483,10 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
                 <SortableTh field="sum" currentField={sortField} currentDirection={sortDirection} onSort={handleSort} align="right">
                   {tr('bank.colSum')}
                 </SortableTh>
-                <SortableTh field="correspondenceAccountCode" currentField={sortField} currentDirection={sortDirection} onSort={handleSort}>
+                <SortableTh field="proof" currentField={sortField} currentDirection={sortDirection} onSort={handleSort}>
+                  {tr('bank.proof')}
+                </SortableTh>
+                <SortableTh field="counter" currentField={sortField} currentDirection={sortDirection} onSort={handleSort}>
                   {tr('bank.colAccount')}
                 </SortableTh>
                 <SortableTh field="accountingBankInternalName" currentField={sortField} currentDirection={sortDirection} onSort={handleSort}>
@@ -465,10 +504,10 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
 
                 return (
                   <tr key={t.id} className="hover:bg-slate-800/40 transition-colors">
-                    <td className="py-2.5 px-3 text-slate-300 font-sans text-xs">{t.date}</td>
-                    <td className="py-2.5 px-3 text-slate-300">{t.number || '—'}</td>
+                    <td className="py-2.5 px-3 text-slate-300 font-sans text-xs whitespace-nowrap">{t.date}</td>
+                    <td className="py-2.5 px-3 text-slate-300"><div className="max-w-[80px] truncate" title={t.number}>{t.number || '—'}</div></td>
                     <td className="py-2.5 px-3 font-semibold text-slate-100 font-sans">
-                      <div className="max-w-[200px] truncate" title={t.clientName}>{t.clientName || '—'}</div>
+                      <div className="max-w-[170px] truncate" title={t.clientName}>{t.clientName || '—'}</div>
                       {t.clientCode && <div className="text-[10px] text-slate-500 font-mono">{tr('bank.codeLabel', { code: t.clientCode })}</div>}
                     </td>
                     <td className="py-2.5 px-3 text-right font-bold text-sm">
@@ -477,13 +516,19 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
                         €{Math.abs(Number(t.sum)).toFixed(2)}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-slate-400 font-sans">
-                      <span className="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 font-mono text-[11px] text-emerald-400">
-                        {t.correspondenceAccountCode || '2710'}
-                      </span>
+                    <td className="py-2.5 px-3 font-sans">
+                      {t.proof === 'OLD' ? <span className="text-slate-500">—</span> : <>
+                        <span title={tr(`bank.proofHint${proofKey(t)}`)} className={`inline-block whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] font-semibold ${proofStyle[t.proof as BankProof]}`}>{tr(`bank.proof${proofKey(t)}`)}</span>
+                        {t.documents?.map((d: LinkedDocument) => <a key={d.href} href={d.href} target="_blank" rel="noreferrer" title={tr('bank.openDocument', { label: d.label })} className="mt-0.5 block max-w-[140px] truncate text-[11px] text-emerald-300 underline hover:text-emerald-200">{d.label}</a>)}
+                      </>}
                     </td>
-                    <td className="py-2.5 px-3 font-sans text-slate-300">{t.accountingBankInternalName || '—'}</td>
-                    <td className="py-2.5 px-3 font-sans text-slate-400 max-w-[260px] truncate" title={t.notes}>
+                    <td className="py-2.5 px-3 text-slate-400 font-sans">
+                      <span className="font-mono text-sm font-bold text-emerald-400" title={accountNames.get(t.counter) || tr('bank.formCounter')}>{t.counter}</span>
+                      <div className="max-w-[130px] truncate text-[11px] text-slate-400" title={accountNames.get(t.counter)}>{accountNames.get(t.counter)}</div>
+                      <div className="whitespace-nowrap font-mono text-[10px] text-slate-500">{tr('bank.bankSide', { code: t.correspondenceAccountCode || '2710' })}</div>
+                    </td>
+                    <td className="py-2.5 px-3 font-sans text-slate-300"><div className="max-w-[90px] truncate" title={t.accountingBankInternalName}>{/^[A-Z]{2}\d{10,}$/.test(t.accountingBankInternalName || '') ? `…${t.accountingBankInternalName.slice(-4)}` : t.accountingBankInternalName || '—'}</div></td>
+                    <td className="py-2.5 px-3 font-sans text-slate-400 max-w-[115px] truncate" title={t.notes}>
                       {t.notes || '—'}
                     </td>
                     <td className="py-2.5 px-3 text-center">
@@ -523,10 +568,14 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
           pageSize={pageSize}
           totalItems={filteredAndSorted.length}
           onPageChange={setCurrentPage}
-          onExport={() => downloadCsv('bankas', [{header:tr('bank.csvDate'),key:'date'},{header:tr('bank.csvNumber'),key:'number'},{header:tr('bank.csvPayee'),key:'clientName'},{header:tr('bank.csvCode'),key:'clientCode'},{header:tr('bank.csvSum'),key:'sum'},{header:tr('bank.csvAccount'),key:'correspondenceAccountCode'},{header:tr('bank.csvBank'),key:'accountingBankInternalName'},{header:tr('bank.csvPurpose'),key:'notes'}], filteredAndSorted)}
+          onExport={() => downloadCsv('bankas', [{header:tr('bank.csvDate'),key:'date'},{header:tr('bank.csvNumber'),key:'number'},{header:tr('bank.csvPayee'),key:'clientName'},{header:tr('bank.csvCode'),key:'clientCode'},{header:tr('bank.csvSum'),key:'sum'},{header:tr('bank.csvAccount'),key:'correspondenceAccountCode'},{header:tr('bank.formCounter'),key:'counter'},{header:tr('bank.proof'),key:'proofText'},{header:tr('bank.proofDOC'),key:'documents'},{header:tr('bank.csvBank'),key:'accountingBankInternalName'},{header:tr('bank.csvPurpose'),key:'notes'}], filteredAndSorted.map(t => ({ ...t, documents: (t.documents || []).map((d: LinkedDocument) => d.label).join(', '), proofText: t.proof === 'OLD' ? '' : tr(`bank.proof${proofKey(t)}`) })))}
           onPageSizeChange={(newSize) => { setPageSize(newSize); setCurrentPage(1); }}
         />
       </div>
+
+      <BankSyncPanel onImported={() => router.refresh()} />
+      <BankStatementImport onImported={() => router.refresh()} />
+      <BankRulesPanel onApplied={() => router.refresh()} />
 
       {/* Modal: Create/Edit Bank Transaction */}
       {isModalOpen && (
@@ -663,6 +712,20 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
                     className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 font-mono focus:outline-none focus:border-emerald-500"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label htmlFor="bank-counter" className="block text-slate-300 font-semibold mb-1">{tr('bank.formCounter')}</label>
+                <input
+                  id="bank-counter"
+                  type="text"
+                  list="sug-accounts"
+                  value={formData.counterAccount}
+                  placeholder={formData.type === 'OUT' ? '4430' : '2410'}
+                  onChange={(e) => setFormData({ ...formData, counterAccount: e.target.value })}
+                  className="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 font-mono focus:outline-none focus:border-emerald-500"
+                />
+                <p className="mt-1 text-xs text-slate-400">{tr('bank.formCounterHint')}</p>
               </div>
 
               <div>

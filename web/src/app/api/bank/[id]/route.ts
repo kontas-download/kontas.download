@@ -3,6 +3,7 @@ import { requireApiAccess, checkOrigin } from '@/lib/access';
 import { apiError } from '@/lib/errors';
 import { NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
+import { checkedCounterAccount } from '@/lib/bank-rules';
 import { getActiveCompanyId } from '@/lib/company';
 
 export async function PUT(
@@ -34,6 +35,11 @@ export async function PUT(
     } = body;
 
     const db = getDb();
+    // A client that does not send the field keeps the stored second account; it does not survive a change of direction (wages paid are not money received).
+    const stored = db.prepare('SELECT sum, counterAccount FROM BankTransaction WHERE id=?').get(id) as { sum: number; counterAccount: string | null };
+    const sent = body.counterAccount === undefined ? stored.counterAccount : body.counterAccount;
+    const turned = (stored.sum > 0) !== (Number(sum) > 0) && sent === stored.counterAccount;
+    const counterAccount = turned ? null : body.counterAccount === undefined ? stored.counterAccount : checkedCounterAccount(db, body.counterAccount, Number(sum), id);
     db.prepare(`
       UPDATE BankTransaction SET
         date = ?,
@@ -43,7 +49,8 @@ export async function PUT(
         sum = ?,
         correspondenceAccountCode = ?,
         accountingBankInternalName = ?,
-        notes = ?
+        notes = ?,
+        counterAccount = ?
       WHERE id = ? AND companyId = ?
     `).run(
       date,
@@ -54,6 +61,7 @@ export async function PUT(
       correspondenceAccountCode ? String(correspondenceAccountCode).trim() : '2710',
       accountingBankInternalName ? String(accountingBankInternalName).trim() : 'Bank',
       notes ? String(notes).trim() : null,
+      counterAccount,
       id,
       companyId
     );

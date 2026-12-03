@@ -59,10 +59,10 @@ export function scoreMatch(doc: MatchDoc, txn: MatchTxn): Score | null {
 export interface BankLine { id: number; date: string; sum: number; counterparty: string; notes: string }
 export interface PurchaseSuggestion { kind: 'purchase' | 'document'; bankTransactionId: number; documentId: number; label: string; supplierName: string; date: string; amount: number; confidence: number; reasons: ReasonCode[]; dayDelta: number; txn: BankLine }
 
-function outgoingLines(db: Database.Database, companyId: number, onlyId?: number): (MatchTxn & { counterparty: string })[] {
+function outgoingLines(db: Database.Database, companyId: number, onlyId?: number, accounts: string[] = []): (MatchTxn & { counterparty: string })[] {
   const rows = db.prepare(`SELECT t.id, t.date, t.sum, COALESCE(t.clientName,'') clientName, COALESCE(t.clientCode,'') clientCode, COALESCE(t.number,'') number, COALESCE(t.notes,'') notes,
       ROUND(COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE bankTransactionId=t.id),0),2) allocated
-    FROM BankTransaction t WHERE t.companyId=? AND t.sum<0 ${onlyId ? 'AND t.id=?' : ''}`).all(...(onlyId ? [companyId, onlyId] : [companyId])) as (MatchTxn & { counterparty: string })[];
+    FROM BankTransaction t WHERE t.companyId=? AND t.sum<0 AND COALESCE(NULLIF(t.counterAccount,''),'4430') IN (SELECT value FROM json_each(?)) ${onlyId ? 'AND t.id=?' : ''}`).all(...[companyId, JSON.stringify(['4430', ...accounts]), ...(onlyId ? [onlyId] : [])]) as (MatchTxn & { counterparty: string })[];
   return rows.filter(r => cents(r.allocated) < cents(Math.abs(r.sum))).map(r => ({ ...r, counterparty: r.clientName }));
 }
 
@@ -175,14 +175,15 @@ export interface ReimbursementSuggestion { bankTransactionId: number; person: st
 
 // An outgoing line paid to the person who advanced the money, equal to one of their unreimbursed purchases or to everything owed to them.
 export function reimbursementSuggestions(db: Database.Database, companyId: number): ReimbursementSuggestion[] {
-  const owed = db.prepare("SELECT id, COALESCE(series,'')||number AS label, purchaseDate, paidByName, sumWithVat FROM Purchase WHERE companyId=? AND paidBy='PERSON' AND reimbursedAt IS NULL AND COALESCE(docType,'SF')='SF' ORDER BY purchaseDate, id")
-    .all(companyId) as { id: number; label: string; purchaseDate: string; paidByName: string; sumWithVat: number }[];
+  const owed = db.prepare("SELECT id, COALESCE(series,'')||number AS label, purchaseDate, paidByName, sumWithVat, personAccount FROM Purchase WHERE companyId=? AND paidBy='PERSON' AND reimbursedAt IS NULL AND COALESCE(docType,'SF')='SF' ORDER BY purchaseDate, id")
+    .all(companyId) as { id: number; label: string; purchaseDate: string; paidByName: string; sumWithVat: number; personAccount: string | null }[];
   if (!owed.length) return [];
+  const used = new Set((db.prepare('SELECT reimbursedTransactionId id FROM Purchase WHERE companyId=? AND reimbursedTransactionId IS NOT NULL').all(companyId) as { id: number }[]).map(r => r.id));
   const people = new Map<string, typeof owed>();
   for (const p of owed) (people.get(p.paidByName) || people.set(p.paidByName, []).get(p.paidByName)!).push(p);
   const out: ReimbursementSuggestion[] = [];
-  for (const line of outgoingLines(db, companyId)) {
-    if (line.allocated > 0) continue;
+  for (const line of outgoingLines(db, companyId, undefined, [...new Set(owed.flatMap(p => p.personAccount ?? []))])) {
+    if (line.allocated > 0 || used.has(line.id)) continue;
     const lineTokens = new Set(tokens([line.clientName, line.notes].join(' ')));
     for (const [person, list] of people) {
       const want = tokens(person);
@@ -203,6 +204,15 @@ export function linkReimbursement(db: Database.Database, companyId: number, bank
   const wanted = [...purchaseIds].sort((a, b) => a - b).join(',');
   const hit = reimbursementSuggestions(db, companyId).find(s => s.bankTransactionId === bankTransactionId && [...s.purchaseIds].sort((a, b) => a - b).join(',') === wanted);
   if (!hit) throw new HttpError(409, 'Banko operacija neatitinka šių išlaidų kompensavimo');
-  db.transaction(() => { for (const id of hit.purchaseIds) reimbursePurchase(companyId, id, hit.txn.date); })();
+  db.transaction(() => {
+    for (const id of hit.purchaseIds) {
+      reimbursePurchase(companyId, id, hit.txn.date);
+      db.prepare('UPDATE Purchase SET reimbursedTransactionId=? WHERE id=? AND companyId=?').run(bankTransactionId, id, companyId);
+    }
+    // The transfer closes the account the debt accumulated on; purchases of the earlier posting leave it on 4430.
+    const accounts = db.prepare('SELECT DISTINCT personAccount a FROM Purchase WHERE companyId=? AND id IN (SELECT value FROM json_each(?))').all(companyId, JSON.stringify(hit.purchaseIds)) as { a: string | null }[];
+    if (accounts.length > 1) throw new HttpError(409, 'Pirkimai įrašyti į skirtingas sąskaitas: pirmiausia įrašykite juos į tą pačią asmens sąskaitą');
+    db.prepare('UPDATE BankTransaction SET counterAccount=? WHERE id=? AND companyId=? AND COALESCE(counterAccount,\'\')<>COALESCE(?,\'\')').run(accounts[0].a, bankTransactionId, companyId, accounts[0].a);
+  })();
   return hit;
 }

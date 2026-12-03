@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { RecognitionSettingsSection } from '@/components/RecognitionSettingsSection';
+import { BankSyncSettingsSection } from '@/components/BankSyncSettingsSection';
 import { RECOGNITION_VENDOR } from '@/lib/recognition/models';
 
 interface Credential { provider: string; username: string; hasSecret: boolean; environment: 'TEST' | 'PRODUCTION'; status: 'NOT_CONNECTED' | 'CONFIGURED' | 'CONNECTED'; lastCheckedAt: string | null; lastError: string | null }
@@ -126,7 +127,10 @@ export function ApiSettingsClient() {
     <CredentialCard provider="VMI_EDS" titleKey="api.vmiTitle" introKey="api.vmiIntro" userKey="api.vmiUsername" initial={cred('VMI_EDS')} />
     <CredentialCard provider="SODRA_EDAS" titleKey="api.sodraTitle" introKey="api.sodraIntro" userKey="api.sodraUsername" initial={cred('SODRA_EDAS')} />
     <Placeholder titleKey="api.rcTitle" bodyKey="api.rcBody" />
-    <Placeholder titleKey="api.bankTitle" bodyKey="api.bankBody" />
+    <section className={card} aria-label={t('api.bankTitle')}>
+      <h2 className="text-lg font-semibold text-white">{t('api.bankTitle')}</h2>
+      <BankSyncSettingsSection />
+    </section>
     <BaseUrlCard initial={data.baseUrl} effective={data.effectiveBaseUrl} admin={data.admin} />
   </div>;
 }

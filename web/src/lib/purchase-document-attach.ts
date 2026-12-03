@@ -203,11 +203,12 @@ export function searchPurchases(companyId: number, query: unknown) {
 export const ROLE_ORDER: Record<string, number> = { PRIMARY: 0, PAYMENT_RECEIPT: 1, ATTACHMENT: 2 };
 export function withDocuments<T extends { id: number }>(db: Database.Database, companyId: number, purchases: T[]) {
   const docs = new Map<number, { id: number; role: DocumentRole; fileName: string; mimeType: string }[]>();
-  for (const d of db.prepare('SELECT id, purchaseId, COALESCE(role, \'PRIMARY\') AS role, fileName, mimeType FROM PurchaseDocument WHERE companyId=? AND purchaseId IS NOT NULL ORDER BY id').all(companyId) as { id: number; purchaseId: number; role: DocumentRole; fileName: string; mimeType: string }[]) {
+  // Only the originals of the given purchases (the loaded period), found in one query.
+  for (const d of db.prepare("SELECT id, purchaseId, COALESCE(role, 'PRIMARY') AS role, fileName, mimeType FROM PurchaseDocument WHERE companyId=? AND purchaseId IN (SELECT value FROM json_each(?)) ORDER BY id").all(companyId, JSON.stringify(purchases.map(p => p.id))) as { id: number; purchaseId: number; role: DocumentRole; fileName: string; mimeType: string }[]) {
     (docs.get(d.purchaseId) ?? docs.set(d.purchaseId, []).get(d.purchaseId)!).push({ id: d.id, role: d.role, fileName: d.fileName, mimeType: d.mimeType });
   }
   return purchases.map(p => {
     const list = (docs.get(p.id) || []).sort((a, b) => ROLE_ORDER[a.role] - ROLE_ORDER[b.role] || a.id - b.id);
-    return { ...p, documents: list, documentId: list[0]?.id ?? null };
+    return { ...p, documents: list, documentId: list[0]?.id ?? null, originalsCount: list.length, hasPaymentReceipt: list.some(d => d.role === 'PAYMENT_RECEIPT') };
   });
 }

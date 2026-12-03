@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DEFAULT_POLLINATIONS_MODEL, POLLINATIONS_API_BASE, pollinationsAcceptsTemperature } from './pollinations-models';
+import { isTimeoutError, logRecognitionAttempt } from './attempt-log';
 import { renderPdfPages } from './pdf-render';
 import { RecognitionError, RecognitionRequestSchema, type RecognitionProvider, type RecognizedDocument } from './types';
 
@@ -19,7 +20,9 @@ import { RecognitionError, RecognitionRequestSchema, type RecognitionProvider, t
 // generated from the same zod schema as the other adapter, validation, and one repair retry that quotes the validation error.
 export const DEFAULT_MODEL = DEFAULT_POLLINATIONS_MODEL;
 const MAX_TOKENS = 16000;
-const TIMEOUT_MS = 180_000;
+// Per request. Worst case of one chat() call: 3 requests x 60 s + 2 s + 5 s pauses = 187 s; a schema-repair second call can double
+// that (about 6 min), so a stuck service ends in a clear error after minutes, not in a request that hangs for ever.
+export const TIMEOUT_MS = 60_000;
 const SCHEMA_NAME = 'purchase_document';
 const MAX_PDF_PAGES = 3;
 
@@ -83,10 +86,12 @@ export const RETRY_DELAYS_MS = [2000, 5000];
 const TRANSIENT = new Set([502, 503, 504]);
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
-async function chat(apiKey: string, body: Record<string, unknown>): Promise<ChatResponse> {
+interface Context { model: string; documentId?: number }
+
+async function chat(apiKey: string, body: Record<string, unknown>, ctx: Context): Promise<ChatResponse> {
   for (let attempt = 0; ; attempt++) {
     try {
-      return await chatOnce(apiKey, body);
+      return await chatOnce(apiKey, body, ctx, attempt + 1);
     } catch (error) {
       const transient = error instanceof TransientError;
       if (!transient || attempt >= RETRY_DELAYS_MS.length) throw transient ? error.final : error;
@@ -97,7 +102,11 @@ async function chat(apiKey: string, body: Record<string, unknown>): Promise<Chat
 
 class TransientError extends Error { constructor(readonly final: RecognitionError) { super(final.message); } }
 
-async function chatOnce(apiKey: string, body: Record<string, unknown>): Promise<ChatResponse> {
+export const timeoutMessage = () => `Atpažinimo paslauga neatsakė per ${Math.round(TIMEOUT_MS / 1000)} s.`;
+
+async function chatOnce(apiKey: string, body: Record<string, unknown>, ctx: Context, attempt: number): Promise<ChatResponse> {
+  const started = performance.now();
+  const log = (outcome: string) => logRecognitionAttempt({ provider: 'POLLINATIONS', model: ctx.model, attempt, ms: performance.now() - started, outcome, documentId: ctx.documentId });
   let response: Response;
   try {
     response = await fetch(`${POLLINATIONS_API_BASE}/chat/completions`, {
@@ -106,14 +115,25 @@ async function chatOnce(apiKey: string, body: Record<string, unknown>): Promise<
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-  } catch {
-    throw new TransientError(new RecognitionError('API', 'Nepavyko susisiekti su atpažinimo paslauga.'));
+  } catch (error) {
+    const timeout = isTimeoutError(error);
+    log(timeout ? 'timeout' : 'network error');
+    throw new TransientError(new RecognitionError('API', timeout ? timeoutMessage() : 'Nepavyko susisiekti su atpažinimo paslauga.'));
   }
   if (!response.ok) {
+    log(`http ${response.status}`);
     const failure = httpError(response.status, await response.text().catch(() => ''));
     throw TRANSIENT.has(response.status) ? new TransientError(failure) : failure;
   }
-  try { return await response.json() as ChatResponse; } catch { throw new RecognitionError('API', 'Atpažinimo paslauga grąžino netinkamą atsakymą.'); }
+  try {
+    const parsed = await response.json() as ChatResponse;
+    log('ok');
+    return parsed;
+  } catch (error) {
+    if (isTimeoutError(error)) { log('timeout'); throw new TransientError(new RecognitionError('API', timeoutMessage())); }
+    log('bad json');
+    throw new RecognitionError('API', 'Atpažinimo paslauga grąžino netinkamą atsakymą.');
+  }
 }
 
 // A model may wrap the JSON in a code fence or in text: fall back to the fenced block, then to the outermost {...}.
@@ -163,7 +183,7 @@ export const provider: RecognitionProvider = {
           model, messages, max_tokens: MAX_TOKENS,
           ...(pollinationsAcceptsTemperature(model) ? { temperature: 0 } : {}),
           response_format: { type: 'json_schema', json_schema: { name: SCHEMA_NAME, strict: true, schema: JSON_SCHEMA } },
-        });
+        }, { model, documentId: opts.documentId });
       } catch (error) {
         report();
         throw error;
@@ -179,6 +199,7 @@ export const provider: RecognitionProvider = {
       if (parsed?.success) { report(); return parsed.data as RecognizedDocument; }
       if (attempt >= 1) { report(); throw new RecognitionError('EMPTY', 'Nepavyko atpažinti dokumento duomenų.'); }
       const problem = parsed ? parsed.error.issues.slice(0, 10).map(i => `${i.path.join('.') || '(root)'}: ${i.message}`).join('; ') : 'the answer was not valid JSON';
+      logRecognitionAttempt({ provider: 'POLLINATIONS', model, attempt: attempt + 1, ms: 0, outcome: 'schema retry', documentId: opts.documentId });
       messages.push({ role: 'assistant', content }, { role: 'user', content: `The answer did not match the schema (${problem}). Return the corrected JSON object only.` });
     }
   },
@@ -187,7 +208,7 @@ export const provider: RecognitionProvider = {
     // (HTTP 400) even with a valid key. Any answer past authentication proves the key and the model work: a truncated
     // answer counts as success; auth, balance and missing-model errors still fail.
     try {
-      await chat(apiKey, { model: model || DEFAULT_MODEL, max_tokens: 512, messages: [{ role: 'user', content: 'ping' }] });
+      await chat(apiKey, { model: model || DEFAULT_MODEL, max_tokens: 512, messages: [{ role: 'user', content: 'ping' }] }, { model: model || DEFAULT_MODEL });
     } catch (error) {
       if (error instanceof RecognitionError && error.code === 'TRUNCATED') return;
       throw error;

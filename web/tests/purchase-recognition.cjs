@@ -295,15 +295,15 @@ test('paidBy rules, reimbursement and the unreimbursed list', async () => {
   const a = await make('PB-1', 'PERSON', 'Ona Onaitė');
   const b = await make('PB-2', 'PERSON', 'Ona Onaitė');
   const c = await make('PB-3', 'COMPANY');
-  const owed = rec.unreimbursedPurchases(1);
-  assert.deepEqual(owed.people, [{ name: 'Ona Onaitė', owed: 48.4 }]); assert.equal(owed.purchases.length, 2);
+  const owed = require('../src/lib/person-fund.ts').personFunds(db, 1);
+  assert.deepEqual(owed.people, [{ name: 'Ona Onaitė', owed: 48.4, account: null, balance: null }]); assert.equal(owed.purchases.length, 2);
   assert.throws(() => rec.reimbursePurchase(1, c.id, '2026-10-30'), e => e.status === 409);
   assert.throws(() => rec.reimbursePurchase(1, a.id, 'bad'), e => e.status === 400);
   assert.throws(() => rec.reimbursePurchase(1, a.id, '2026-10-01'), e => e.status === 400);
   assert.throws(() => rec.reimbursePurchase(2, a.id, '2026-10-30'), e => e.status === 404);
   assert.equal(rec.reimbursePurchase(1, a.id, '2026-10-30').reimbursedAt, '2026-10-30');
   assert.throws(() => rec.reimbursePurchase(1, a.id, '2026-10-31'), e => e.status === 409);
-  assert.deepEqual(rec.unreimbursedPurchases(1).people, [{ name: 'Ona Onaitė', owed: 24.2 }]);
+  assert.deepEqual(require('../src/lib/person-fund.ts').personFunds(db, 1).people, [{ name: 'Ona Onaitė', owed: 24.2, account: null, balance: null }]);
   assert.equal(b.paidBy, 'PERSON');
 });
 
@@ -459,4 +459,29 @@ test('preview: a receipt discount line is folded into the item line and the PVM 
   assert.ok(p.warnings.some(w => /Nuolaidos eilut/.test(w)));
   assert.ok(p.warnings.some(w => /pagal PVM tarif/.test(w)));
   assert.ok(!Object.keys(p.missing).some(k => /^lines\.\d+\.(taxCode|net|gross|vat)$/.test(k)), JSON.stringify(p.missing));
+});
+
+test('preview: a misread fuel receipt is corrected by its own arithmetic, and a personal card is remembered', async () => {
+  // Seen live: "2,049 X 20,02 l = 41,02", discount 0,60, total 40,42; the amount was read as 41,92 and litres as the price.
+  const receipt = (number, gross, extra = {}) => extracted({
+    docKind: 'RECEIPT', number, supplier: { name: 'UAB Degalai', code: null, vatCode: 'LT100000000031', address: null },
+    lines: [{ name: 'Dyzelinas 6c', quantity: 2.049, unitPrice: 20.02, net: null, vatRate: 21, vat: null, gross }, { name: 'Nuolaida', quantity: null, unitPrice: null, net: null, vatRate: 21, vat: null, gross: -0.6 }],
+    totals: { net: 33.4, vat: 7.02, gross: 40.42 }, vatBreakdown: [{ rate: 21, net: 33.4, vat: 7.02 }], payment: { method: 'CARD', cardLast4: '7055' }, ...extra });
+  const preview = async (name, doc) => { const row = rec.storeDocument(1, { buffer: pdf(name), fileName: name + '.pdf', mimeType: 'application/pdf' }); await rec.recognizeDocument(1, row.id, fake(doc)); return rec.previewDocument(1, row.id); };
+  const p = await preview('kuras-1', receipt('DG-1', 41.92));
+  assert.deepEqual(p.draft.lines.map(l => [l.quantity, l.net, l.vat, l.gross]), [[20.02, 33.4, 7.02, 40.42]]);
+  assert.ok(p.warnings.some(w => /pataisyta iš 41\.92 į 41\.02/.test(w))); assert.ok(!p.warnings.some(w => /nesutampa su bendra/.test(w)));
+  assert.equal(p.draft.paidBy, 'COMPANY');
+  // the printed total does not confirm the product: nothing is changed
+  const { repairRecognized } = require('../src/lib/recognition-repair.ts');
+  const other = receipt('DG-2', 41.92, { totals: { net: 33, vat: 6.93, gross: 39.93 } });
+  assert.deepEqual([repairRecognized(other).document.lines[0].gross, repairRecognized(other).warnings], [41.92, []]);
+  const right = repairRecognized(receipt('DG-3', 41.02)); assert.deepEqual([right.document.lines[0].gross, right.document.lines[0].quantity, right.warnings], [41.02, 20.02, []]);
+  const goods = receipt('DG-4', 41.02); goods.lines[0].name = 'Kava'; assert.equal(repairRecognized(goods).document.lines[0].quantity, 2.049, 'only fuel is swapped');
+  // the card was marked as personal once
+  db.prepare("INSERT INTO Purchase(companyId,number,purchaseDate,clientName,sumWithoutVat,vat,sumWithVat,paidBy,paidByName,paymentMethod,cardLast4) VALUES(1,'KORT-1','2026-06-01','X',1,0,1,'PERSON','Vardas Pavardė','CARD','7055')").run();
+  const next = await preview('kuras-2', receipt('DG-5', 41.02));
+  assert.deepEqual([next.draft.paidBy, next.draft.paidByName], ['PERSON', 'Vardas Pavardė']);
+  assert.ok(next.warnings.some(w => /7055 anksčiau mokėjo Vardas Pavardė/.test(w)));
+  assert.equal((await preview('kuras-3', receipt('DG-6', 41.02, { payment: { method: 'CARD', cardLast4: '1111' } }))).draft.paidBy, 'COMPANY');
 });

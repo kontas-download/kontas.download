@@ -19,7 +19,7 @@ export function openDocuments(db: Database.Database, companyId: number): OpenDoc
         OR EXISTS(SELECT 1 FROM ManualSettlement m WHERE m.saleId=s.id))`).all(companyId) as Omit<OpenDocument, 'kind' | 'balance'>[];
   const purchases = db.prepare(`SELECT p.id, TRIM(COALESCE(p.series,'')||' '||COALESCE(p.number,'')) label, p.purchaseDate date, COALESCE(p.clientCode,'') clientCode, COALESCE(p.clientName,'') clientName,
       ROUND(p.sumWithVat + COALESCE((SELECT SUM(c.sumWithVat) FROM Purchase c WHERE c.originalPurchaseId=p.id),0),2) due, ROUND(COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE purchaseId=p.id),0)+COALESCE((SELECT SUM(amount) FROM ManualSettlement WHERE purchaseId=p.id),0),2) paid
-    FROM Purchase p WHERE p.companyId=? AND COALESCE(p.docType,'SF')='SF'`).all(companyId) as Omit<OpenDocument, 'kind' | 'balance'>[];
+    FROM Purchase p WHERE p.companyId=? AND COALESCE(p.docType,'SF')='SF' AND p.personAccount IS NULL`).all(companyId) as Omit<OpenDocument, 'kind' | 'balance'>[]; // paid by a person: the debt is to them, not to the supplier
   const open = (kind: 'SALE' | 'PURCHASE') => (d: Omit<OpenDocument, 'kind' | 'balance'>) => ({ ...d, kind, balance: (cents(d.due) - cents(d.paid)) / 100 });
   return [...sales.map(open('SALE')), ...purchases.map(open('PURCHASE'))].filter(d => d.balance > 0);
 }
@@ -38,7 +38,7 @@ export function overpaidDocuments(db: Database.Database, companyId: number) {
 export function unallocatedTransactions(db: Database.Database, companyId: number) {
   const rows = db.prepare(`SELECT t.id, t.date, t.sum, COALESCE(t.clientName,'') clientName, COALESCE(t.clientCode,'') clientCode, COALESCE(t.number,'') number, COALESCE(t.notes,'') notes,
       ROUND(ABS(t.sum) - COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE bankTransactionId=t.id),0),2) remaining
-    FROM BankTransaction t WHERE t.companyId=? AND t.sum<>0 ORDER BY t.date, t.id`).all(companyId) as { id: number; date: string; sum: number; clientName: string; clientCode: string; number: string; notes: string; remaining: number }[];
+    FROM BankTransaction t WHERE t.companyId=? AND t.sum<>0 AND COALESCE(NULLIF(t.counterAccount,''),CASE WHEN t.sum>0 THEN '2410' ELSE '4430' END)=CASE WHEN t.sum>0 THEN '2410' ELSE '4430' END ORDER BY t.date, t.id`).all(companyId) as { id: number; date: string; sum: number; clientName: string; clientCode: string; number: string; notes: string; remaining: number }[];
   return rows.filter(t => t.remaining > 0.004);
 }
 
@@ -58,13 +58,39 @@ export function numberPattern(label: string): RegExp | null {
 }
 const plain = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
+// Incoming payments that name their invoices: every invoice found by number (one or several) and together exactly the amount received.
+// Also covers invoices taken over as paid, which have no payment linked yet: linking only records which payment it was, the ledger does not change.
+function namedInvoices(db: Database.Database, companyId: number) {
+  const sales = db.prepare(`SELECT s.id, TRIM(COALESCE(s.series,'')||' '||COALESCE(s.number,'')) label, TRIM(COALESCE(s.number,'')) number, date(s.saleDate) date,
+      ROUND(s.sumWithVat + COALESCE((SELECT SUM(c.sumWithVat) FROM Sale c WHERE c.originalSaleId=s.id),0)
+        - COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE saleId=s.id),0) - COALESCE((SELECT SUM(amount) FROM ManualSettlement WHERE saleId=s.id),0),2) balance
+    FROM Sale s WHERE s.companyId=? AND COALESCE(s.docType,'SF')='SF'`).all(companyId) as { id: number; label: string; number: string; date: string; balance: number }[];
+  // A number written with its leading zeros ("000612") is distinctive enough without the series; the exact total is required as well.
+  const docs = sales.filter(d => d.balance > 0).map(d => ({ ...d, left: cents(d.balance), pattern: numberPattern(d.label), padded: /^0\d{4,}$/.test(d.number) ? new RegExp(`(?<![a-z0-9])${d.number}(?![a-z0-9])(?![.,][0-9])`) : null }));
+  return (text: string, amount: number) => {
+    const hits = docs.filter(d => d.left > 0 && (d.pattern?.test(text) || d.padded?.test(text)));
+    if (!hits.length || hits.reduce((sum, d) => sum + d.left, 0) !== amount) return [];
+    return hits.map(d => { const part = d.left; d.left = 0; return { id: d.id, label: d.label, amount: part }; });
+  };
+}
+
 // Suggestions are never applied automatically. "high" = the invoice number as a whole token and the exact balance both match,
 // and no other document ties with it. A payment already suggested for a document reduces that document's balance for later rows.
 export function suggestMatches(db: Database.Database, companyId: number): Suggestion[] {
   const docs = openDocuments(db, companyId).map(d => ({ ...d, left: cents(d.balance), pattern: numberPattern(d.label) }));
   const out: Suggestion[] = [];
+  const named = namedInvoices(db, companyId);
   for (const t of unallocatedTransactions(db, companyId)) {
     const haystack = plain([t.clientName, t.number, t.notes].join(' '));
+    const invoices = t.sum > 0 ? named(plain(t.notes), cents(t.remaining)) : [];
+    if (invoices.length) {
+      for (const i of invoices) {
+        const doc = docs.find(d => d.kind === 'SALE' && d.id === i.id);
+        if (doc) doc.left = 0;
+        out.push({ bankTransactionId: t.id, kind: 'SALE', documentId: i.id, label: i.label, amount: i.amount / 100, confidence: 'high', reasons: ['dokumento numeris mokėjimo paskirtyje', invoices.length > 1 ? 'sąskaitų suma lygi gautai sumai' : 'suma lygi dokumento likučiui'] });
+      }
+      continue;
+    }
     const compact = key([t.clientName, t.number, t.notes].join(' '));
     const words = fold([t.clientName, t.notes].join(' '));
     const wanted = t.sum > 0 ? 'SALE' : 'PURCHASE';
@@ -95,6 +121,7 @@ export function suggestMatches(db: Database.Database, companyId: number): Sugges
 export function allocatePayment(db: Database.Database, companyId: number, input: { bankTransactionId: number; kind: 'SALE' | 'PURCHASE'; documentId: number; amount: number }) {
   if (!Number.isSafeInteger(input.bankTransactionId) || !Number.isSafeInteger(input.documentId) || !['SALE', 'PURCHASE'].includes(input.kind)) throw new HttpError(400, 'Neteisingi priskyrimo duomenys');
   if (typeof input.amount !== 'number' || !Number.isFinite(input.amount) || input.amount <= 0 || Math.abs(Math.round(input.amount * 100) - input.amount * 100) > 1e-6) throw new HttpError(400, 'Priskyrimo suma turi būti teigiama (iki dviejų skaitmenų po kablelio)');
+  if (input.kind === 'PURCHASE' && db.prepare('SELECT 1 FROM Purchase WHERE id=? AND companyId=? AND personAccount IS NOT NULL').get(input.documentId, companyId)) throw new HttpError(409, 'Pirkimas apmokėtas asmens lėšomis: jo nereikia susieti su įmonės banko operacija, pažymėkite kompensavimą');
   try {
     const res = db.prepare('INSERT INTO PaymentAllocation(companyId,bankTransactionId,saleId,purchaseId,amount,createdAt) VALUES(?,?,?,?,?,?)')
       .run(companyId, input.bankTransactionId, input.kind === 'SALE' ? input.documentId : null, input.kind === 'PURCHASE' ? input.documentId : null, input.amount, Date.now());
@@ -144,6 +171,17 @@ export function settleManually(db: Database.Database, companyId: number, input: 
       .run(companyId, date, doc.label, debit, credit, amount, doc.clientName || null, `Apmokėjimas ne per banką (${input.method === 'CASH' ? 'grynieji' : input.method === 'OFFSET' ? 'įskaitymas' : 'kita'})${input.note ? ': ' + input.note.slice(0, 200) : ''}`, id);
     return id;
   })();
+}
+
+export interface SalePayment { method: 'BANK' | 'CASH' | 'OFFSET' | 'OTHER'; date: string; amount: number; /** id of the ManualSettlement, null for a bank payment */ settlementId: number | null }
+
+/** How and when each sales invoice was paid: linked bank payments and manual settlements, oldest first. Invoices taken over as paid have none. */
+export function salePayments(db: Database.Database, companyId: number, saleId: number | null = null): Map<number, SalePayment[]> {
+  const rows = db.prepare(`SELECT a.saleId, 'BANK' method, substr(t.date,1,10) date, a.amount, NULL settlementId FROM PaymentAllocation a JOIN BankTransaction t ON t.id=a.bankTransactionId WHERE a.companyId=@c AND a.saleId IS NOT NULL AND (@s IS NULL OR a.saleId=@s)
+    UNION ALL SELECT saleId, method, substr(date,1,10), amount, id FROM ManualSettlement WHERE companyId=@c AND saleId IS NOT NULL AND (@s IS NULL OR saleId=@s) ORDER BY 3`).all({ c: companyId, s: saleId }) as (SalePayment & { saleId: number })[];
+  const out = new Map<number, SalePayment[]>();
+  for (const { saleId: id, ...p } of rows) (out.get(id) ?? out.set(id, []).get(id)!).push(p);
+  return out;
 }
 
 // Manual payment status of a sales invoice from the invoice list. Paid: the open balance is settled like cash at the till (journal entry included).

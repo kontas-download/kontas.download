@@ -33,4 +33,13 @@ export function startAutomationScheduler() {
   };
   setTimeout(pollMail, 90_000).unref?.();
   setInterval(pollMail, 5 * 60_000).unref?.();
+  // Bank synchronization: every 30 minutes (the tick itself keeps to 07-21 Vilnius, 6 h spacing and 3 reads a day per account).
+  let bankBusy = false;
+  const bankTick = () => {
+    if (bankBusy) return;
+    bankBusy = true;
+    import('./bank-sync/scheduler').then(m => m.bankSyncTick(getDb())).catch(err => console.error('[bank-sync]', err instanceof Error ? err.message : err)).finally(() => { bankBusy = false; });
+  };
+  setTimeout(bankTick, 120_000).unref?.();
+  setInterval(bankTick, 30 * 60_000).unref?.();
 }

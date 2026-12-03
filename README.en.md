@@ -15,7 +15,8 @@ The program is packaged to run in a Docker container (Next.js 16, React 19, Type
 - **Received documents:** purchase drafts from photos and PDFs (recognition always confirmed by a person; the recognition provider is selectable), intake by e-mail (in the cloud installation, directly to a per-company address) and a "Check mail now" button.
 - **PVM modes:** PVM payer, non-payer and SVS; the seller and the customer can be PVM payers independently of each other. The tax status of historical invoices is preserved.
 - **PDF and e-mail:** invoice PDF in the customer's language (Lithuanian, Russian or English); e-mail delivery through the seller company's own SMTP; archive of sent PDFs. The customer PDF contains no internal payment statuses or notes.
-- **Bank:** bank statement import (CSV, camt.053, MT940), matching payments to documents, settlements outside the bank.
+- **Bank:** bank statement import (CSV including Swedbank CSV, camt.053, MT940) or automatic loading through a bank connection service that you connect yourself, rules for the second account, matching payments to documents, settlements outside the bank.
+- **Cash desk:** cash book, cash receipt and cash payment orders (PDF).
 - **Receivables:** an overview of outstanding amounts and reminders.
 - **Taxes:** i.SAF 1.2 XML export, FR0600, FR0564, GPM313, GPM312 and PLN204 drafts and EDS `.ffdata` file export, year-versioned tax and rate rules, tax codes, tax calendar.
 - **Accounting:** general ledger (journal), trial balance, income statement and balance sheet, chart of accounts, counterparty reconciliation statements, locked periods and change history.

@@ -15,7 +15,8 @@ Programa paruošta veikti Docker konteineryje (Next.js 16, React 19, TypeScript,
 - **Gauti dokumentai:** pirkimų dokumentų juodraščiai iš nuotraukų ir PDF (atpažinimas, kurį visada patvirtina žmogus; galima rinktis atpažinimo teikėją), gavimas el. paštu (debesies diegime – tiesiogiai per įmonės adresą) ir mygtukas „Tikrinti paštą dabar“.
 - **PVM režimai:** PVM mokėtojas, ne PVM mokėtojas ir SVS; pardavėjas ir pirkėjas gali būti PVM mokėtojais nepriklausomai vienas nuo kito. Istorinių sąskaitų mokesčių statusas išsaugomas.
 - **PDF ir el. paštas:** sąskaitos PDF pirkėjo kalba (lietuvių, rusų ar anglų); siuntimas el. paštu per pardavėjo įmonės SMTP; išsiųstos sąskaitos PDF archyvas. Kliento PDF neturi vidinių apmokėjimo statusų ir pastabų.
-- **Bankas:** banko išrašų importas (CSV, camt.053, MT940), mokėjimų susiejimas su dokumentais, atsiskaitymai ne per banką.
+- **Bankas:** banko išrašų importas (CSV, tarp jų Swedbank CSV, camt.053, MT940) arba automatinis įkėlimas per jūsų pačių prijungtą banko jungties paslaugą, korespondentinių sąskaitų taisyklės, mokėjimų susiejimas su dokumentais, atsiskaitymai ne per banką.
+- **Kasa:** kasos knyga, kasos pajamų ir išlaidų orderiai (PDF).
 - **Skolos:** gautinų sumų apžvalga ir priminimai.
 - **Mokesčiai:** i.SAF 1.2 XML eksportas, FR0600, FR0564, GPM313, GPM312 ir PLN204 juodraščiai bei EDS `.ffdata` failų eksportas, mokesčių ir tarifų taisyklės pagal metus, mokesčių kodai, mokesčių kalendorius.
 - **Apskaita:** didžioji knyga (žurnalas), apyvartos žiniaraštis, pelno (nuostolių) ataskaita ir balansas, sąskaitų planas, tarpusavio skolų suderinimo aktai, uždaryti laikotarpiai ir pakeitimų istorija.

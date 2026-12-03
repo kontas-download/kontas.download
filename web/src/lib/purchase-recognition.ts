@@ -1,3 +1,5 @@
+import { syncPersonAccount } from './person-fund';
+import { repairRecognized } from './recognition-repair';
 import { normalizeTimeOfDay } from './time-of-day';
 import { createHash } from 'node:crypto';
 import { domesticTaxCode } from './isaf';
@@ -39,6 +41,8 @@ export interface PurchaseDocumentRow {
   role: DocumentRole | null;
   // Documents that arrived together share a batchId; pairedWithId (on the receipt) points to the invoice it is paired with.
   batchId: string | null; pairedWithId: number | null; pairNote: string | null; pairManual: number | null;
+  // Start time (UTC ISO) of a running recognition; null when none runs.
+  recognizingSince: string | null;
 }
 export type DocumentRole = 'PRIMARY' | 'PAYMENT_RECEIPT' | 'ATTACHMENT';
 // Field name -> Lithuanian message. Keys: 'supplier.name', 'issueDate', 'number', 'lines.0.taxCode', 'totals.gross', ...
@@ -299,7 +303,7 @@ export function publicRow(row: PurchaseDocumentRow, costEur?: number | null) {
   delete copy.storagePath;
   delete copy.extractedJson;
   delete copy.visualSha256;
-  return { ...copy, hasVisual: Boolean(row.visualSha256), costEur: cost };
+  return { ...copy, hasVisual: Boolean(row.visualSha256), costEur: cost, recognizing: isRecognizing(row) };
 }
 
 // A receipt paired with an invoice is shown under that invoice, not as an item of its own, while it still waits.
@@ -311,7 +315,27 @@ export function listDocuments(companyId: number, status?: string) {
   const costs = documentCosts(companyId);
   const receipts = new Map<number, { id: number; fileName: string }>();
   for (const r of getDb().prepare("SELECT id, fileName, pairedWithId FROM PurchaseDocument WHERE companyId=? AND pairedWithId IS NOT NULL AND status IN ('NEW','EXTRACTED','FAILED')").all(companyId) as { id: number; fileName: string; pairedWithId: number }[]) receipts.set(r.pairedWithId, { id: r.id, fileName: r.fileName });
-  return rows.map(row => ({ ...publicRow(row, costs.get(row.id) ?? null), summary: documentSummary(row), pairedReceipt: receipts.get(row.id) ?? null }));
+  // Confirmed purchases with a payment receipt or an attachment: the invoice side and the receipt side of each, found in one query.
+  const byPurchase = new Map<number, PurchaseDocumentRow[]>();
+  for (const d of getDb().prepare("SELECT * FROM PurchaseDocument WHERE companyId=? AND purchaseId IN (SELECT purchaseId FROM PurchaseDocument WHERE companyId=? AND purchaseId IS NOT NULL AND role IN ('PAYMENT_RECEIPT','ATTACHMENT')) ORDER BY id").all(companyId, companyId) as PurchaseDocumentRow[]) {
+    (byPurchase.get(d.purchaseId as number) ?? byPurchase.set(d.purchaseId as number, []).get(d.purchaseId as number)!).push(d);
+  }
+  return rows.map(row => {
+    const summary = documentSummary(row);
+    const group = row.purchaseId ? byPurchase.get(row.purchaseId) : undefined;
+    // pair: an invoice with its receipt (waiting or already attached to the purchase) or a receipt with its invoice; null for everything else.
+    let pair: { kind: 'INVOICE' | 'RECEIPT'; other: { id: number; fileName: string; number?: string | null } } | null = null;
+    const waiting = receipts.get(row.id);
+    if (waiting) pair = { kind: 'INVOICE', other: waiting };
+    else if (group && row.role === 'PAYMENT_RECEIPT') {
+      const main = group.find(d => (d.role ?? 'PRIMARY') === 'PRIMARY');
+      if (main) pair = { kind: 'RECEIPT', other: { id: main.id, fileName: main.fileName, number: documentSummary(main)?.number ?? null } };
+    } else if (group && (row.role ?? 'PRIMARY') === 'PRIMARY') {
+      const other = group.find(d => d.role === 'PAYMENT_RECEIPT') ?? group.find(d => d.role === 'ATTACHMENT');
+      if (other) pair = { kind: 'INVOICE', other: { id: other.id, fileName: other.fileName } };
+    }
+    return { ...publicRow(row, costs.get(row.id) ?? null), summary, pairedReceipt: waiting ?? null, pair };
+  });
 }
 
 // Supplier, number, date and total of the extraction, for the inbox list (null until the document is recognized).
@@ -360,6 +384,14 @@ export function rejectDocument(companyId: number, id: number) {
 
 export const LIMIT_MESSAGE = 'Pasiektas mėnesio atpažinimo išlaidų limitas: automatinis atpažinimas sustabdytas iki kito mėnesio. Dokumentas išsaugotas, duomenis galite suvesti rankiniu būdu.';
 
+// A run that started more than 10 minutes ago is treated as dead (a crash or restart cannot leave the document locked for ever).
+// Longer than the worst case of one run (two provider calls, each 3 x 60 s plus retry pauses), so a slow run is never doubled.
+export const RECOGNITION_STALE_MS = 10 * 60 * 1000;
+export const isRecognizing = (row: Pick<PurchaseDocumentRow, 'recognizingSince'>, now = Date.now()) => {
+  const since = row.recognizingSince ? Date.parse(row.recognizingSince) : NaN;
+  return Number.isFinite(since) && now - since < RECOGNITION_STALE_MS;
+};
+
 export async function recognizeDocument(companyId: number, id: number, provider: RecognitionProvider) {
   const db = getDb();
   const row = getDocument(companyId, id);
@@ -371,10 +403,16 @@ export async function recognizeDocument(companyId: number, id: number, provider:
   const apiKey = decryptSecret(credentials.encrypted, companyId, 'Nepavyko nuskaityti išsaugoto API rakto. Patikrinkite šifravimo raktą.');
   // Over the monthly limit the document stays as it is for manual entry; nothing is sent to the provider.
   if (recognitionUsageSummary(companyId).limitReached) throw new HttpError(409, LIMIT_MESSAGE);
+  // One run per document: the claim is a single atomic UPDATE, so the button and the mail intake cannot both pass.
+  const started = Date.now();
+  const claimed = db.prepare('UPDATE PurchaseDocument SET recognizingSince=? WHERE id=? AND companyId=? AND (recognizingSince IS NULL OR recognizingSince<?)')
+    .run(new Date(started).toISOString(), id, companyId, new Date(started - RECOGNITION_STALE_MS).toISOString());
+  if (!claimed.changes) throw new HttpError(409, 'Dokumentas jau atpažįstamas');
+  let outcome = 'EXTRACTED';
   try {
     // A photo goes to the provider as the prepared copy (the stored original stays as it is); other files as they are.
     const file = isImageDocument(row) ? await preparedImage(companyId, id).then(p => ({ data: p.data, mimeType: p.mimeType }), error => { throw error instanceof HttpError ? new RecognitionError('API', error.message) : error; }) : { data: readDocumentFile(companyId, id).data, mimeType: row.mimeType };
-    const result = await provider.recognize(file, { apiKey, model: credentials.model, provider: credentials.provider, accounts: purchaseAccountChoices(db), onUsage: usage => recordRecognitionUsage(companyId, id, usage) });
+    const result = await provider.recognize(file, { apiKey, model: credentials.model, provider: credentials.provider, accounts: purchaseAccountChoices(db), onUsage: usage => recordRecognitionUsage(companyId, id, usage), documentId: id });
     const parsed = RecognizedDocumentSchema.safeParse(result);
     if (!parsed.success) throw new RecognitionError('EMPTY', 'Atpažinimo rezultatas neatitinka laukiamo formato.');
     // A suggested account that is not in the chart or not allowed as a purchase debit account is dropped before anything is stored.
@@ -384,6 +422,10 @@ export async function recognizeDocument(companyId: number, id: number, provider:
     const message = error instanceof RecognitionError ? error.message : 'Atpažinimas nepavyko dėl netikėtos klaidos.';
     if (!(error instanceof RecognitionError)) console.error('Document recognition failed', error);
     db.prepare("UPDATE PurchaseDocument SET status='FAILED', error=? WHERE id=?").run(message.slice(0, 500), id);
+    outcome = 'FAILED';
+  } finally {
+    db.prepare('UPDATE PurchaseDocument SET recognizingSince=NULL WHERE id=?').run(id);
+    console.info(`[recognition] doc=${id} total_ms=${Date.now() - started} status=${outcome}`);
   }
   return publicRow(getDocument(companyId, id));
 }
@@ -475,8 +517,10 @@ export function normalizePurchaseExtras(input: Record<string, unknown>): { value
 }
 
 export function writePurchaseExtras(db: Database.Database, companyId: number, purchaseId: number, v: PurchaseExtras) {
+  const before = db.prepare('SELECT paidByName FROM Purchase WHERE id=? AND companyId=?').get(purchaseId, companyId) as { paidByName: string | null };
   db.prepare('UPDATE Purchase SET paidBy=?,paidByName=?,reimbursedAt=?,evidenceType=?,paymentMethod=?,cardLast4=?,cashRegisterNo=?,receiptNo=?,documentTime=? WHERE id=? AND companyId=?')
     .run(v.paidBy, v.paidByName, v.reimbursedAt, v.evidenceType, v.paymentMethod, v.cardLast4, v.cashRegisterNo, v.receiptNo, v.documentTime, purchaseId, companyId);
+  syncPersonAccount(db, companyId, purchaseId, before.paidByName);
 }
 
 // Marks a purchase paid from a person's own funds as repaid to that person on `date`.
@@ -490,15 +534,6 @@ export function reimbursePurchase(companyId: number, purchaseId: number, date: u
   if (date < p.purchaseDate) throw new HttpError(400, 'Kompensavimo data negali būti ankstesnė už pirkimo datą');
   db.prepare('UPDATE Purchase SET reimbursedAt=? WHERE id=? AND companyId=?').run(date, purchaseId, companyId);
   return db.prepare('SELECT * FROM Purchase WHERE id=?').get(purchaseId);
-}
-
-// Purchases paid from own funds and not yet repaid, with the amount owed per person.
-export function unreimbursedPurchases(companyId: number) {
-  const db = getDb();
-  const purchases = db.prepare("SELECT id, series, number, purchaseDate, clientName, paidByName, sumWithVat FROM Purchase WHERE companyId=? AND paidBy='PERSON' AND reimbursedAt IS NULL ORDER BY purchaseDate, id").all(companyId) as { id: number; series: string | null; number: string; purchaseDate: string; clientName: string | null; paidByName: string; sumWithVat: number }[];
-  const totals = new Map<string, number>();
-  for (const p of purchases) totals.set(p.paidByName, Math.round(((totals.get(p.paidByName) || 0) + p.sumWithVat) * 100) / 100);
-  return { people: [...totals].map(([name, owed]) => ({ name, owed })), purchases };
 }
 
 // ---------- edited values (confirmation) ----------
@@ -821,13 +856,19 @@ function annotateDuplicate(db: Database.Database, companyId: number, hit: Duplic
   return { ...hit, evidenceType: p.evidenceType, documentCount: p.documentCount, promotable: docKind === 'INVOICE' && p.evidenceType === 'RECEIPT' && (p.docType ?? 'SF') === 'SF' && !p.credited };
 }
 
+// Whose card it is, by the latest purchase paid with it: a personal card marked once is recognized on the next receipts.
+function cardOwner(db: Database.Database, companyId: number, last4: string | null) {
+  if (!last4) return null;
+  return (db.prepare("SELECT paidBy, paidByName FROM Purchase WHERE companyId=? AND cardLast4=? AND paidBy IS NOT NULL ORDER BY id DESC LIMIT 1").get(companyId, last4) as { paidBy: 'COMPANY' | 'PERSON'; paidByName: string | null } | undefined) ?? null;
+}
+
 export function previewDocument(companyId: number, id: number, options: { originalPurchaseId?: number } = {}) {
   const db = getDb();
   const row = getDocument(companyId, id);
   if (isXmlDocument(row)) return previewXmlDocument(companyId, id, options);
-  const x = parseExtracted(row);
-  if (!x) return emptyPreview(db, companyId, row);
-  const warnings: string[] = [];
+  const recognized = parseExtracted(row);
+  if (!recognized) return emptyPreview(db, companyId, row);
+  const { document: x, warnings } = repairRecognized(recognized);
   let supplierId = findSupplierId(db, companyId, { regNumber: x.supplier.code, vatCode: x.supplier.vatCode });
   // No usable code on the document: the supplier may be known by the e-mail address the document came from.
   const senders = documentSenders(db, companyId, row);
@@ -939,13 +980,15 @@ export function previewDocument(companyId: number, id: number, options: { origin
     : history
     ? { account: history.account, source: 'HISTORY' as const, info: { purchaseId: history.purchaseId, number: history.number, date: history.date } }
     : modelAccount ? { account: modelAccount.code, source: 'MODEL' as const, info: { reason: modelAccount.reason } } : null;
+  const owner = x.payment.method === 'CARD' ? cardOwner(db, companyId, x.payment.cardLast4) : null;
+  if (owner?.paidBy === 'PERSON') warnings.push(`Kortele ${x.payment.cardLast4} anksčiau mokėjo ${owner.paidByName} savo lėšomis: mokėtojas užpildytas, patikrinkite.`);
   const draft: ConfirmInput = {
     supplier: { clientId: supplierId, name: supplier.name || '', code: supplier.code || '', vatCode: supplier.vatCode || '', address: supplier.address || '', create: supplierId === null },
     series, number, issueDate: x.issueDate || '', dueDate: x.dueDate || '', lines: draftLines,
     totals: { net: abs(t.net) ?? undefined, vat: abs(t.vat) ?? undefined, gross: abs(t.gross) ?? undefined },
     evidenceType, ...(suggestedDeductionPercent !== null ? { deductionPercent: suggestedDeductionPercent } : {}),
     paymentMethod: x.payment.method ?? rule?.paymentMethod ?? null, cardLast4: x.payment.cardLast4, cashRegisterNo: x.receipt?.cashRegisterNo ?? null, receiptNo: x.receipt?.receiptNo ?? null, documentTime: x.receipt?.time ?? null,
-    paidBy: rule?.paidBy ?? (x.payment.method === 'CARD' ? 'COMPANY' : null), debitAccount: prefill?.account ?? null, accountSource: prefill?.source ?? null, accountInfo: prefill?.info ?? null, amountsInEur: !x.currency || x.currency.toUpperCase() === 'EUR',
+    paidBy: owner?.paidBy ?? rule?.paidBy ?? (x.payment.method === 'CARD' ? 'COMPANY' : null), ...(owner?.paidBy === 'PERSON' ? { paidByName: owner.paidByName } : {}), debitAccount: prefill?.account ?? null, accountSource: prefill?.source ?? null, accountInfo: prefill?.info ?? null, amountsInEur: !x.currency || x.currency.toUpperCase() === 'EUR',
     currency: x.currency?.trim().toUpperCase() || 'EUR', docKind: x.docKind === 'CREDIT_NOTE' ? 'CREDIT_NOTE' : 'INVOICE', referencedDocument: x.referencedDocument ?? null,
     ...(x.currency && x.currency.trim().toUpperCase() !== 'EUR' ? { foreign: { currency: x.currency.trim().toUpperCase(), rate: null, rateDate: null } } : {}),
   };

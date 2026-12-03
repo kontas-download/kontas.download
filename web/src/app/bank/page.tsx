@@ -1,6 +1,7 @@
 import { requirePageAccess } from '@/lib/access';
 import React from 'react';
 import { getDb } from '@/lib/db';
+import { bankRows } from '@/lib/bank-list';
 import { suggestions } from '@/lib/suggestions';
 import { getActiveCompanyId } from '@/lib/company';
 import { BankClient } from './BankClient';
@@ -13,7 +14,7 @@ export default async function BankPage() {
   const db = getDb();
   const companyId = await getActiveCompanyId();
 
-  const transactions = db.prepare('SELECT * FROM BankTransaction WHERE companyId = ? ORDER BY date DESC, id DESC').all(companyId) as any[];
+  const transactions = bankRows(db, companyId);
   const totalCount = db.prepare('SELECT COUNT(*) as c FROM BankTransaction WHERE companyId = ?').get(companyId) as { c: number };
 
   return <BankClient initialTransactions={transactions} totalCount={totalCount?.c || 0} companyId={companyId} suggest={suggestions(db, companyId, ['clients', 'bankNames', 'accounts'])} />;

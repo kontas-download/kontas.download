@@ -2,7 +2,7 @@ import { requireApiAccess, checkOrigin, withCurrentActor } from '@/lib/access';
 import { apiError, HttpError } from '@/lib/errors';
 import { getDb } from '@/lib/db';
 import { getActiveCompanyId } from '@/lib/company';
-import { setSalePaymentStatus } from '@/lib/payments';
+import { salePayments, setSalePaymentStatus } from '@/lib/payments';
 import { NextResponse } from 'next/server';
 
 // Marks a sales invoice as paid (settled like cash) or unpaid (manual settlements removed).
@@ -17,7 +17,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const body = await request.json().catch(() => ({}));
     const companyId = await getActiveCompanyId();
     const sale = await withCurrentActor(() => setSalePaymentStatus(getDb(), companyId, id, body?.status));
-    return NextResponse.json({ success: true, sale });
+    return NextResponse.json({ success: true, sale, payments: salePayments(getDb(), companyId, id).get(id) ?? [] });
   } catch (err) {
     return apiError(err);
   }

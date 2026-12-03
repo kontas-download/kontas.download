@@ -157,4 +157,11 @@ export function migratePurchaseDocuments(db: Database.Database) {
     if (!have.has('pairManual')) db.exec('ALTER TABLE PurchaseDocument ADD COLUMN pairManual INTEGER');
     db.prepare("INSERT INTO AppMigration VALUES(?,datetime('now'))").run('2026-11-purchase-documents-v11');
   })();
+  // Set while a recognition run is in progress (UTC ISO time of its start), cleared when it ends; a value older than 5 minutes is stale.
+  db.transaction(() => {
+    if (db.prepare('SELECT version FROM AppMigration WHERE version=?').get('2026-12-purchase-documents-v12')) return;
+    const have = new Set((db.prepare('PRAGMA table_info(PurchaseDocument)').all() as { name: string }[]).map(c => c.name));
+    if (!have.has('recognizingSince')) db.exec('ALTER TABLE PurchaseDocument ADD COLUMN recognizingSince TEXT');
+    db.prepare("INSERT INTO AppMigration VALUES(?,datetime('now'))").run('2026-12-purchase-documents-v12');
+  })();
 }

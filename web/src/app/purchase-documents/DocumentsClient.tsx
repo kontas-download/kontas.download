@@ -5,9 +5,11 @@ import { useI18n } from '@/lib/i18n/client';
 import { LOCALES } from '@/lib/i18n/config';
 import { askConfirm } from '@/components/ConfirmHost';
 import { waitingIds } from '@/lib/review-queue';
+import { Paperclip } from '@/components/icons';
 
 export interface DocumentRow {
-  id: number; fileName: string; mimeType: string; source: 'UPLOAD' | 'EMAIL'; sender: string | null; receivedAt: string; status: string; error: string | null; purchaseId: number | null; costEur?: number | null; pairNote?: string | null; pairedReceipt?: { id: number; fileName: string } | null; batchId?: string | null; pairedWithId?: number | null;
+  id: number; fileName: string; mimeType: string; source: 'UPLOAD' | 'EMAIL'; sender: string | null; receivedAt: string; status: string; error: string | null; purchaseId: number | null; costEur?: number | null; pairNote?: string | null; pairedReceipt?: { id: number; fileName: string } | null; batchId?: string | null; pairedWithId?: number | null; recognizing?: boolean;
+  pair?: { kind: 'INVOICE' | 'RECEIPT'; other: { id: number; fileName: string; number?: string | null } } | null;
   summary: { supplier: string | null; number: string | null; issueDate: string | null; gross: number | null; docKind: string } | null;
 }
 const ACCEPT = 'application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,application/xml,text/xml,.xml';
@@ -29,6 +31,8 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
   const [progress, setProgress] = useState<string[]>([]);
   const [errors, setErrors] = useState<string[]>(shareErrors);
   const [busyId, setBusyId] = useState<number | null>(null);
+  // Documents whose recognition this page started (shown at once, before the next list load reports it).
+  const [runningIds, setRunningIds] = useState<number[]>([]);
   const [refused, setRefused] = useState<RefusedRow[]>([]);
   const [allowedNote, setAllowedNote] = useState('');
   const [checkingMail, setCheckingMail] = useState(false);
@@ -77,12 +81,23 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
     } finally { setCheckingMail(false); }
   }
 
+  // While any document is being recognized (here, by mail intake or in another tab) the list is reloaded every 5 s.
+  const anyRecognizing = rows.some(r => r.recognizing);
+  useEffect(() => {
+    if (!anyRecognizing) return;
+    const timer = setInterval(() => { void load(); }, 5000);
+    return () => clearInterval(timer);
+  }, [anyRecognizing, load]);
+
   // Returns a failure text or null.
   async function recognize(id: number): Promise<string | null> {
-    const res = await fetch(`/api/purchase-documents/${id}/recognize`, { method: 'POST' });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) return data.error || t('common.error');
-    return data.document?.status === 'FAILED' ? data.document.error || t('docs.recognizeFailed') : null;
+    setRunningIds(ids => [...ids, id]);
+    try {
+      const res = await fetch(`/api/purchase-documents/${id}/recognize`, { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return data.error || t('common.error');
+      return data.document?.status === 'FAILED' ? data.document.error || t('docs.recognizeFailed') : null;
+    } finally { setRunningIds(ids => ids.filter(x => x !== id)); }
   }
 
   async function upload(files: File[]) {
@@ -219,17 +234,21 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
             {visible.map(r => {
               const group = batchMembers(r);
               const grouped = group.length > 1;
+              const running = Boolean(r.recognizing) || runningIds.includes(r.id);
               return (
               <tr key={r.id} className={`hover:bg-slate-800/40 ${grouped ? 'bg-amber-950/10' : ''}`}>
                 <td className={`p-3 ${grouped ? 'border-l-4 border-l-amber-600' : ''}`}>
-                  <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${STATUS_STYLE[r.status] || ''}`}>{t(`docs.status_${r.status}`)}</span>
-                  {r.error && <div className="mt-1 max-w-[220px] text-[11px] text-rose-300">{r.error}</div>}
+                  {running
+                    ? <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-800 bg-sky-950 px-2 py-0.5 text-[10px] font-bold text-sky-300" role="status"><span className="h-2.5 w-2.5 animate-spin rounded-full border-2 border-sky-300 border-t-transparent" aria-hidden="true" />{t('docs.recognizingShort')}</span>
+                    : <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${STATUS_STYLE[r.status] || ''}`}>{t(`docs.status_${r.status}`)}</span>}
+                  {!running && r.error && <div className="mt-1 max-w-[220px] text-[11px] text-rose-300">{r.error}</div>}
                 </td>
                 <td className="p-3 whitespace-nowrap">{when(r.receivedAt)}</td>
                 <td className="p-3">{r.source === 'EMAIL' ? <>{t('docs.sourceEmail')}{r.sender && <div className="text-[11px] text-slate-400 truncate max-w-[180px]" title={r.sender}>{r.sender}</div>}</> : t('docs.sourceUpload')}</td>
                 <td className="p-3 max-w-[200px]">
                   <div className="truncate" title={r.fileName}>{r.fileName}</div>
-                  {r.pairedReceipt && <div className="mt-1 inline-block rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-[10px] font-bold text-emerald-300" title={r.pairedReceipt.fileName}>{t('docs.pairBadge')}</div>}
+                  {r.pair?.kind === 'INVOICE' && <Link href={`/purchase-documents/${r.pair.other.id}`} className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-[10px] font-bold text-emerald-300 hover:bg-emerald-900" title={t('docs.pairUnitTitle', { file: r.pair.other.fileName })} aria-label={t('docs.pairUnitTitle', { file: r.pair.other.fileName })}><Paperclip className="h-3 w-3 shrink-0" /><span className="shrink-0">{t('docs.pairUnitBadge')}</span><span className="truncate font-normal text-emerald-200/80">{r.pair.other.fileName}</span></Link>}
+                  {r.pair?.kind === 'RECEIPT' && <Link href={`/purchase-documents/${r.pair.other.id}`} className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-[10px] font-bold text-emerald-300 hover:bg-emerald-900" title={r.pair.other.fileName}><Paperclip className="h-3 w-3 shrink-0" /><span className="truncate">{t('docs.pairReceiptOf', { invoice: r.pair.other.number || r.pair.other.fileName })}</span></Link>}
                   {r.pairNote && <div className="mt-1 whitespace-normal text-[11px] text-amber-300">{r.pairNote}</div>}
                   {grouped && <div className="mt-1 whitespace-normal text-[11px] text-amber-300"><span className="inline-block rounded-full border border-amber-700 bg-amber-950 px-2 py-0.5 text-[10px] font-bold">{t('docs.batchGroup', { n: group.length })}</span> {t('docs.batchHint')}</div>}
                 </td>
@@ -239,7 +258,7 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
                 <td className="p-3">
                   <div className="flex flex-wrap items-center justify-center gap-1.5">
                     {OPEN.includes(r.status) && <Link href={`/purchase-documents/${r.id}`} className={`${btn} bg-emerald-700 border-emerald-600 text-white hover:bg-emerald-600`}>{t('docs.review')}</Link>}
-                    {OPEN.includes(r.status) && recognitionReady && r.mimeType !== 'application/xml' && <button disabled={busyId === r.id} onClick={() => act(r, 'recognize')} className={btn}>{r.status === 'EXTRACTED' ? t('docs.recognizeAgain') : t('docs.recognize')}</button>}
+                    {OPEN.includes(r.status) && recognitionReady && r.mimeType !== 'application/xml' && <button disabled={busyId === r.id || running} onClick={() => act(r, 'recognize')} className={btn}>{running ? t('docs.recognizingShort') : r.status === 'EXTRACTED' ? t('docs.recognizeAgain') : t('docs.recognize')}</button>}
                     {grouped && <button disabled={busyId === r.id} onClick={() => openPair(r, true)} className={`${btn} border-amber-600 text-amber-200`}>{t('docs.pairAction')}</button>}
                     {isFree(r) && <button disabled={busyId === r.id} onClick={() => openPair(r, false)} className={btn}>{t('docs.pairWith')}</button>}
                     {OPEN.includes(r.status) && <button disabled={busyId === r.id} onClick={() => act(r, 'reject')} className={btn}>{t('docs.reject')}</button>}

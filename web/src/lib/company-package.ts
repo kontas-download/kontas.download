@@ -7,7 +7,7 @@ import { documentsRootFor } from './document-files';
 import { ensureLocalFile, remotePut } from './document-remote';
 
 // Company export package: one JSON file with everything that belongs to one company, so it can be restored as a NEW company.
-// Deliberately excluded: SMTP settings (CompanyMailSettings, encrypted passwords), state system access data (CompanyApiCredential, same rule), the filing attempt log (FilingAttempt), the document mailbox settings (CompanyDocumentInbox, same rule), users, sessions, login attempts,
+// Deliberately excluded: SMTP settings (CompanyMailSettings, encrypted passwords), state system access data (CompanyApiCredential, same rule), the bank API connection (BankApiSettings, BankApiAuthState, BankApiSession, BankApiAccount: encrypted key and bank sessions, same rule), the filing attempt log (FilingAttempt), the document mailbox settings (CompanyDocumentInbox, same rule), users, sessions, login attempts,
 // the PDF invoice archive and supplier XML originals (evidence stays in the source database and its backups).
 // Included: the purchase document originals (PurchaseDocument rows and the files themselves, base64 under data.documentFiles).
 export const PACKAGE_FORMAT = 'kontas-company';
@@ -32,11 +32,12 @@ export const TABLES: Record<string, Spec & { table: string; where: string; order
   stockItems: { table: 'StockItem', where: 'companyId=?', order: 'id', columns: t('id:i,externalId:i,name,code,barcode,warehouseName,stock:n,remainder:n,price:n,cost:n,purchaseDate,clientName') },
   sales: { table: 'Sale', where: 'companyId=?', order: 'id', columns: t('id:i,externalId:i,series,number,saleDate,payUntil,statusName,warehouseName,clientId:i,clientName,clientCode,clientVatCode,sumWithoutVat:n,vat:n,sumWithVat:n,currencyCode,operationTypeName,notes,createdAt,sellerIsVatPayer:i,sellerVatMode,docType,originalSaleId:i,correctionReason') },
   saleItems: { table: 'SaleItem', where: 'saleId IN (SELECT id FROM Sale WHERE companyId=?)', order: 'id', columns: t('id:i,saleId:i,itemName,itemCode,quantity:n,price:n,priceWithVat:n,vatRate:n,sumWithoutVat:n,sumWithVat:n,warehouseName') },
-  purchases: { table: 'Purchase', where: 'companyId=?', order: 'id', columns: t('id:i,externalId:i,series,number,purchaseDate,clientId:i,clientName,clientCode,sumWithoutVat:n,vat:n,sumWithVat:n,currencyCode,notes,createdAt,buyerVatMode,deductionPercent:n,deductibleVat:n,debitAccount,warehouseName,docType,originalPurchaseId:i,correctionReason,paidBy,paidByName,reimbursedAt,evidenceType,paymentMethod,cardLast4,cashRegisterNo,receiptNo,documentTime') },
+  purchases: { table: 'Purchase', where: 'companyId=?', order: 'id', columns: t('id:i,externalId:i,series,number,purchaseDate,clientId:i,clientName,clientCode,sumWithoutVat:n,vat:n,sumWithVat:n,currencyCode,notes,createdAt,buyerVatMode,deductionPercent:n,deductibleVat:n,debitAccount,warehouseName,docType,originalPurchaseId:i,correctionReason,paidBy,paidByName,reimbursedAt,evidenceType,paymentMethod,cardLast4,cashRegisterNo,receiptNo,documentTime,personAccount') },
   // Originals of purchase documents (the files travel in data.documentFiles); confirmedBy is not exported (users are not in the package).
   purchaseDocuments: { table: 'PurchaseDocument', where: 'companyId=?', order: 'id', columns: t('purchaseId:i,fileName,mimeType,size:i,sha256,storagePath,source,sender,receivedAt,status,extractedJson,error,model,createdAt,confirmedAt,visualName,visualSha256,originalSender,role') },
   purchaseItems: { table: 'PurchaseItem', where: 'purchaseId IN (SELECT id FROM Purchase WHERE companyId=?)', order: 'id', columns: t('id:i,purchaseId:i,itemName,itemCode,quantity:n,price:n,sumWithoutVat:n,sumWithVat:n,vatRate:n') },
-  bankTransactions: { table: 'BankTransaction', where: 'companyId=?', order: 'id', columns: t('id:i,externalId:i,date,number,clientName,clientCode,sum:n,correspondenceAccountCode,accountingBankInternalName,notes,importHash,importBatch') },
+  bankTransactions: { table: 'BankTransaction', where: 'companyId=?', order: 'id', columns: t('id:i,externalId:i,date,number,clientName,clientCode,sum:n,correspondenceAccountCode,accountingBankInternalName,notes,importHash,importBatch,counterAccount') },
+  bankRules: { table: 'BankRule', where: 'companyId=?', order: 'position,id', columns: t('position:i,direction,party,details,account,active:i') },
   paymentAllocations: { table: 'PaymentAllocation', where: 'companyId=?', order: 'id', columns: t('id:i,bankTransactionId:i,saleId:i,purchaseId:i,amount:n,createdAt:i') },
   manualSettlements: { table: 'ManualSettlement', where: 'companyId=?', order: 'id', columns: t('id:i,saleId:i,purchaseId:i,amount:n,date,method,note,createdAt:i') },
   payrolls: { table: 'Payroll', where: 'companyId=?', order: 'id', columns: t('id:i,externalId:i,year:i,month:i,sumWithVat:n,createdAt,postedInJournal:i') },
@@ -59,6 +60,7 @@ export const TABLES: Record<string, Spec & { table: string; where: string; order
   payrollRunLines: { table: 'PayrollRunLine', where: 'companyId=?', order: 'id', columns: t('id:i,runId:i,employeeId:i,employeeName,employeeCode,gross:n,ytdGrossBefore:n,ytdSodraBaseBefore:n,settingsJson,calcJson,overridesJson,resultJson,sodraBase:n,npd:n,gpm:n,employeeContributions:n,net:n,employerContributions:n') },
   payrollLogs: { table: 'PayrollLog', where: 'companyId=?', order: 'id', columns: t('id:i,runId:i,lineId:i,employeeName,action,field,calculatedValue:n,oldValue:n,newValue:n,reason,actorId:i,createdAt') },
   generalEntries: { table: 'GeneralEntry', where: 'companyId=?', order: 'id', columns: t('id:i,date,docNumber,debitAccount,creditAccount,amount:n,clientId:i,clientName,description,sourceType,sourceId:i,createdAt,updatedAt') },
+  cashOrders: { table: 'CashOrder', where: 'companyId=?', order: 'id', columns: t('type,number:i,date,amount:n,party,basis,account,source,createdAt:i') },
   recurringInvoices: { table: 'RecurringInvoice', where: 'companyId=?', order: 'id', columns: t('id:i,name,clientId:i,series,frequency,nextDate,anchorDay:i,endDate,payDays:i,notes,itemsJson,active:i,createdAt:i,autoMode') },
   recurringRuns: { table: 'RecurringRun', where: 'recurringId IN (SELECT id FROM RecurringInvoice WHERE companyId=?)', order: 'recurringId,periodDate', columns: t('recurringId:i,periodDate,saleId:i,createdAt:i') },
   // Delivery and reminder logs keep the recipient address and status only; no credentials exist in these tables.
@@ -308,6 +310,8 @@ export function importCompanyPackage(db: Database.Database, input: unknown, opti
       const mailTemplateIds = new Map<unknown, number>();
       for (const r of rows.mailTemplates) mailTemplateIds.set(r.id, insert('MailTemplate', { ...pick(r, ['id']), companyId }));
       for (const r of rows.mailMessages) insert('MailMessage', { ...r, companyId, templateId: r.templateId == null ? null : mailTemplateIds.get(r.templateId) ?? null, clientId: r.clientId == null ? null : client(r.clientId), actorId: null });
+      for (const r of rows.bankRules) insert('BankRule', { ...r, companyId });
+      if (rows.bankRules.length) db.prepare('INSERT OR IGNORE INTO BankRuleSeed(companyId) VALUES(?)').run(companyId); // keep the owner's list, do not add the standard one
       for (const r of rows.automationSettings) insert('AutomationSettings', { ...r, companyId, reminderTemplateId: r.reminderTemplateId == null ? null : mailTemplateIds.get(r.reminderTemplateId) ?? null });
       for (const r of rows.employeeLeaves) insert('EmployeeLeave', { ...r, companyId, employeeId: map.employee.get(r.employeeId) });
       for (const r of rows.payrollRuns) map.run.set(r.id, insert('PayrollRun', { ...pick(r, ['id']), companyId, payrollId: r.payrollId == null ? null : map.payroll.get(r.payrollId), verifiedBy: null, createdBy: null }));
@@ -388,6 +392,11 @@ export function importCompanyPackage(db: Database.Database, input: unknown, opti
       if (generated.join('\n') !== expected.join('\n')) warnings.push(problem('ledgerDiffers', 'Dalis šaltinio įrašų skiriasi nuo to, ką sudarytų dabartinės taisyklės; įrašai perkelti nepakeisti'));
       const totals = (sql: string, ...args: unknown[]) => db.prepare(sql).get(...args) as { n: number; c: number };
       const copy = totals('SELECT COUNT(*) AS n,COALESCE(SUM(ROUND(amount*100)),0) AS c FROM GeneralEntry WHERE companyId=?', companyId);
+      const cashSources: Record<string, Map<unknown, number>> = { SETTLEMENT: map.settlement, BANK: map.bank, ENTRY: map.entry };
+      for (const r of rows.cashOrders) {
+        const [kind, id] = String(r.source).split(':');
+        insert('CashOrder', { ...r, companyId, source: `${kind}:${cashSources[kind]?.get(Number(id)) ?? 0}` }); // 0 = a cancelled order, its movement is gone
+      }
       const sourceCents = rows.generalEntries.reduce((s, r) => s + Math.round(Number(r.amount) * 100), 0);
       if (copy.n !== rows.generalEntries.length || copy.c !== sourceCents) throw new Error('LEDGER_MISMATCH');
 

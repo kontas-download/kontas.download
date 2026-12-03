@@ -6,6 +6,23 @@
 
 Pagrindinė dokumentacijos kalba – lietuvių. Jei lietuviškas ir angliškas tekstai skiriasi, viršesnis lietuviškas.
 
+### 0.5.7 – automatinis banko įkėlimas, Swedbank CSV, kasos knyga ir orderiai
+
+Archyvas: `kontas-download-0.5.7.zip`, šalia – kontrolinės sumos failas `kontas-download-0.5.7.zip.sha256`. Atnaujinti iš 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5 ar 0.5.6: `update.ps1` / `update.sh`.
+
+- Bankas: automatinis operacijų įkėlimas per banko jungties paslaugą (Enable Banking) su jūsų pačių paskyra ir raktu; sutikimo galiojimo pranešimai, vienkartinis laikotarpio „nuo–iki“ įkėlimas. Neprijungus paslaugos niekas nesiunčiama.
+- Bankas: Swedbank interneto banko CSV išrašas skaitomas be antraštės, su lietuviškomis raidėmis ir likučių patikra; peržiūroje rodoma formato žyma. Iš failo importuotos operacijos patenka į teisingą banko sąskaitą, joms taikomos taisyklės, o jau esančios pagal datą ir sumą praleidžiamos.
+- Bankas: korespondentinių sąskaitų taisyklės („Sodra“, VMI, atlyginimai, banko mokesčiai, grynieji); operacijų pagrindimo žymos; viena įplauka už kelias sąskaitas; nuorodos į susietus dokumentus; gavėjas nustatomas iš kortelės pirkimo paskirties.
+- Kasa: naujas puslapis su kasos knyga (PDF) ir kasos pajamų bei išlaidų orderiais (PDF); išrašyto orderio pakeisti negalima, anuliuoto numeris nebenaudojamas.
+- Pardavimai: prie apmokėtos sąskaitos rodomas mokėjimo būdas ir data.
+- Kompensuotinos išlaidos: asmens lėšomis apmokėtų pirkimų skola kaupiama atskaitingo asmens sąskaitoje, o pervedimas ją uždaro; MB nario pervedimas iš savo lėšų įrašomas kaip nario įnašas (308).
+- Atpažinimas: kvito eilučių sumos ir litrai pataisomi pagal paties kvito aritmetiką, įsimenama asmeninė kortelė, rodoma vykdymo būsena ir bandymų žurnalas.
+
+Kontrolinė suma:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.5.7.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.5.7.zip.sha256).Split(' ')[0]` – turi būti `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.5.7.zip.sha256` – turi būti `OK`.
+- Linux: `sha256sum -c kontas-download-0.5.7.zip.sha256` – turi būti `OK`.
+
 ### 0.5.6 – keli pirkimo originalai, sąskaitos ir kvito poravimas, laikotarpio filtras
 
 Archyvas: `kontas-download-0.5.6.zip`, šalia – kontrolinės sumos failas `kontas-download-0.5.6.zip.sha256`. Atnaujinti iš 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4 ar 0.5.5: `update.ps1` / `update.sh`.
@@ -260,6 +277,23 @@ Programa ir jos pagalba nėra mokesčių ar teisinė konsultacija; už deklaraci
 
 Основной язык документации – литовский; при расхождении текстов приоритет у литовского.
 
+### 0.5.7 – автоматическая загрузка банка, Swedbank CSV, кассовая книга и ордера
+
+Архив: `kontas-download-0.5.7.zip`, рядом – файл контрольной суммы `kontas-download-0.5.7.zip.sha256`. Обновление с 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5 или 0.5.6: `update.ps1` / `update.sh`.
+
+- Банк: автоматическая загрузка операций через сервис связи с банком (Enable Banking) с вашей собственной учётной записью и ключом; уведомления о сроке согласия, разовая загрузка периода «с–по». Без подключения сервиса ничего не отправляется.
+- Банк: выписка CSV интернет-банка Swedbank читается без заголовка, с литовскими буквами и проверкой остатков; в предпросмотре показана пометка формата. Операции из файла попадают на правильный банковский счёт, к ним применяются правила, а уже имеющиеся по дате и сумме пропускаются.
+- Банк: правила корреспондирующих счетов («Sodra», VMI, зарплата, комиссии банка, наличные); пометки обоснования операций; одно поступление за несколько счетов; ссылки на связанные документы; получатель определяется из назначения покупки картой.
+- Касса: новая страница с кассовой книгой (PDF) и приходными и расходными кассовыми ордерами (PDF); выписанный ордер изменить нельзя, номер аннулированного больше не используется.
+- Продажи: у оплаченного счёта показаны способ и дата оплаты.
+- Расходы к возмещению: долг за покупки из личных средств копится на счёте подотчётного лица, а перевод его закрывает; перевод участника MB из личных денег записывается как взнос участника (308).
+- Распознавание: суммы строк и литры чека исправляются по арифметике самого чека, запоминается личная карта, показаны состояние выполнения и журнал попыток.
+
+Контрольная сумма:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.5.7.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.5.7.zip.sha256).Split(' ')[0]` – должно быть `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.5.7.zip.sha256` – должно быть `OK`.
+- Linux: `sha256sum -c kontas-download-0.5.7.zip.sha256` – должно быть `OK`.
+
 ### 0.5.6 – несколько оригиналов закупки, сопоставление счёта и чека, фильтр периода
 
 Архив: `kontas-download-0.5.6.zip`, рядом – файл контрольной суммы `kontas-download-0.5.6.zip.sha256`. Обновление с 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4 или 0.5.5: `update.ps1` / `update.sh`.
@@ -513,6 +547,23 @@ Programa ir jos pagalba nėra mokesčių ar teisinė konsultacija; už deklaraci
 ## English
 
 The main documentation language is Lithuanian; if the texts differ, the Lithuanian one prevails.
+
+### 0.5.7 – automatic bank loading, Swedbank CSV, cash book and cash orders
+
+Archive: `kontas-download-0.5.7.zip`, with the checksum file `kontas-download-0.5.7.zip.sha256` next to it. Update from 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5 or 0.5.6: `update.ps1` / `update.sh`.
+
+- Bank: automatic loading of transactions through a bank connection service (Enable Banking) with your own account and key; consent expiry notices, one-off loading of a period. Nothing is sent unless you connect the service.
+- Bank: the CSV statement of the Swedbank internet bank is read without a header, with Lithuanian letters and a balance check; the preview shows the detected format. Transactions from a file are posted to the right bank account, the rules apply to them, and those already present by date and amount are skipped.
+- Bank: rules for the second account (Sodra, VMI, wages, bank fees, cash); proof marks of transactions; one payment for several invoices; links to the linked documents; the payee is taken from the details of a card purchase.
+- Cash desk: a new page with the cash book (PDF) and cash receipt and payment orders (PDF); an issued order cannot be changed and the number of a cancelled one is not used again.
+- Sales: a paid invoice shows the payment method and date.
+- Expenses to reimburse: the debt for purchases paid from own funds accumulates on the account of the accountable person and the transfer closes it; a transfer of own money by an MB member is recorded as a member contribution (308).
+- Recognition: line totals and litres of a receipt are corrected by the arithmetic of the receipt itself, a personal card is remembered, the running state and the log of attempts are shown.
+
+Checksum:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.5.7.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.5.7.zip.sha256).Split(' ')[0]` – must be `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.5.7.zip.sha256` – must be `OK`.
+- Linux: `sha256sum -c kontas-download-0.5.7.zip.sha256` – must be `OK`.
 
 ### 0.5.6 – several originals per purchase, invoice and receipt pairing, period filter
 

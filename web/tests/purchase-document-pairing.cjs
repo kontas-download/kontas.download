@@ -235,3 +235,41 @@ test('a manual pair survives a re-evaluation of its batch, and unpaired batch si
   assert.equal(row(s2).pairedWithId, s1, 'pairBatch leaves the manual pair alone');
   assert.deepEqual(pairing.pairingOf(1, s1).siblings, []);
 });
+
+test('the list marks an open pair, and a confirmed purchase with its payment receipt, as one unit', async () => {
+  const b = batch();
+  const inv = await inBatch(b, extracted({ number: 'PR-U1' }));
+  const rcp = await inBatch(b, receiptData());
+  pairing.pairBatch(1, b);
+  let list = rec.listDocuments(1);
+  assert.equal(list.some(d => d.id === rcp), false, 'the waiting receipt stays hidden');
+  const open = list.find(d => d.id === inv).pair;
+  assert.equal(open.kind, 'INVOICE'); assert.equal(open.other.id, rcp); assert.ok(open.other.fileName);
+  assert.equal(list.find(d => d.id === inv).pairedReceipt.id, rcp);
+  const out = pairing.confirmDocumentWithPair(1, inv, null, good({ number: 'PR-U1' }));
+  list = rec.listDocuments(1);
+  const invoiceRow = list.find(d => d.id === inv).pair, receiptRow = list.find(d => d.id === rcp).pair;
+  assert.equal(invoiceRow.kind, 'INVOICE'); assert.equal(invoiceRow.other.id, rcp);
+  assert.equal(receiptRow.kind, 'RECEIPT'); assert.equal(receiptRow.other.id, inv); assert.equal(receiptRow.other.number, 'PR-U1');
+  assert.equal(list.find(d => d.id === inv).purchaseId, out.purchase.id);
+  // A confirmed document without a receipt carries no pair.
+  const lone = rec.storeDocument(1, { buffer: pdf(), fileName: 'x.pdf', mimeType: 'application/pdf' }).id;
+  assert.equal(rec.listDocuments(1).find(d => d.id === lone).pair, null);
+  assert.equal(pairing.pairingOf(1, inv).related.some(d => d.role === 'PAYMENT_RECEIPT'), true);
+});
+
+test('purchases list: originals count and the payment receipt flag, for the given purchases only', async () => {
+  const attach = src('purchase-document-attach.ts');
+  const b = batch();
+  const inv = await inBatch(b, extracted({ number: 'PR-U2' }));
+  await inBatch(b, receiptData());
+  pairing.pairBatch(1, b);
+  const out = pairing.confirmDocumentWithPair(1, inv, null, good({ number: 'PR-U2' }));
+  const other = await inBatch(batch(), extracted({ number: 'PR-U3' }));
+  const single = rec.confirmDocument(1, other, null, good({ number: 'PR-U3' })).purchase.id;
+  const [paired] = attach.withDocuments(db, 1, [{ id: out.purchase.id }]);
+  assert.equal(paired.originalsCount, 2); assert.equal(paired.hasPaymentReceipt, true);
+  const [alone] = attach.withDocuments(db, 1, [{ id: single }]);
+  assert.equal(alone.originalsCount, 1); assert.equal(alone.hasPaymentReceipt, false);
+  assert.deepEqual(attach.withDocuments(db, 1, []), []);
+});

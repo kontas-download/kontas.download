@@ -167,7 +167,7 @@ function upcomingTax(db: Database.Database, companyId: number, today: string, ho
   return calendarEvents(db, companyId, today, addDays(today, horizon), today).filter(e => !e.done && e.dueWorkingDay >= today && e.dueWorkingDay <= addDays(today, horizon));
 }
 
-async function notify(db: Database.Database, companyId: number, email: string, subject: string, body: string) {
+export async function notify(db: Database.Database, companyId: number, email: string, subject: string, body: string) {
   const { results } = await sendLetters(db, companyId, { recipients: [{ email, clientId: null, name: null }], subject, body }, null);
   if (results[0]?.status !== 'SENT') throw new Error(results[0]?.error || 'siuntimas nepavyko');
 }
@@ -178,7 +178,7 @@ async function runDigest(db: Database.Database, companyId: number, s: Automation
   if (db.prepare('SELECT 1 FROM AutomationSent WHERE companyId=? AND key=?').get(companyId, key)) return [];
   const from = addDays(today, -7);
   const sales = db.prepare("SELECT COUNT(*) n, COALESCE(SUM(sumWithVat),0) total FROM Sale WHERE companyId=? AND COALESCE(docType,'SF')<>'KS' AND saleDate>=? AND saleDate<?").get(companyId, from, today) as { n: number; total: number };
-  const paid = db.prepare('SELECT COALESCE(SUM(sum),0) s FROM BankTransaction WHERE companyId=? AND sum>0 AND date>=? AND date<?').get(companyId, from, today) as { s: number };
+  const paid = db.prepare("SELECT COALESCE(SUM(sum),0) s FROM BankTransaction WHERE companyId=? AND sum>0 AND COALESCE(NULLIF(counterAccount,''),'2410')='2410' AND date>=? AND date<?").get(companyId, from, today) as { s: number };
   const open = receivables(db, companyId, today);
   const overdue = open.filter(r => r.daysOverdue > 0);
   const payables = openDocuments(db, companyId).filter(d => d.kind === 'PURCHASE');

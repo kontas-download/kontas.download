@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { SuggestionLists } from '@/components/SuggestionLists';
 import type { PurchaseCatalogItem, Suggestions } from '@/lib/suggestions';
 import { PurchaseXmlImport } from '@/components/PurchaseXmlImport';
@@ -15,7 +15,8 @@ import {
   AlertCircle,
   Filter,
   RotateCcw,
-  Calendar
+  Calendar,
+  Paperclip
 } from '@/components/icons';
 import { getNextDocumentNumber } from '@/lib/numbering';
 import { useI18n } from '@/lib/i18n/client';
@@ -76,6 +77,7 @@ export function PurchasesClient({
   const [toDate, setToDate] = useState('');
   const [minSum, setMinSum] = useState('');
   const [maxSum, setMaxSum] = useState('');
+  const [onlyWithReceipt, setOnlyWithReceipt] = useState(false);
   const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
 
   // Sorting state
@@ -135,6 +137,7 @@ export function PurchasesClient({
     setToDate('');
     setMinSum('');
     setMaxSum('');
+    setOnlyWithReceipt(false);
     setCurrentPage(1);
   };
 
@@ -144,7 +147,8 @@ export function PurchasesClient({
     fromDate !== '',
     toDate !== '',
     minSum !== '',
-    maxSum !== ''
+    maxSum !== '',
+    onlyWithReceipt
   ].filter(Boolean).length;
 
   const filteredAndSorted = useMemo(() => {
@@ -154,6 +158,7 @@ export function PurchasesClient({
       if (toDate && p.purchaseDate > toDate) return false;
       if (minSum && Number(p.sumWithVat) < Number(minSum)) return false;
       if (maxSum && Number(p.sumWithVat) > Number(maxSum)) return false;
+      if (onlyWithReceipt && !p.hasPaymentReceipt) return false;
 
       if (!search.trim()) return true;
       const q = search.toLowerCase();
@@ -180,7 +185,7 @@ export function PurchasesClient({
 
       return compareValues(valA, valB, sortDirection);
     });
-  }, [purchases, search, selectedSeries, fromDate, toDate, minSum, maxSum, sortField, sortDirection]);
+  }, [purchases, search, selectedSeries, fromDate, toDate, minSum, maxSum, onlyWithReceipt, sortField, sortDirection]);
 
   const totals = useMemo(() => {
     return filteredAndSorted.reduce((acc, p) => ({
@@ -235,6 +240,14 @@ export function PurchasesClient({
     setErrorMsg('');
     setIsModalOpen(true);
   };
+
+  // A link from the bank page (?open=ID) shows that purchase right away.
+  useEffect(() => {
+    const id = Number(new URLSearchParams(window.location.search).get('open'));
+    const purchase = id > 0 && initialPurchases.find((p: any) => p.id === id);
+    if (purchase) openEditModal(purchase);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the page is opened
+  }, []);
 
   const handleAddItemRow = () => {
     setFormData({
@@ -458,6 +471,10 @@ export function PurchasesClient({
                 className="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono focus:outline-none focus:border-emerald-500"
               />
             </div>
+            <label className="flex items-center gap-2 text-slate-300 font-medium sm:col-span-2 md:col-span-4">
+              <input type="checkbox" checked={onlyWithReceipt} onChange={(e) => { setOnlyWithReceipt(e.target.checked); setCurrentPage(1); }} className="accent-emerald-500" />
+              {t('purchases.onlyWithReceipt')}
+            </label>
           </div>
         )}
 
@@ -538,6 +555,7 @@ export function PurchasesClient({
                   </td>
                   <td className="py-2.5 px-3 text-center">
                     <div className="flex items-center justify-center gap-1">
+                      {(p.originalsCount ?? 0) > 1 && <span className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-bold text-emerald-300 bg-emerald-950 border border-emerald-800" title={p.hasPaymentReceipt ? t('purchases.originalsInvoiceReceipt') : t('purchases.originalsCount', { n: p.originalsCount })} aria-label={p.hasPaymentReceipt ? t('purchases.originalsInvoiceReceipt') : t('purchases.originalsCount', { n: p.originalsCount })}><Paperclip className="w-3 h-3" />{p.originalsCount}</span>}
                       {(p.documents?.length ? p.documents : p.documentId ? [{ id: p.documentId, role: 'PRIMARY' }] : []).map((d: { id: number; role: string }, i: number) => <a key={d.id} href={`/api/purchase-documents/${d.id}/file`} target="_blank" rel="noreferrer" className="px-1.5 py-0.5 hover:bg-slate-800 rounded text-[10px] font-bold text-sky-300" title={`${t('docs.openOriginal')} · ${t(`docs.role_${d.role}`)}`}>{i === 0 ? t('docs.originalShort') : ''}{i === 0 && (p.documents?.length ?? 0) > 1 ? ' · ' : ''}{(p.documents?.length ?? 0) > 1 ? t(`docs.roleShort_${d.role}`) : ''}</a>)}
                       {p.docType !== 'KS' && p.paidBy !== 'PERSON' && (
                         <button

@@ -4,6 +4,7 @@
  * The container disk is ephemeral, so the live SQLite file is the only copy while the container runs.
  * - `restore`: before the app starts, downloads the newest snapshot from R2 (if any) over the (absent) local database; the image bakes none.
  * - `--daemon`: every SNAPSHOT_INTERVAL_S seconds, if the database changed, uploads a consistent gzip snapshot.
+ *   With SNAPSHOT_FLUSH_PORT, POST /flush saves at once and answers 200 only when every committed change is stored (used before a restart).
  *
  * Unlike row-by-row D1 sync this keeps updates and deletes and needs no R2 S3 credentials (uses the Worker bridge).
  * Cloudflare mode (APP_ENV=cloudflare-containers) is strict: any restore failure exits non-zero, and a missing snapshot
@@ -11,6 +12,7 @@
  */
 
 const fs = require('node:fs');
+const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
 const zlib = require('node:zlib');
@@ -140,10 +142,37 @@ function startDaemon() {
     }
   };
 
+  // Saves until no change has been committed since the last upload began. Throws when an upload fails.
+  const flush = async () => {
+    while (running) await new Promise((r) => setTimeout(r, 50));
+    running = true;
+    try {
+      for (let i = 0; i < 5; i++) {
+        const version = db.pragma('data_version', { simple: true });
+        if (version === lastVersion) return;
+        await snapshot(db);
+        lastVersion = version;
+      }
+      throw new Error('the database keeps changing');
+    } finally {
+      running = false;
+    }
+  };
+
+  const flushPort = Number(process.env.SNAPSHOT_FLUSH_PORT);
+  if (flushPort && KEY) {
+    http.createServer((req, res) => {
+      const answer = (status, text) => { res.writeHead(status, { 'Content-Type': 'text/plain' }); res.end(text); };
+      if (req.headers['x-d1-bridge-key'] !== KEY) return answer(401, 'unauthorized');
+      if (req.method !== 'POST' || req.url !== '/flush') return answer(404, 'not found');
+      flush().then(() => answer(200, 'saved'), (err) => { console.warn('[DB Snapshot] Flush failed:', err.message); answer(500, 'not saved'); });
+    }).on('error', (err) => console.warn('[DB Snapshot] Flush port unavailable:', err.message)).listen(flushPort);
+  }
+
   // First upload shortly after boot so the baked database is also protected.
   setTimeout(tick, Number(process.env.SNAPSHOT_FIRST_DELAY_S ?? 15) * 1000);
   setInterval(tick, INTERVAL_MS);
-  process.on('SIGTERM', () => tick().finally(() => process.exit(0)));
+  process.on('SIGTERM', () => flush().catch((err) => console.warn('[DB Snapshot] Final upload failed:', err.message)).finally(() => process.exit(0)));
 }
 
 if (require.main === module) {

@@ -1,5 +1,7 @@
 'use client';
 
+import type { SalePayment } from '@/lib/payments';
+import { openCashOrder } from '@/components/cash-order';
 import React, { useState, useMemo, useEffect } from 'react';
 import { SuggestionLists } from '@/components/SuggestionLists';
 import type { Suggestions } from '@/lib/suggestions';
@@ -487,6 +489,20 @@ export function InvoicesClient({
     }
   };
 
+  // How and when the invoice was paid: transfer, cash, offset or another way.
+  const paymentLines = (sale: any) => {
+    const list: SalePayment[] = sale.payments ?? [];
+    const open = (sale.statusName || 'Apmokėta') !== 'Apmokėta';
+    if (!list.length) return !open && Number(sale.dueAmount) > 0 ? <div className="mt-1 text-[10px] text-slate-500">{t('invoices.payUnknown')}</div> : null;
+    return <>
+      {list.map((p, i) => <div key={i} className={`mt-1 whitespace-nowrap text-[10px] ${p.method === 'BANK' ? 'text-sky-300' : p.method === 'CASH' ? 'text-amber-300' : 'text-slate-300'}`}>
+        {t(`invoices.pay${p.method}`)} {p.date}{list.length > 1 || open ? ` · €${Number(p.amount).toFixed(2)}` : ''}
+        {p.method === 'CASH' && p.settlementId && <button type="button" onClick={() => openCashOrder(`SETTLEMENT:${p.settlementId}`, t('common.error')).catch(e => alert(e.message))} className="mx-auto block underline">{t('cash.orderLink')}</button>}
+      </div>)}
+      {open && <div className="mt-1 text-[10px] text-amber-400">{t('invoices.receivedOf', { paid: list.reduce((a, p) => a + Number(p.amount), 0).toFixed(2), due: Number(sale.dueAmount).toFixed(2) })}</div>}
+    </>;
+  };
+
   // Paid <-> unpaid from the list. Paid creates a cash settlement (journal entry); unpaid removes manual settlements.
   const handleTogglePaid = async (sale: any): Promise<string | null> => {
     const markPaid = (sale.statusName || 'Apmokėta') !== 'Apmokėta';
@@ -496,7 +512,7 @@ export function InvoicesClient({
       const res = await fetch(`/api/invoices/${sale.id}/payment-status`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: markPaid ? 'paid' : 'unpaid' }) });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || t('invoices.errStatus'));
-      setSales(sales.map(s => s.id === sale.id ? { ...s, statusName: data.sale.statusName } : s));
+      setSales(sales.map(s => s.id === sale.id ? { ...s, statusName: data.sale.statusName, payments: data.payments } : s));
       return data.sale.statusName as string;
     } catch (err: any) {
       alert(err.message);
@@ -814,11 +830,7 @@ export function InvoicesClient({
                             {statusLabel(sale.statusName || 'Apmokėta')}
                           </button>
                         )}
-                        {sale.docType !== 'KS' && sale.paidAmount > 0 && (
-                          <div className={`mt-1 text-[10px] ${Math.round((Number(sale.dueAmount) - Number(sale.paidAmount)) * 100) <= 0 ? 'text-emerald-400' : 'text-amber-400'}`}>
-                            {Math.round((Number(sale.dueAmount) - Number(sale.paidAmount)) * 100) <= 0 ? t('invoices.paidViaBank') : t('invoices.receivedOf', { paid: Number(sale.paidAmount).toFixed(2), due: Number(sale.dueAmount).toFixed(2) })}
-                          </div>
-                        )}
+                        {sale.docType !== 'KS' && paymentLines(sale)}
                       </td>
                       <td className="py-2 px-3 text-center">
                         <div className="flex items-center justify-center gap-1">
@@ -995,6 +1007,7 @@ export function InvoicesClient({
                     <span className={`inline-block px-2 py-0.5 text-[10px] font-bold rounded-full border ${(editingSale.statusName || 'Apmokėta') === 'Apmokėta' ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-amber-500/10 text-amber-400 border-amber-500/30'}`}>
                       {statusLabel(editingSale.statusName || 'Apmokėta')}
                     </span>
+                    <div>{paymentLines(sales.find(x => x.id === editingSale.id) ?? editingSale)}</div>
                   </div>
                   <button type="button"
                     onClick={async () => {

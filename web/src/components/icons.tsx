@@ -11,6 +11,7 @@ import {
   ArrowUpRight as PArrowUpRight,
   ArrowsDownUp as PArrowsDownUp,
   Bank as PBank,
+  Paperclip as PPaperclip,
   BookOpen as PBookOpen,
   BookOpenText as PBookOpenText,
   Buildings as PBuildings,
@@ -123,6 +124,7 @@ export const LogOut = wrap(PSignOut);
 export const Mail = wrap(PEnvelopeSimple);
 export const Bot = wrap(PRobot);
 export const MapPin = wrap(PMapPin);
+export const Paperclip = wrap(PPaperclip);
 export const Package = wrap(PPackage);
 export const Phone = wrap(PPhone);
 export const Plus = wrap(PPlus);

@@ -3,6 +3,7 @@ import { requireApiAccess, checkOrigin } from '@/lib/access';
 import { apiError, assertFormCompany } from '@/lib/errors';
 import { NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
+import { checkedCounterAccount } from '@/lib/bank-rules';
 import { getActiveCompanyId } from '@/lib/company';
 
 export async function GET() {
@@ -47,8 +48,8 @@ export async function POST(request: Request) {
     const res = db.prepare(`
       INSERT INTO BankTransaction (
         companyId, date, number, clientName, clientCode, sum,
-        correspondenceAccountCode, accountingBankInternalName, notes
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        correspondenceAccountCode, accountingBankInternalName, notes, counterAccount
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       companyId,
       date,
@@ -58,7 +59,8 @@ export async function POST(request: Request) {
       Number(sum),
       correspondenceAccountCode ? String(correspondenceAccountCode).trim() : '2710',
       accountingBankInternalName ? String(accountingBankInternalName).trim() : 'Bank',
-      notes ? String(notes).trim() : null
+      notes ? String(notes).trim() : null,
+      checkedCounterAccount(db, body.counterAccount, Number(sum))
     );
 
     const created = db.prepare('SELECT * FROM BankTransaction WHERE id = ?').get(res.lastInsertRowid);

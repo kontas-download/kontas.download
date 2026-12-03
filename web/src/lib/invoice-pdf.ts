@@ -32,4 +32,5 @@ export function invoiceDefinition(doc: InvoiceDocument): TDocumentDefinitions {
     {stack:[...(doc.dueDate?[{text:x.dueDate+': '+doc.dueDate,bold:true}]:[]),...(doc.seller.bankIban?[{text:x.iban+': '+doc.seller.bankIban}]:[]),...(doc.seller.bankName?[{text:x.bank+': '+doc.seller.bankName}]:[]),...(doc.seller.bankSwift?[{text:x.swift+': '+doc.seller.bankSwift}]:[])],unbreakable:true}
   ] };
 }
-export async function renderInvoicePdf(doc: InvoiceDocument): Promise<Buffer> { return pdfmake.createPdf(invoiceDefinition(doc)).getBuffer(); }
+export async function renderPdf(definition: TDocumentDefinitions): Promise<Buffer> { return pdfmake.createPdf(definition).getBuffer(); }
+export async function renderInvoicePdf(doc: InvoiceDocument): Promise<Buffer> { return renderPdf(invoiceDefinition(doc)); }

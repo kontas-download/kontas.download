@@ -5,7 +5,7 @@ import { suggestions } from '@/lib/suggestions';
 import { getActiveCompany } from '@/lib/company';
 import { InvoicesClient } from './InvoicesClient';
 import { itemCatalog } from '@/lib/item-catalog';
-import { openDocuments } from '@/lib/payments';
+import { openDocuments, salePayments } from '@/lib/payments';
 import { todayVilnius } from '@/lib/dates';
 import { resolveListPeriod, dateRangeSql } from '@/lib/list-period';
 import { saleNumberBase } from '@/lib/sale-numbers';
@@ -27,7 +27,6 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
     SELECT s.id, s.series, s.number, s.saleDate, s.payUntil, s.statusName, s.warehouseName,
            s.clientId, s.clientName, s.clientCode, s.clientVatCode, s.sumWithoutVat, s.vat, s.sumWithVat,
            s.notes, s.sellerIsVatPayer, s.sellerVatMode, s.docType, s.originalSaleId, s.correctionReason,
-           COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE saleId = s.id), 0) as paidAmount,
            ROUND(s.sumWithVat + COALESCE((SELECT SUM(sumWithVat) FROM Sale WHERE originalSaleId = s.id), 0), 2) as dueAmount,
            COALESCE((SELECT COUNT(*) FROM SaleItem WHERE saleId = s.id), 0) as itemCount,
            -- Letters go to the correspondence e-mail when the client has one, otherwise to the official e-mail.
@@ -53,6 +52,9 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
       (itemsBySaleId[item.saleId] ||= []).push(item);
     }
   }
+
+  const payments = salePayments(db, companyId);
+  for (const s of sales) s.payments = payments.get(s.id) ?? [];
 
   // Load client list for fast autocompletion
   const clients = db.prepare(`

@@ -17,6 +17,11 @@ import { migrateHr, migrateHrContacts, migrateHrLinks } from './hr-schema';
 import { migrateClientCorrespondence, migrateMail } from './mail-schema';
 import { migrateMailSignature } from './mail-signature';
 import { migrateAutomation } from './automation-schema';
+import { migrateBankApi } from './bank-api-schema';
+import { migrateCashOrders } from './cash-schema';
+import { migratePersonFund } from './person-fund-schema';
+import { migrateBankRules } from './bank-rules-schema';
+import { migrateBankSyncNames } from './bank-sync/counterparty';
 import { migratePurchaseDocuments } from './purchase-document-schema';
 import { migrateDocumentInbox } from './document-inbox-schema';
 import { migrateExchangeRates } from './exchange-rate-schema';
@@ -80,7 +85,12 @@ export function getDb() {
     migratePurchaseDocuments(db);
     migrateDocumentInbox(db);
     migrateExchangeRates(db);
+    migrateBankApi(db);
     migratePurchaseItemPrices(db);
+    migrateBankSyncNames(db);
+    migrateBankRules(db);
+    migratePersonFund(db);
+    migrateCashOrders(db);
     dbInstance = db;
   }
   return dbInstance;

@@ -41,6 +41,7 @@ const operationItems = [
   { name: 'nav.clients', href: '/clients', icon: Users },
   { name: 'nav.stock', href: '/stock', icon: Package },
   { name: 'nav.bank', href: '/bank', icon: Landmark },
+  { name: 'nav.cash', href: '/cash', icon: Wallet },
   { name: 'nav.receivables', href: '/receivables', icon: Wallet },
   { name: 'nav.mail', href: '/mail', icon: Mail },
   { name: 'nav.employees', href: '/employees', icon: UserCheck },

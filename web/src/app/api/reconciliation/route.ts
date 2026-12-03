@@ -54,7 +54,7 @@ export async function GET(req: NextRequest) {
 
     // 2. Fetch Purchases (Credit)
     const purchasesQuery = `
-      SELECT id, series, number, purchaseDate as date, sumWithVat as amount, 'PURCHASE' as type, 'Gauta SF' as docType, notes
+      SELECT id, series, number, purchaseDate as date, sumWithVat as amount, 'PURCHASE' as type, 'Gauta SF' as docType, notes, personAccount, paidByName
       FROM Purchase
       WHERE companyId = ? AND purchaseDate <= ? AND (
         (1=0)
@@ -74,7 +74,7 @@ export async function GET(req: NextRequest) {
     const bankQuery = `
       SELECT id, number, date, sum as amount, 'BANK' as type, 'Banko pavedimas' as docType, notes
       FROM BankTransaction
-      WHERE companyId = ? AND date <= ? AND (
+      WHERE companyId = ? AND date <= ? AND COALESCE(NULLIF(counterAccount,''),'2410') IN ('2410','4430') AND (
         (1=0)
         ${targetCode ? 'OR clientCode = ?' : ''}
         ${targetName ? 'OR clientName = ?' : ''}
@@ -128,6 +128,8 @@ export async function GET(req: NextRequest) {
         credit: p.amount || 0,
         balance: 0,
       });
+      // Paid on the spot by a person from own funds: nothing is owed to the supplier.
+      if (p.personAccount) rows.push({ id: `person-${p.id}`, date: p.date, docNumber: docNo, docType: 'Apmokėta asmens lėšomis', notes: p.paidByName || '', debit: p.amount || 0, credit: 0, balance: 0 });
     });
 
     // Bank

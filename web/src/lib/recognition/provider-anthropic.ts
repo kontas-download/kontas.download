@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
+import { logRecognitionAttempt } from './attempt-log';
 import { DEFAULT_RECOGNITION_MODEL } from './models';
 import { RecognitionError, RecognitionRequestSchema, type RecognitionProvider } from './types';
 
@@ -44,19 +45,24 @@ export const provider: RecognitionProvider = {
     const source = file.mimeType === 'application/pdf'
       ? { type: 'document' as const, source: { type: 'base64' as const, media_type: 'application/pdf' as const, data } }
       : { type: 'image' as const, source: { type: 'base64' as const, media_type: file.mimeType as 'image/jpeg' | 'image/png' | 'image/webp', data } };
+    const model = opts.model || DEFAULT_MODEL;
+    const started = performance.now();
+    const log = (outcome: string) => logRecognitionAttempt({ provider: 'PRIMARY', model, attempt: 1, ms: performance.now() - started, outcome, documentId: opts.documentId });
     try {
       const response = await client.messages.parse({
-        model: opts.model || DEFAULT_MODEL,
+        model,
         max_tokens: 16000,
         output_config: { format: zodOutputFormat(RecognitionRequestSchema) },
         messages: [{ role: 'user', content: [source, { type: 'text', text: opts.accounts?.length ? PROMPT + accountPrompt(opts.accounts) : PROMPT }] }],
       });
-      opts.onUsage?.({ model: opts.model || DEFAULT_MODEL, inputTokens: response.usage?.input_tokens ?? 0, outputTokens: response.usage?.output_tokens ?? 0 });
+      log('ok');
+      opts.onUsage?.({ model, inputTokens: response.usage?.input_tokens ?? 0, outputTokens: response.usage?.output_tokens ?? 0 });
       if (response.stop_reason === 'refusal') throw new RecognitionError('REFUSED', 'Paslaugos teikėjas atsisakė apdoroti šį dokumentą.');
       if (response.stop_reason === 'max_tokens') throw new RecognitionError('TRUNCATED', 'Dokumentas per didelis arba per sudėtingas: atsakymas buvo nutrauktas.');
       if (response.parsed_output === null || response.parsed_output === undefined) throw new RecognitionError('EMPTY', 'Nepavyko atpažinti dokumento duomenų.');
       return response.parsed_output;
     } catch (error) {
+      log(error instanceof Anthropic.APIConnectionTimeoutError ? 'timeout' : error instanceof Anthropic.APIError && error.status ? `http ${error.status}` : error instanceof RecognitionError ? 'rejected' : 'network error');
       throw toRecognitionError(error);
     }
   },

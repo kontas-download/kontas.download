@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-export interface ParsedRow { date: string; sum: number; clientName: string; details: string; reference: string; hash: string; line: number; account?: string; }
+export interface ParsedRow { date: string; sum: number; clientName: string; details: string; reference: string; hash: string; line: number; account?: string; counterIban?: string; }
 export interface ParseResult { rows: ParsedRow[]; errors: string[]; columns: Record<string, string>; ambiguousDirection: boolean; }
 
 const ALIASES: Record<string, string[]> = {
