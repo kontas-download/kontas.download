@@ -1,6 +1,7 @@
 import type Database from 'better-sqlite3';
 import { HttpError } from './errors';
 import { todayVilnius } from './dates';
+import { BOOKED_REMAINDER } from './bank-remainder-split';
 
 export interface OpenDocument { kind: 'SALE' | 'PURCHASE'; id: number; label: string; date: string; clientCode: string; clientName: string; due: number; paid: number; balance: number; }
 export interface Suggestion { bankTransactionId: number; kind: 'SALE' | 'PURCHASE'; documentId: number; label: string; amount: number; confidence: 'high' | 'medium'; reasons: string[]; }
@@ -37,7 +38,7 @@ export function overpaidDocuments(db: Database.Database, companyId: number) {
 
 export function unallocatedTransactions(db: Database.Database, companyId: number) {
   const rows = db.prepare(`SELECT t.id, t.date, t.sum, COALESCE(t.clientName,'') clientName, COALESCE(t.clientCode,'') clientCode, COALESCE(t.number,'') number, COALESCE(t.notes,'') notes,
-      ROUND(ABS(t.sum) - COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE bankTransactionId=t.id),0),2) remaining
+      ROUND(ABS(t.sum) - COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE bankTransactionId=t.id),0) - ${BOOKED_REMAINDER},2) remaining
     FROM BankTransaction t WHERE t.companyId=? AND t.sum<>0 AND COALESCE(NULLIF(t.counterAccount,''),CASE WHEN t.sum>0 THEN '2410' ELSE '4430' END)=CASE WHEN t.sum>0 THEN '2410' ELSE '4430' END ORDER BY t.date, t.id`).all(companyId) as { id: number; date: string; sum: number; clientName: string; clientCode: string; number: string; notes: string; remaining: number }[];
   return rows.filter(t => t.remaining > 0.004);
 }

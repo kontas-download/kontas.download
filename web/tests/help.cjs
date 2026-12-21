@@ -111,7 +111,7 @@ test('document recognition help: the pairing section covers e-mail pairing and m
   const page = helpPages.find(p => p.slug === 'document-recognition');
   assert.ok(page);
   const titles = { lt: 'Du dokumentai vienam pirkimui', ru: 'Два документа для одной покупки', en: 'Two documents for one purchase' };
-  const email = { lt: /viename el\. laiške/, ru: /в одном письме/, en: /in one e-mail/ };
+  const email = { lt: /Vieno laiško/, ru: /Документы одного письма/, en: /Documents of one e-mail/ };
   const manual = { lt: /Rankinis sujungimas/, ru: /Ручное соединение/, en: /Pairing by hand/ };
   for (const lang of LANGS) {
     const section = page.text[lang].notes.find(s => s.title === titles[lang]);
@@ -119,5 +119,15 @@ test('document recognition help: the pairing section covers e-mail pairing and m
     const text = section.items.join('\n');
     assert.match(text, email[lang], `${lang}: e-mail pairing paragraph`);
     assert.match(text, manual[lang], `${lang}: manual pairing paragraph`);
+  }
+});
+
+test('bank help: foreign-currency card payments and the remainder button are described in all languages', () => {
+  const page = helpPages.find(p => p.text.lt.title.startsWith('Mokėjimų susiejimas'));
+  assert.ok(page);
+  for (const lang of LANGS) {
+    const rules = page.text[lang].rules.join('\n');
+    assert.match(rules, /2026\.11\.24 21\.20 USD/, `${lang}: foreign card amount example`);
+    assert.match(rules, /Priskirti likutį/, `${lang}: remainder button`);
   }
 });

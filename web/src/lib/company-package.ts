@@ -371,7 +371,7 @@ export function importCompanyPackage(db: Database.Database, input: unknown, opti
 
       // Journal: the triggers have just posted every document by today's rules. The source journal is restored instead, row for
       // row, so historical postings (manual entries, legacy imports, rows posted under older rules) are identical in the copy.
-      const sourceMap: Record<string, Map<unknown, number>> = { SALE: map.sale, PURCHASE: map.purchase, BANK: map.bank, PAYROLL: map.payroll, SETTLEMENT: map.settlement, INVENTORY: map.movement, FIXED_ASSET: map.assetPosting };
+      const sourceMap: Record<string, Map<unknown, number>> = { SALE: map.sale, PURCHASE: map.purchase, BANK: map.bank, BANK_REMAINDER: map.bank, PAYROLL: map.payroll, SETTLEMENT: map.settlement, INVENTORY: map.movement, FIXED_ASSET: map.assetPosting };
       const key = (r: Row) => [r.sourceType, r.sourceId, r.debitAccount, r.creditAccount, Math.round(Number(r.amount) * 100)].join('|');
       const generated = (db.prepare("SELECT sourceType,sourceId,debitAccount,creditAccount,amount FROM GeneralEntry WHERE companyId=? AND sourceType IN ('SALE','PURCHASE','BANK','PAYROLL')").all(companyId) as Row[]).map(key).sort();
       db.prepare('DELETE FROM GeneralEntry WHERE companyId=?').run(companyId);

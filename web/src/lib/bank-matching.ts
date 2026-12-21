@@ -1,3 +1,4 @@
+import { BOOKED_REMAINDER } from './bank-remainder-split';
 import type Database from 'better-sqlite3';
 import { HttpError } from './errors';
 import { allocatePayment, numberPattern, openDocuments } from './payments';
@@ -12,8 +13,8 @@ const MIN_CONFIDENCE = 60;
 const DAYS_BEFORE = 3;
 const DAYS_AFTER = 10;
 
-export type ReasonCode = 'AMOUNT' | 'DATE_SAME' | 'DATE_NEAR' | 'DATE_WINDOW' | 'CARD' | 'SUPPLIER_CODE' | 'SUPPLIER_NAME' | 'SUPPLIER_NAME_PART' | 'NUMBER' | 'ALREADY_MATCHED' | 'AMBIGUOUS';
-export interface MatchDoc { kind: 'purchase' | 'document'; id: number; label: string; date: string; gross: number; supplierName: string; supplierCode: string; cardLast4: string | null }
+export type ReasonCode = 'AMOUNT' | 'FOREIGN_AMOUNT' | 'DATE_SAME' | 'DATE_NEAR' | 'DATE_WINDOW' | 'CARD' | 'SUPPLIER_CODE' | 'SUPPLIER_NAME' | 'SUPPLIER_NAME_PART' | 'NUMBER' | 'ALREADY_MATCHED' | 'AMBIGUOUS';
+export interface MatchDoc { kind: 'purchase' | 'document'; id: number; label: string; date: string; gross: number; supplierName: string; supplierCode: string; cardLast4: string | null; foreign?: { currency: string; gross: number } | null }
 export interface MatchTxn { id: number; date: string; sum: number; clientName: string; clientCode: string; number: string; notes: string; allocated: number }
 export interface Score { confidence: number; reasons: ReasonCode[]; dayDelta: number }
 
@@ -24,19 +25,36 @@ const LEGAL = new Set(['uab', 'mb', 'ab', 'vsi', 'ii', 'iv', 'kb', 'sia', 'oy', 
 const tokens = (v: string) => fold(v).split(' ').filter(t => t.length >= 3 && !LEGAL.has(t));
 const dayNumber = (d: string) => Math.round(Date.parse(d.slice(0, 10) + 'T00:00:00Z') / 86400000);
 
+// A card purchase in a foreign currency: the bank line text carries the original date, amount and currency ("... 2026.11.24 21.20 USD ..."). Null when absent or EUR.
+export function parseForeignCardAmount(text: string): { date: string; amount: number; currency: string } | null {
+  const m = /(\d{4})\.(\d{2})\.(\d{2})\s+(\d{1,3}(?:[ ,.]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)\s+([A-Z]{3})\b/.exec(text || '');
+  if (!m || m[5] === 'EUR') return null;
+  let raw = m[4].replace(/ /g, '');
+  const lastDot = raw.lastIndexOf('.'), lastComma = raw.lastIndexOf(',');
+  const dec = Math.max(lastDot, lastComma);
+  if (dec >= 0 && (raw.length - dec - 1 <= 2 || (lastDot >= 0 && lastComma >= 0))) raw = raw.slice(0, dec).replace(/[.,]/g, '') + '.' + raw.slice(dec + 1);
+  else raw = raw.replace(/[.,]/g, '');
+  const amount = Number(raw);
+  return Number.isFinite(amount) ? { date: `${m[1]}-${m[2]}-${m[3]}`, amount, currency: m[5] } : null;
+}
+
 // Pure scoring of one document against one outgoing bank line; null when they cannot be the same payment.
 export function scoreMatch(doc: MatchDoc, txn: MatchTxn): Score | null {
   if (!(txn.sum < 0)) return null;
   const remaining = cents(Math.abs(txn.sum)) - cents(txn.allocated);
-  if (remaining !== cents(doc.gross)) return null;
-  const dayDelta = dayNumber(txn.date) - dayNumber(doc.date);
   const text = [txn.clientName, txn.number, txn.notes].join(' ');
+  // Foreign-currency purchase: the amount in the original currency must equal, and the EUR amount of the bank (rate + margin) must be plausible.
+  const card = doc.foreign ? parseForeignCardAmount(text) : null;
+  const foreignHit = Boolean(doc.foreign && card && card.currency === doc.foreign.currency && Math.abs(card.amount - doc.foreign.gross) <= 0.01 + 1e-9
+    && remaining > 0 && Math.abs(remaining - cents(doc.gross)) <= Math.round(cents(doc.gross) * 0.1));
+  if (!foreignHit && remaining !== cents(doc.gross)) return null;
+  const dayDelta = dayNumber(foreignHit && card ? card.date : txn.date) - dayNumber(doc.date);
   const pattern = numberPattern(doc.label);
   const numberHit = Boolean(pattern && pattern.test(text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')));
   const inWindow = dayDelta >= -DAYS_BEFORE && dayDelta <= DAYS_AFTER;
   if (!inWindow && !numberHit) return null;
 
-  const reasons: ReasonCode[] = ['AMOUNT'];
+  const reasons: ReasonCode[] = [foreignHit ? 'FOREIGN_AMOUNT' : 'AMOUNT'];
   let score = 50;
   if (inWindow) {
     const d = Math.abs(dayDelta);
@@ -61,7 +79,7 @@ export interface PurchaseSuggestion { kind: 'purchase' | 'document'; bankTransac
 
 function outgoingLines(db: Database.Database, companyId: number, onlyId?: number, accounts: string[] = []): (MatchTxn & { counterparty: string })[] {
   const rows = db.prepare(`SELECT t.id, t.date, t.sum, COALESCE(t.clientName,'') clientName, COALESCE(t.clientCode,'') clientCode, COALESCE(t.number,'') number, COALESCE(t.notes,'') notes,
-      ROUND(COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE bankTransactionId=t.id),0),2) allocated
+      ROUND(COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE bankTransactionId=t.id),0)+${BOOKED_REMAINDER},2) allocated
     FROM BankTransaction t WHERE t.companyId=? AND t.sum<0 AND COALESCE(NULLIF(t.counterAccount,''),'4430') IN (SELECT value FROM json_each(?)) ${onlyId ? 'AND t.id=?' : ''}`).all(...[companyId, JSON.stringify(['4430', ...accounts]), ...(onlyId ? [onlyId] : [])]) as (MatchTxn & { counterparty: string })[];
   return rows.filter(r => cents(r.allocated) < cents(Math.abs(r.sum))).map(r => ({ ...r, counterparty: r.clientName }));
 }
@@ -70,14 +88,14 @@ function outgoingLines(db: Database.Database, companyId: number, onlyId?: number
 function unpaidPurchases(db: Database.Database, companyId: number, onlyId?: number): MatchDoc[] {
   const open = openDocuments(db, companyId).filter(d => d.kind === 'PURCHASE' && (!onlyId || d.id === onlyId));
   if (!open.length) return [];
-  const extra = db.prepare(`SELECT p.id, p.paidBy, p.paymentMethod, p.cardLast4, COALESCE(p.clientCode, c.code, '') AS code, COALESCE(p.clientName, c.name, '') AS name
-    FROM Purchase p LEFT JOIN Client c ON c.id=p.clientId WHERE p.companyId=?`).all(companyId) as { id: number; paidBy: string | null; paymentMethod: string | null; cardLast4: string | null; code: string; name: string }[];
+  const extra = db.prepare(`SELECT p.id, p.paidBy, p.paymentMethod, p.cardLast4, COALESCE(p.clientCode, c.code, '') AS code, COALESCE(p.clientName, c.name, '') AS name, f.currency AS fxCurrency, f.gross AS fxGross
+    FROM Purchase p LEFT JOIN Client c ON c.id=p.clientId LEFT JOIN PurchaseForeignAmount f ON f.purchaseId=p.id WHERE p.companyId=?`).all(companyId) as { id: number; paidBy: string | null; paymentMethod: string | null; cardLast4: string | null; code: string; name: string; fxCurrency: string | null; fxGross: number | null }[];
   const byId = new Map(extra.map(e => [e.id, e]));
   const out: MatchDoc[] = [];
   for (const d of open) {
     const e = byId.get(d.id);
     if (!e || e.paidBy === 'PERSON' || e.paymentMethod === 'CASH') continue;
-    out.push({ kind: 'purchase', id: d.id, label: d.label, date: d.date, gross: d.balance, supplierName: e.name || d.clientName, supplierCode: e.code || d.clientCode, cardLast4: e.cardLast4 });
+    out.push({ kind: 'purchase', id: d.id, label: d.label, date: d.date, gross: d.balance, supplierName: e.name || d.clientName, supplierCode: e.code || d.clientCode, cardLast4: e.cardLast4, foreign: e.fxCurrency && e.fxGross != null ? { currency: e.fxCurrency, gross: e.fxGross } : null });
   }
   return out;
 }
@@ -119,7 +137,8 @@ export function rankMatches(docs: MatchDoc[], lines: (MatchTxn & { counterparty:
       confidence, reasons: ambiguous ? [...p.score.reasons, 'AMBIGUOUS' as ReasonCode] : p.score.reasons, dayDelta: p.score.dayDelta,
       txn: { id: p.line.id, date: p.line.date, sum: p.line.sum, counterparty: p.line.counterparty, notes: p.line.notes },
     };
-  }).sort((a, b) => b.confidence - a.confidence || a.txn.date.localeCompare(b.txn.date) || a.bankTransactionId - b.bankTransactionId);
+  // Equal candidates (several identical payments a day apart): the one closest to the document date comes first.
+  }).sort((a, b) => b.confidence - a.confidence || Math.abs(a.dayDelta) - Math.abs(b.dayDelta) || a.txn.date.localeCompare(b.txn.date) || a.bankTransactionId - b.bankTransactionId);
 }
 
 // Whole bank side: lines with a suggested purchase, and lines with a suggested received (unconfirmed) document.

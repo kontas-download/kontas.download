@@ -9,6 +9,8 @@ import { BankSyncPanel } from '@/components/BankSyncPanel';
 import { BankRulesPanel } from '@/components/BankRulesPanel';
 import { BankStatementImport } from '@/components/BankStatementImport';
 import { BankPaymentsPanel } from '@/components/BankPaymentsPanel';
+import { BankRemainderDialog } from '@/components/BankRemainderDialog';
+import type { RemainderPart } from '@/lib/bank-remainder-split';
 import { PurchaseBankMatches } from '@/components/PurchaseBankMatches';
 import { 
   Search, 
@@ -70,6 +72,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
   const [editingTx, setEditingTx] = useState<any | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [remainderTx, setRemainderTx] = useState<any | null>(null);
 
   const [formData, setFormData] = useState({
     date: new Date().toISOString().split('T')[0],
@@ -191,6 +194,14 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
     return filteredAndSorted.slice(start, start + pageSize);
   }, [filteredAndSorted, currentPage, pageSize]);
 
+  const replaceRow = (row: any) => setTransactions(prev => prev.map(x => x.id === row.id ? row : x));
+  const undoRemainder = async (t: any) => {
+    if (!(await askConfirm(tr('bank.rem.confirmUndo')))) return;
+    const res = await fetch(`/api/bank/${t.id}/remainder`, { method: 'DELETE' });
+    const data = await res.json();
+    if (res.ok) replaceRow(data.transaction); else window.alert(data.error);
+  };
+
   const openCreateModal = () => {
     setEditingTx(null);
     setFormData({
@@ -254,6 +265,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || tr('bank.updateFailed'));
         setTransactions(transactions.map(t => t.id === editingTx.id ? { ...t, ...data.transaction } : t));
+        router.refresh(); // a changed sum, date or account removes the booked remainder on the server
       } else {
         const res = await fetch('/api/bank', {
           method: 'POST',
@@ -521,6 +533,12 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
                       {t.proof === 'OLD' ? <span className="text-slate-500">—</span> : <>
                         <span title={tr(`bank.proofHint${proofKey(t)}`)} className={`inline-block whitespace-nowrap rounded border px-1.5 py-0.5 text-xs font-semibold ${proofStyle[t.proof as BankProof]}`}>{tr(`bank.proof${proofKey(t)}`)}</span>
                         {t.documents?.map((d: LinkedDocument) => <a key={d.href} href={d.href} target="_blank" rel="noreferrer" title={tr('bank.openDocument', { label: d.label })} className="mt-0.5 block max-w-[140px] truncate text-xs text-emerald-300 underline hover:text-emerald-200">{d.label}</a>)}
+                        {t.foreignRemainder != null && <div className="mt-0.5 max-w-[170px] text-xs text-amber-300">{tr('bank.foreignRemainder', { amount: formatMoney(lang, t.foreignRemainder) })}
+                          {Number(t.sum) < 0 && t.counter === '4430' && <button type="button" onClick={() => setRemainderTx(t)} className="mt-1 block rounded border border-amber-600 px-2 py-0.5 font-semibold text-amber-200 hover:bg-amber-500/10">{tr('bank.rem.assign')}</button>}
+                        </div>}
+                        {t.remainderParts?.length > 0 && <div className="mt-0.5 max-w-[170px] text-xs text-slate-400">{tr('bank.rem.booked', { parts: t.remainderParts.map((p: RemainderPart) => `${p.account} ${formatMoney(lang, p.amount)}`).join(', ') })}
+                          <button type="button" onClick={() => undoRemainder(t)} className="block underline hover:text-slate-200">{tr('bank.rem.undo')}</button>
+                        </div>}
                       </>}
                     </td>
                     <td className="py-2.5 px-3 text-slate-400 font-sans">
@@ -577,6 +595,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
       <BankSyncPanel onImported={() => router.refresh()} />
       <BankStatementImport onImported={() => router.refresh()} />
       <BankRulesPanel onApplied={() => router.refresh()} />
+
+      {remainderTx && <BankRemainderDialog row={remainderTx} accountNames={accountNames} onClose={() => setRemainderTx(null)} onSaved={row => { replaceRow(row); setRemainderTx(null); }} />}
 
       {/* Modal: Create/Edit Bank Transaction */}
       {isModalOpen && (

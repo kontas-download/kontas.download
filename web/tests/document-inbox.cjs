@@ -141,19 +141,19 @@ test('PDF and images are stored with source EMAIL and the sender; small inline i
   assert.match(translateServerError('Išsaugota dokumentų: 3', 'en'), /Documents stored: 3/);
 });
 
-test('a duplicate attachment is not an error; at most 10 attachments are read per message', async () => {
+test('a duplicate attachment is not an error; at most 30 attachments are read per message', async () => {
   configure(5);
   const same = pdf();
   const s = server({ messages: [
     { uid: 1, source: mail({ atts: [att('a.pdf', 'application/pdf', same)] }) },
     { uid: 2, source: mail({ atts: [att('a-again.pdf', 'application/pdf', same)] }) },
-    { uid: 3, source: mail({ atts: Array.from({ length: 12 }, (_, i) => att(`f${i}.pdf`, 'application/pdf', pdf())) }) },
+    { uid: 3, source: mail({ atts: Array.from({ length: 33 }, (_, i) => att(`f${i}.pdf`, 'application/pdf', pdf())) }) },
   ] });
   await inbox.pollInbox(5, s.deps);
   const rows = logOf(5);
   assert.equal(rows[1].status, 'IMPORTED');
   assert.match(rows[1].detail, /Dublikatas: a-again\.pdf/);
-  assert.equal(docs(5).length, 1 + 10);
+  assert.equal(docs(5).length, 1 + 30);
   assert.match(rows[2].detail, /Per daug priedų/);
 });
 

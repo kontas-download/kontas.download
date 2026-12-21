@@ -55,4 +55,14 @@ export function migrateDocumentInbox(db: Database.Database) {
     if (have.size && !have.has('source')) db.exec("ALTER TABLE DocumentInboxMessage ADD COLUMN source TEXT NOT NULL DEFAULT 'IMAP'");
     db.prepare("INSERT INTO AppMigration VALUES(?,datetime('now'))").run('2026-11-document-inbox-v3');
   })();
+  // A message being processed right now: the Message-ID is claimed before the (slow) attachment work so a double delivery is handled once.
+  db.transaction(() => {
+    if (db.prepare('SELECT version FROM AppMigration WHERE version=?').get('2026-12-document-inbox-v4')) return;
+    db.exec(`CREATE TABLE IF NOT EXISTS DocumentInboxClaim(
+        companyId INTEGER NOT NULL REFERENCES Company(id) ON DELETE CASCADE,
+        messageId TEXT NOT NULL,
+        claimedAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+        PRIMARY KEY(companyId,messageId));`);
+    db.prepare("INSERT INTO AppMigration VALUES(?,datetime('now'))").run('2026-12-document-inbox-v4');
+  })();
 }

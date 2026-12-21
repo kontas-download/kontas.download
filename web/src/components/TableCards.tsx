@@ -11,9 +11,15 @@ export function TableCards() {
   useEffect(() => {
     const phone = window.matchMedia('(max-width: 767px)');
     let frame = 0;
+    let retry = 0;
+    // A streamed page segment is hydrated after the layout: changing its server HTML before that makes React report a mismatch.
+    // A table React has not yet attached its fiber to is left alone and labelled on the next pass.
+    const hydrated = (el: Element) => Object.keys(el).some(k => k.startsWith('__reactFiber$'));
     const label = () => {
       frame = 0;
+      let pending = false;
       for (const table of document.querySelectorAll<HTMLTableElement>('table.cards')) {
+        if (!hydrated(table)) { pending = true; continue; }
         const head = table.tHead?.rows[table.tHead.rows.length - 1];
         const names = head ? cellLabels([...head.cells].map(th => ({ text: th.textContent ?? '', span: th.colSpan }))) : [];
         for (const body of table.tBodies) for (const row of body.rows) {
@@ -33,13 +39,14 @@ export function TableCards() {
           }
         }
       }
+      if (pending && !retry) retry = window.setTimeout(() => { retry = 0; schedule(); }, 150);
     };
     const schedule = () => { if (phone.matches && !frame) frame = requestAnimationFrame(label); };
     const observer = new MutationObserver(schedule);
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
     phone.addEventListener('change', schedule);
     schedule();
-    return () => { observer.disconnect(); phone.removeEventListener('change', schedule); cancelAnimationFrame(frame); };
+    return () => { observer.disconnect(); phone.removeEventListener('change', schedule); cancelAnimationFrame(frame); clearTimeout(retry); };
   }, []);
   return null;
 }

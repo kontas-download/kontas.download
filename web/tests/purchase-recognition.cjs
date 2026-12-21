@@ -485,3 +485,38 @@ test('preview: a misread fuel receipt is corrected by its own arithmetic, and a 
   assert.ok(next.warnings.some(w => /7055 anksčiau mokėjo Vardas Pavardė/.test(w)));
   assert.equal((await preview('kuras-3', receipt('DG-6', 41.02, { payment: { method: 'CARD', cardLast4: '1111' } }))).draft.paidBy, 'COMPANY');
 });
+
+test('foreign supplier tax: decision function', () => {
+  const doc = (supplier, rate, vat) => ({ supplier, lines: [{ vatRate: rate, vat, net: 10, gross: 10 + vat }], totals: { net: 10, vat, gross: 10 + vat }, vatBreakdown: [{ rate }] });
+  assert.equal(rec.isForeignSupplierTax(doc({ name: 'DeepSeek', code: null, vatCode: null, address: 'Hangzhou, China' }, 6, 0.6)), true);
+  assert.equal(rec.isForeignSupplierTax(doc({ name: 'DeepSeek', code: null, vatCode: null, address: null }, 6, 0.6)), true, 'no Lithuanian marker and a rate Lithuania does not have');
+  assert.equal(rec.isForeignSupplierTax(doc({ name: 'UAB Tiekėjas', code: '300000001', vatCode: 'LT100000000011', address: 'Vilnius' }, 21, 2.1)), false);
+  assert.equal(rec.isForeignSupplierTax(doc({ name: 'UAB Tiekėjas', code: '300000001', vatCode: null, address: null }, 6, 0.6)), false, 'Lithuanian company code: unsure, do nothing');
+  assert.equal(rec.isForeignSupplierTax(doc({ name: 'GmbH', code: null, vatCode: 'DE 123456789', address: 'Berlin' }, 19, 1.9)), true);
+  assert.equal(rec.isForeignSupplierTax(doc({ name: null, code: null, vatCode: null, address: null }, null, 0)), false);
+  assert.equal(rec.isForeignSupplierTax(doc({ name: 'X', code: null, vatCode: null, address: 'Kaunas' }, 6, 0.6)), false);
+});
+
+test('foreign supplier tax: prefill puts the tax into the cost, EXCLUDED for a non-payer, no auto code for a payer', async () => {
+  const deepseek = over => extracted({
+    supplier: { name: 'DeepSeek', code: null, vatCode: null, address: 'Hangzhou, China' }, buyer: { name: 'MB Be PVM', code: '333333333', vatCode: null },
+    docKind: 'RECEIPT', currency: 'USD', number: 'DS-' + (++counter),
+    lines: [{ name: 'DeepSeek API tokens', quantity: 1, unitPrice: 10, net: 10, vatRate: 6, vat: 0.6, gross: 10.6 }],
+    totals: { net: 10, vat: 0.6, gross: 10.6 }, vatBreakdown: [{ rate: 6, net: 10, vat: 0.6 }], ...over,
+  });
+  const idNon = await extractedDoc(3, null, deepseek());
+  const non = rec.previewDocument(3, idNon);
+  assert.equal(non.draft.lines[0].net, 10.6); assert.equal(non.draft.lines[0].vat, 0); assert.equal(non.draft.lines[0].vatRate, 0); assert.equal(non.draft.lines[0].gross, 10.6);
+  assert.equal(non.draft.lines[0].taxCode, 'EXCLUDED');
+  assert.deepEqual([non.draft.totals.net, non.draft.totals.vat, non.draft.totals.gross], [10.6, 0, 10.6]);
+  assert.ok(non.warnings.some(w => w.startsWith('Užsienio mokestis')));
+  assert.ok(!non.warnings.some(w => w.includes('atvirkštiniu')));
+  assert.equal(non.extracted.lines[0].vat, 0.6, 'recognized values stay untouched');
+  const idPay = await extractedDoc(1, null, deepseek({ buyer: { name: 'UAB Pirkėjas', code: '111111111', vatCode: 'LT111111119' } }));
+  const pay = rec.previewDocument(1, idPay);
+  assert.equal(pay.draft.lines[0].net, 10.6); assert.equal(pay.draft.lines[0].vat, 0);
+  assert.equal(pay.draft.lines[0].taxCode, null);
+  assert.ok(pay.warnings.some(w => w.startsWith('Užsienio mokestis')) && pay.warnings.some(w => w.includes('PVM20/PVM21')));
+  const lt = rec.previewDocument(1, await extractedDoc(1, null, extracted({ number: 'LT-FT' })));
+  assert.equal(lt.draft.lines[0].vat, 4.2); assert.ok(!lt.warnings.some(w => w.startsWith('Užsienio mokestis')));
+});

@@ -10,8 +10,13 @@ export const resolvePurchasePeriod = resolveListPeriod;
 export function purchaseListQuery(companyId: number, from: string | null, to: string | null): { sql: string; args: (string | number)[] } {
   const range = dateRangeSql('p.purchaseDate', from, to);
   return {
-    sql: `SELECT p.*, (SELECT COUNT(*) FROM PurchaseItem WHERE purchaseId = p.id) as itemCount
-      FROM Purchase p WHERE p.companyId = ?${range.sql} ORDER BY p.purchaseDate DESC, p.id DESC`,
+    // bankPaid / bankDate: what the linked bank statement lines cover (PaymentAllocation); dueAmount includes credit notes, as for sales.
+    // foreignCurrency / foreignGross: the total as printed on a document in another currency (the purchase itself is kept in EUR).
+    sql: `SELECT p.*, f.currency as foreignCurrency, f.gross as foreignGross, (SELECT COUNT(*) FROM PurchaseItem WHERE purchaseId = p.id) as itemCount,
+        (SELECT ROUND(SUM(a.amount), 2) FROM PaymentAllocation a WHERE a.purchaseId = p.id) as bankPaid,
+        (SELECT MAX(t.date) FROM PaymentAllocation a JOIN BankTransaction t ON t.id = a.bankTransactionId WHERE a.purchaseId = p.id) as bankDate,
+        ROUND(p.sumWithVat + COALESCE((SELECT SUM(c.sumWithVat) FROM Purchase c WHERE c.originalPurchaseId = p.id), 0), 2) as dueAmount
+      FROM Purchase p LEFT JOIN PurchaseForeignAmount f ON f.purchaseId = p.id WHERE p.companyId = ?${range.sql} ORDER BY p.purchaseDate DESC, p.id DESC`,
     args: [companyId, ...range.args],
   };
 }

@@ -73,3 +73,21 @@ test('purchases API filters by inclusive purchase date, rejects bad dates, retur
   const all = period.purchaseListQuery(1, null, null);
   assert.equal(db.prepare(all.sql).all(...all.args).length, 5);
 });
+
+test('the purchase list carries what linked bank statement lines paid: full, partial, none, with a credit note', () => {
+  const db = getDb();
+  const buy = (number, sum, extra = {}) => db.prepare("INSERT INTO Purchase (number, purchaseDate, sumWithVat, companyId, docType, originalPurchaseId) VALUES (?, '2027-03-01', ?, 1, ?, ?)").run(number, sum, extra.docType ?? 'SF', extra.original ?? null).lastInsertRowid;
+  const line = (date, sum) => db.prepare('INSERT INTO BankTransaction (date, sum, companyId) VALUES (?, ?, 1)').run(date, sum).lastInsertRowid;
+  const pay = (txn, purchaseId, amount) => db.prepare('INSERT INTO PaymentAllocation (companyId, bankTransactionId, purchaseId, amount, createdAt) VALUES (1, ?, ?, ?, 0)').run(txn, purchaseId, amount);
+  const full = buy('BANK-FULL', 121), part = buy('BANK-PART', 200), none = buy('BANK-NONE', 50), credited = buy('BANK-KS', 100);
+  buy('BANK-KS-1', -20, { docType: 'KS', original: credited });
+  pay(line('2027-03-05', -100), full, 100); pay(line('2027-03-09', -21), full, 21);
+  pay(line('2027-03-07', -80), part, 80);
+  pay(line('2027-03-08', -80), credited, 80);
+  const q = period.purchaseListQuery(1, '2027-01-01', '2027-12-31');
+  const rows = Object.fromEntries(db.prepare(q.sql).all(...q.args).map(r => [r.number, r]));
+  assert.equal(rows['BANK-FULL'].bankPaid, 121); assert.equal(rows['BANK-FULL'].bankDate.slice(0, 10), '2027-03-09'); assert.equal(rows['BANK-FULL'].dueAmount, 121);
+  assert.equal(rows['BANK-PART'].bankPaid, 80); assert.equal(rows['BANK-PART'].dueAmount, 200);
+  assert.equal(rows['BANK-NONE'].bankPaid, null); assert.equal(rows['BANK-NONE'].bankDate, null);
+  assert.equal(rows['BANK-KS'].bankPaid, 80); assert.equal(rows['BANK-KS'].dueAmount, 80, 'a credit note lowers what is due');
+});

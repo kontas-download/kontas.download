@@ -126,7 +126,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
   // Attaching to an existing purchase: the result notice, the manual purchase search and its hits.
   const [attachNotice, setAttachNotice] = useState('');
   // The receipt received together with this invoice (or the invoice this receipt waits for) and the note of an ambiguous batch.
-  const [pairing, setPairing] = useState<{ receipt: { id: number; fileName: string; mimeType: string; gross: number | null; supplier: string | null } | null; pairedWithId: number | null; note: string | null; siblings?: { id: number; fileName: string; mimeType: string }[]; related?: { id: number; fileName: string; mimeType: string; role: string | null }[] } | null>(null);
+  const [pairing, setPairing] = useState<{ receipt: { id: number; fileName: string; mimeType: string; gross: number | null; supplier: string | null } | null; children?: { id: number; fileName: string; mimeType: string; gross: number | null; supplier: string | null; role: 'PAYMENT_RECEIPT' | 'ATTACHMENT' }[]; pairedWithId: number | null; note: string | null; siblings?: { id: number; fileName: string; mimeType: string }[]; related?: { id: number; fileName: string; mimeType: string; role: string | null }[] } | null>(null);
   // Which original is shown on the left: this document, its paired receipt, another original of the same purchase or a batch sibling.
   const [shownId, setShownId] = useState<number | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -279,7 +279,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
       if (!ok) { setServerFields(data.fields || {}); setMessage(data.error || t('common.error')); return; }
       // A bank line that probably paid this document is offered right away (the person still has to link it).
       const purchaseId = (data.purchase as { id?: number } | undefined)?.id;
-      pairNotice(data.pairedReceipt as { attached: boolean; reason?: string; message?: string } | null | undefined);
+      pairNotices(data);
       const proceed = async () => {
         if (purchaseId) {
           const found = await fetch(`/api/purchases/${purchaseId}/bank-matches`, { cache: 'no-store' }).then(r => r.json()).catch(() => null);
@@ -291,7 +291,12 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
       await proceed();
     } finally { setBusy(false); }
   }
-  // What happened to the receipt received together with the confirmed invoice.
+  // What happened to the receipt and the attachments received together with the confirmed invoice.
+  function pairNotices(data: Record<string, unknown>) {
+    type Outcome = { attached: boolean; reason?: string; message?: string };
+    pairNotice(data.pairedReceipt as Outcome | null | undefined);
+    for (const o of (Array.isArray(data.pairedAttachments) ? data.pairedAttachments : []) as Outcome[]) pairNotice(o);
+  }
   function pairNotice(outcome: { attached: boolean; reason?: string; message?: string } | null | undefined) {
     if (!outcome) return;
     window.alert(outcome.attached ? t('docs.pairAttached') : outcome.reason === 'MISMATCH' ? t('docs.pairMismatch') : t('docs.pairFailed', { message: outcome.message || t('common.error') }));
@@ -367,7 +372,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
         deductionPercent: xmlOptions.deduction.trim() ? Number(xmlOptions.deduction.replace(',', '.')) : undefined, debitAccount: xmlOptions.debitAccount || undefined, accountSource: xmlOptions.accountSource || undefined,
       });
       if (!ok) { setServerFields(data.fields || {}); setMessage(data.error || t('common.error')); return; }
-      pairNotice(data.pairedReceipt as { attached: boolean; reason?: string; message?: string } | null | undefined);
+      pairNotices(data);
       if (typeof data.suggestAllowSender === 'string') { setAllowOffer({ address: data.suggestAllowSender, proceed: goNext }); return; }
       goNext();
     } finally { setBusy(false); }
@@ -462,7 +467,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
         <div className="min-w-0">
           <h1 className="text-lg font-bold text-white truncate">{t('docs.reviewTitle')}: {info.fileName}</h1>
           <p className="flex flex-wrap items-center gap-x-1 gap-y-1 text-xs text-slate-400">{t(`docs.status_${info.status}`)}{info.source === 'EMAIL' && info.sender ? ` · ${info.originalSender ? t('docs.originalSender', { sender: info.sender, original: info.originalSender }) : info.sender}` : ''}{info.costEur ? ` · ${t('docs.costApprox', { cost: info.costEur.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 4 }) })}` : ''}</p>
-          {(pairing?.receipt || pairing?.related?.some(d => d.role === 'PAYMENT_RECEIPT')) && <p className="mt-1"><span className="inline-flex items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-xs font-bold text-emerald-300"><Paperclip className="h-3 w-3" />{t('docs.pairMerged')}</span></p>}
+          {(pairing?.children?.length || pairing?.related?.some(d => d.role === 'PAYMENT_RECEIPT' || d.role === 'ATTACHMENT')) && <p className="mt-1"><span className="inline-flex items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-xs font-bold text-emerald-300"><Paperclip className="h-3 w-3" />{t('docs.pairMerged')}</span></p>}
           {(pairing?.pairedWithId || info.role === 'PAYMENT_RECEIPT') && !pairing?.receipt && (() => { const inv = pairing?.pairedWithId ?? pairing?.related?.find(d => (d.role ?? 'PRIMARY') === 'PRIMARY')?.id; return inv ? <p className="mt-1"><Link href={`/purchase-documents/${inv}`} className="inline-flex items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-xs font-bold text-emerald-300 hover:bg-emerald-900"><Paperclip className="h-3 w-3" />{t('docs.pairIsReceiptOf', { id: inv })}</Link></p> : null; })()}
         </div>
         <div className="flex gap-2">
@@ -477,22 +482,21 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
       {info.error && <p role="alert" className="rounded-xl border border-rose-800 bg-rose-950/40 p-3 text-sm text-rose-200">{info.error}</p>}
       {attachNotice && <p role="status" className="rounded-xl border border-emerald-800 bg-emerald-950/30 p-3 text-sm text-emerald-100">{attachNotice}</p>}
       {message && <p role="alert" className="rounded-xl border border-rose-800 bg-rose-950/40 p-3 text-sm text-rose-200">{message}</p>}
-      {open && pairing?.receipt && (
+      {open && Boolean(pairing?.children?.length) && (
         <section aria-label={t('docs.pairedTitle')} className="rounded-xl border border-emerald-800 bg-emerald-950/30 p-3 text-sm text-emerald-100">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <strong>{t('docs.pairedTitle')}</strong>
-              <div className="text-xs text-emerald-200/80">{[pairing.receipt.fileName, pairing.receipt.supplier, pairing.receipt.gross != null ? `${money(pairing.receipt.gross)} €` : null].filter(Boolean).join(' · ')}</div>
+              {pairing?.children?.map(c => <div key={c.id} className="text-xs text-emerald-200/80">{[c.role === 'ATTACHMENT' ? t('docs.roleAttachment') : t('docs.pairRoleReceipt'), c.fileName, c.supplier, c.gross != null ? `${money(c.gross)} €` : null].filter(Boolean).join(' · ')} <a href={`/api/purchase-documents/${c.id}/file`} target="_blank" rel="noreferrer" className="font-semibold underline">{c.role === 'ATTACHMENT' ? t('docs.attachmentOpen') : t('docs.pairedOpen')}</a></div>)}
               <div className="text-xs text-emerald-200/80">{t('docs.pairedHint')}</div>
             </div>
             <div className="flex gap-2">
-              <a href={`/api/purchase-documents/${pairing.receipt.id}/file`} target="_blank" rel="noreferrer" className="rounded-lg border border-emerald-700 px-2.5 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-900">{t('docs.pairedOpen')}</a>
               <button type="button" disabled={busy} onClick={unpair} className="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-100 hover:bg-slate-800 disabled:opacity-40 transition-colors">{t('docs.unpair')}</button>
             </div>
           </div>
         </section>
       )}
-      {open && pairing?.pairedWithId && !pairing.receipt && (
+      {open && pairing?.pairedWithId && !pairing.children?.length && (
         <p role="note" className="rounded-xl border border-emerald-800 bg-emerald-950/30 p-3 text-sm text-emerald-100">{t('docs.pairBadge')}: <Link href={`/purchase-documents/${pairing.pairedWithId}`} className="font-semibold underline">#{pairing.pairedWithId}</Link> <button type="button" disabled={busy} onClick={unpair} className="ml-2 rounded-lg border border-slate-700 px-2.5 py-1 text-xs font-semibold text-slate-100 hover:bg-slate-800 disabled:opacity-40 transition-colors">{t('docs.unpair')}</button></p>
       )}
       {open && pairing?.siblings && pairing.siblings.length > 0 && (
@@ -590,7 +594,7 @@ export function ReviewClient({ documentId, companyId, clients, accounts, stockIt
         <div className="min-w-0 space-y-2 lg:sticky lg:top-4 lg:self-start">
           {(() => {
             const others = [
-              ...(pairing?.receipt ? [{ id: pairing.receipt.id, fileName: pairing.receipt.fileName, mimeType: pairing.receipt.mimeType, label: t('docs.pairRoleReceipt') }] : []),
+              ...(pairing?.children ?? []).map(c => ({ id: c.id, fileName: c.fileName, mimeType: c.mimeType, label: c.role === 'ATTACHMENT' ? t('docs.roleAttachment') : t('docs.pairRoleReceipt') })),
               ...(pairing?.related ?? []).map(d => ({ id: d.id, fileName: d.fileName, mimeType: d.mimeType, label: d.role === 'PAYMENT_RECEIPT' ? t('docs.pairRoleReceipt') : d.role === 'ATTACHMENT' ? t('docs.roleAttachment') : t('docs.roleMain') })),
               ...(pairing?.siblings ?? []).map(d => ({ id: d.id, fileName: d.fileName, mimeType: d.mimeType, label: t('docs.batchShort') })),
             ];

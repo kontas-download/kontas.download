@@ -1,17 +1,19 @@
 'use client';
 import { FileCheck2 } from '@/components/icons';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useI18n } from '@/lib/i18n/client';
 import { LOCALES } from '@/lib/i18n/config';
 import { askConfirm } from '@/components/ConfirmHost';
 import { waitingIds } from '@/lib/review-queue';
+import { groupQueueByBatch, pluralCategory } from '@/lib/document-queue-groups';
 import { Paperclip } from '@/components/icons';
 
 export interface DocumentRow {
-  id: number; fileName: string; mimeType: string; source: 'UPLOAD' | 'EMAIL'; sender: string | null; receivedAt: string; status: string; error: string | null; purchaseId: number | null; costEur?: number | null; pairNote?: string | null; pairedReceipt?: { id: number; fileName: string } | null; batchId?: string | null; pairedWithId?: number | null; recognizing?: boolean;
+  id: number; fileName: string; mimeType: string; source: 'UPLOAD' | 'EMAIL'; sender: string | null; receivedAt: string; status: string; error: string | null; purchaseId: number | null; costEur?: number | null; pairNote?: string | null; pairedReceipt?: { id: number; fileName: string } | null; batchId?: string | null; pairedWithId?: number | null; recognizing?: boolean; originalSender?: string | null;
+  children?: { id: number; fileName: string; role: string }[];
   pair?: { kind: 'INVOICE' | 'RECEIPT'; other: { id: number; fileName: string; number?: string | null } } | null;
-  summary: { supplier: string | null; number: string | null; issueDate: string | null; gross: number | null; docKind: string } | null;
+  summary: { supplier: string | null; number: string | null; issueDate: string | null; gross: number | null; currency?: string; docKind: string } | null;
 }
 const ACCEPT = 'application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif,application/xml,text/xml,.xml';
 const STATUS_STYLE: Record<string, string> = {
@@ -153,18 +155,22 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
   // Open documents that are not paired with anything; those of one batch are shown as a group.
   const isFree = (r: DocumentRow) => OPEN.includes(r.status) && !r.pairedReceipt && !r.pairedWithId;
   const batchMembers = (r: DocumentRow) => (r.batchId ? rows.filter(x => x.batchId === r.batchId && isFree(x)) : []);
-  const [pairDialog, setPairDialog] = useState<{ row: DocumentRow; candidates: DocumentRow[]; batch: boolean } | null>(null);
+  const [pairDialog, setPairDialog] = useState<{ row: DocumentRow; candidates: DocumentRow[]; sameMail: Set<number> } | null>(null);
+  const [childRole, setChildRole] = useState<'PAYMENT_RECEIPT' | 'ATTACHMENT'>('PAYMENT_RECEIPT');
   const [otherId, setOtherId] = useState<number | null>(null);
   const [thisIsMain, setThisIsMain] = useState(true);
-  function openPair(row: DocumentRow, batch: boolean) {
-    const candidates = batch ? batchMembers(row).filter(x => x.id !== row.id) : rows.filter(x => x.id !== row.id && isFree(x));
-    setOtherId(candidates.length === 1 ? candidates[0].id : null); setThisIsMain(true); setPairDialog({ row, candidates, batch });
+  // One pairing dialog: documents of the same e-mail come first (and are marked), then every other open document.
+  function openPair(row: DocumentRow) {
+    const sameMail = new Set(batchMembers(row).filter(x => x.id !== row.id).map(x => x.id));
+    const others = rows.filter(x => x.id !== row.id && isFree(x));
+    const candidates = [...others.filter(x => sameMail.has(x.id)), ...others.filter(x => !sameMail.has(x.id))];
+    setOtherId(candidates.length === 1 ? candidates[0].id : null); setThisIsMain(true); setChildRole('PAYMENT_RECEIPT'); setPairDialog({ row, candidates, sameMail });
   }
   async function confirmPair() {
     if (!pairDialog || !otherId) return;
     setBusyId(pairDialog.row.id); setErrors([]);
     try {
-      const res = await fetch(`/api/purchase-documents/${pairDialog.row.id}/pair`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(thisIsMain ? { receiptId: otherId } : { invoiceId: otherId }) });
+      const res = await fetch(`/api/purchase-documents/${pairDialog.row.id}/pair`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(thisIsMain ? { receiptId: otherId, role: childRole } : { invoiceId: otherId, role: childRole }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { setErrors([data.error || t('common.error')]); return; }
       setPairDialog(null); await load();
@@ -172,6 +178,9 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
   }
   const oldestWaiting = waitingIds(rows)[0];
   const visible = rows.filter(r => filter === 'ALL' || (filter === 'AWAITING' ? OPEN.includes(r.status) : r.status === filter));
+  // Documents of one e-mail (same batchId) form a block; the others are ordinary rows.
+  const items = groupQueueByBatch(visible);
+  const count = (kind: 'purchaseCount' | 'fileCount', n: number) => t(`docs.${kind}_${pluralCategory(n, LOCALES[lang])}`, { n });
   const btn = 'rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-40 transition-colors';
 
   return (
@@ -232,12 +241,25 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/60">
-            {visible.map(r => {
+            {items.map(item => (
+              <Fragment key={item.kind === 'single' ? item.row.id : item.batchId}>
+              {item.kind === 'batch' && (
+                <tr className="bg-slate-950/60">
+                  <td colSpan={8} data-wide="" className="p-3 text-xs text-slate-300">
+                    <span className="font-bold text-white">{t('docs.mailBlockTitle', { purchases: count('purchaseCount', item.purchases), files: count('fileCount', item.files) })}</span>
+                    {item.sender && <span className="ml-2 text-slate-400">{t('docs.mailBlockFrom', { sender: item.sender })}</span>}
+                    <span className="ml-2 text-slate-400">{t('docs.mailBlockReceived', { time: when(item.receivedAt) })}</span>
+                  </td>
+                </tr>
+              )}
+              {(item.kind === 'single' ? [item.row] : item.rows).map(r => {
               const group = batchMembers(r);
               const grouped = group.length > 1;
               const running = Boolean(r.recognizing) || runningIds.includes(r.id);
+              const kids = item.kind === 'batch' ? r.children ?? [] : [];
               return (
-              <tr key={r.id} className={`hover:bg-slate-800/40 ${grouped ? 'bg-amber-950/10' : ''}`}>
+              <Fragment key={r.id}>
+              <tr className={`hover:bg-slate-800/40 ${grouped ? 'bg-amber-950/10' : ''}`}>
                 <td className={`p-3 ${grouped ? 'border-l-4 border-l-amber-600' : ''}`}>
                   {running
                     ? <span className="inline-flex items-center gap-1.5 rounded-full border border-sky-800 bg-sky-950 px-2 py-0.5 text-xs font-bold text-sky-300" role="status"><span className="h-2.5 w-2.5 animate-spin rounded-full border-2 border-sky-300 border-t-transparent" aria-hidden="true" />{t('docs.recognizingShort')}</span>
@@ -248,20 +270,19 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
                 <td className="p-3">{r.source === 'EMAIL' ? <>{t('docs.sourceEmail')}{r.sender && <div className="text-xs text-slate-400 truncate max-w-[180px]" title={r.sender}>{r.sender}</div>}</> : t('docs.sourceUpload')}</td>
                 <td className="p-3 max-w-[200px]">
                   <div className="truncate" title={r.fileName}>{r.fileName}</div>
-                  {r.pair?.kind === 'INVOICE' && <Link href={`/purchase-documents/${r.pair.other.id}`} className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-xs font-bold text-emerald-300 hover:bg-emerald-900" title={t('docs.pairUnitTitle', { file: r.pair.other.fileName })} aria-label={t('docs.pairUnitTitle', { file: r.pair.other.fileName })}><Paperclip className="h-3 w-3 shrink-0" /><span className="shrink-0">{t('docs.pairUnitBadge')}</span><span className="truncate font-normal text-emerald-200/80">{r.pair.other.fileName}</span></Link>}
+                  {r.pair?.kind === 'INVOICE' && !kids.length && <Link href={`/purchase-documents/${r.pair.other.id}`} className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-xs font-bold text-emerald-300 hover:bg-emerald-900" title={t('docs.pairUnitTitle', { file: r.pair.other.fileName })} aria-label={t('docs.pairUnitTitle', { file: r.pair.other.fileName })}><Paperclip className="h-3 w-3 shrink-0" /><span className="shrink-0">{t('docs.pairUnitBadge')}</span><span className="truncate font-normal text-emerald-200/80">{r.pair.other.fileName}</span></Link>}
                   {r.pair?.kind === 'RECEIPT' && <Link href={`/purchase-documents/${r.pair.other.id}`} className="mt-1 inline-flex max-w-full items-center gap-1 rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-xs font-bold text-emerald-300 hover:bg-emerald-900" title={r.pair.other.fileName}><Paperclip className="h-3 w-3 shrink-0" /><span className="truncate">{t('docs.pairReceiptOf', { invoice: r.pair.other.number || r.pair.other.fileName })}</span></Link>}
                   {r.pairNote && <div className="mt-1 whitespace-normal text-xs text-amber-300">{r.pairNote}</div>}
-                  {grouped && <div className="mt-1 whitespace-normal text-xs text-amber-300"><span className="inline-block rounded-full border border-amber-700 bg-amber-950 px-2 py-0.5 text-xs font-bold">{t('docs.batchGroup', { n: group.length })}</span> {t('docs.batchHint')}</div>}
+                  {grouped && item.kind !== 'batch' && <div className="mt-1 whitespace-normal text-xs text-amber-300"><span className="inline-block rounded-full border border-amber-700 bg-amber-950 px-2 py-0.5 text-xs font-bold">{t('docs.batchGroup', { n: group.length })}</span> {t('docs.batchHint')}</div>}
                 </td>
                 <td className="p-3">{r.summary ? <>{r.summary.supplier || '—'}<div className="text-xs text-slate-400">{[r.summary.number, r.summary.issueDate].filter(Boolean).join(' · ')}</div></> : <span className="text-slate-500">—</span>}</td>
-                <td className="p-3 text-right font-mono">{r.summary?.gross != null ? `${money(r.summary.gross)} €` : '—'}</td>
+                <td className="p-3 text-right font-mono">{r.summary?.gross != null ? `${money(r.summary.gross)} ${r.summary.currency && r.summary.currency !== 'EUR' ? r.summary.currency : '€'}` : '—'}</td>
                 <td className="p-3 text-right font-mono text-slate-400" title={t('docs.colCost')}>{r.costEur ? `${r.costEur.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 4 })} €` : '—'}</td>
                 <td className="p-3">
                   <div className="flex flex-wrap items-center justify-center gap-1.5">
                     {OPEN.includes(r.status) && <Link href={`/purchase-documents/${r.id}`} className={`${btn} bg-emerald-700 border-emerald-600 text-white hover:bg-emerald-600`}>{t('docs.review')}</Link>}
                     {OPEN.includes(r.status) && recognitionReady && r.mimeType !== 'application/xml' && <button disabled={busyId === r.id || running} onClick={() => act(r, 'recognize')} className={btn}>{running ? t('docs.recognizingShort') : r.status === 'EXTRACTED' ? t('docs.recognizeAgain') : t('docs.recognize')}</button>}
-                    {grouped && <button disabled={busyId === r.id} onClick={() => openPair(r, true)} className={`${btn} border-amber-600 text-amber-200`}>{t('docs.pairAction')}</button>}
-                    {isFree(r) && <button disabled={busyId === r.id} onClick={() => openPair(r, false)} className={btn}>{t('docs.pairWith')}</button>}
+                    {isFree(r) && <button disabled={busyId === r.id} onClick={() => openPair(r)} className={grouped ? `${btn} border-amber-600 text-amber-200` : btn}>{t('docs.pairWith')}</button>}
                     {OPEN.includes(r.status) && <button disabled={busyId === r.id} onClick={() => act(r, 'reject')} className={btn}>{t('docs.reject')}</button>}
                     {r.status !== 'CONFIRMED' && <button disabled={busyId === r.id} onClick={() => act(r, 'delete')} className={`${btn} text-rose-300`}>{t('docs.delete')}</button>}
                     <a href={`/api/purchase-documents/${r.id}/file`} target="_blank" rel="noreferrer" className={btn}>{t('docs.original')}</a>
@@ -269,8 +290,23 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
                   </div>
                 </td>
               </tr>
+              {kids.map(c => (
+                <tr key={`c${c.id}`} className="bg-slate-950/30">
+                  <td colSpan={8} data-wide="" className="py-2 pl-10 pr-3">
+                    <div className="flex flex-wrap items-center gap-2 border-l-2 border-emerald-800 pl-3">
+                      <span className="inline-block rounded-full border border-emerald-800 bg-emerald-950 px-2 py-0.5 text-xs font-bold text-emerald-300">{t(c.role === 'ATTACHMENT' ? 'docs.roleAttachment' : 'docs.pairRoleReceipt')}</span>
+                      <span className="min-w-0 max-w-full truncate" title={c.fileName}>{c.fileName}</span>
+                      <Link href={`/purchase-documents/${c.id}`} className={btn}>{t('docs.review')}</Link>
+                      <a href={`/api/purchase-documents/${c.id}/file`} target="_blank" rel="noreferrer" className={btn}>{t('docs.original')}</a>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+              </Fragment>
               );
             })}
+              </Fragment>
+            ))}
             {!visible.length && <tr><td colSpan={8} className="p-8 text-center text-slate-400">{loading ? t('common.loading') : t('docs.empty')}</td></tr>}
           </tbody>
         </table>
@@ -280,7 +316,7 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
           <div role="dialog" aria-modal="true" aria-label={t('docs.pairDialogTitle')} onClick={e => e.stopPropagation()} className="max-h-[90vh] w-full max-w-xl space-y-3 overflow-y-auto rounded-xl border border-slate-700 bg-slate-900 p-5 text-sm text-slate-200">
             <h2 className="text-lg font-bold text-white">{t('docs.pairDialogTitle')}</h2>
             <p className="text-slate-400">{t('docs.pairDialogIntro')}</p>
-            {[pairDialog.row, ...pairDialog.candidates].map(d => (
+            {[pairDialog.row, ...pairDialog.candidates.filter(c => c.id === otherId)].map(d => (
               <div key={d.id} className="flex items-center gap-3 rounded-lg border border-slate-800 p-2">
                 {d.mimeType.startsWith('image/') && d.mimeType !== 'image/heic' && d.mimeType !== 'image/heif'
                   // eslint-disable-next-line @next/next/no-img-element -- small preview of a stored original
@@ -291,16 +327,24 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
               </div>
             ))}
             {pairDialog.candidates.length === 0 && <p className="text-amber-300">{t('docs.pairNoOthers')}</p>}
-            {pairDialog.candidates.length > 1 && (
+            {pairDialog.candidates.length > 0 && (
               <fieldset className="space-y-1">
                 <legend className="font-semibold text-white">{t('docs.pairPickOther')}</legend>
-                {pairDialog.candidates.map(c => <label key={c.id} className="flex items-center gap-2"><input type="radio" name="pair-other" checked={otherId === c.id} onChange={() => setOtherId(c.id)} /> <span className="truncate">{c.fileName}</span></label>)}
+                {pairDialog.candidates.map(c => <label key={c.id} className="flex items-center gap-2"><input type="radio" name="pair-other" checked={otherId === c.id} onChange={() => setOtherId(c.id)} /> <span className="truncate">{c.fileName}</span>{pairDialog.sameMail.has(c.id) && <span className="shrink-0 rounded-full border border-amber-700 bg-amber-950 px-2 py-0.5 text-xs font-bold text-amber-200">{t('docs.pairSameMail')}</span>}</label>)}
               </fieldset>
             )}
             {otherId && (
               <fieldset className="space-y-1">
-                <label className="flex items-start gap-2"><input type="radio" name="pair-role" className="mt-1" checked={thisIsMain} onChange={() => setThisIsMain(true)} /> <span>{t('docs.pairOption', { invoice: pairDialog.row.fileName, receipt: pairDialog.candidates.find(c => c.id === otherId)?.fileName ?? '' })}</span></label>
-                <label className="flex items-start gap-2"><input type="radio" name="pair-role" className="mt-1" checked={!thisIsMain} onChange={() => setThisIsMain(false)} /> <span>{t('docs.pairOption', { invoice: pairDialog.candidates.find(c => c.id === otherId)?.fileName ?? '', receipt: pairDialog.row.fileName })}</span></label>
+                <legend className="font-semibold text-white">{t('docs.pairMainLegend')}</legend>
+                <label className="flex items-start gap-2"><input type="radio" name="pair-main" className="mt-1" checked={thisIsMain} onChange={() => setThisIsMain(true)} /> <span>{pairDialog.row.fileName}</span></label>
+                <label className="flex items-start gap-2"><input type="radio" name="pair-main" className="mt-1" checked={!thisIsMain} onChange={() => setThisIsMain(false)} /> <span>{pairDialog.candidates.find(c => c.id === otherId)?.fileName ?? ''}</span></label>
+              </fieldset>
+            )}
+            {otherId && (
+              <fieldset className="space-y-1">
+                <legend className="font-semibold text-white">{t('docs.pairChildLegend', { file: thisIsMain ? pairDialog.candidates.find(c => c.id === otherId)?.fileName ?? '' : pairDialog.row.fileName })}</legend>
+                <label className="flex items-center gap-2"><input type="radio" name="pair-role" checked={childRole === 'PAYMENT_RECEIPT'} onChange={() => setChildRole('PAYMENT_RECEIPT')} /> {t('docs.pairRoleReceipt')}</label>
+                <label className="flex items-center gap-2"><input type="radio" name="pair-role" checked={childRole === 'ATTACHMENT'} onChange={() => setChildRole('ATTACHMENT')} /> {t('docs.pairRoleAttachmentHint')}</label>
               </fieldset>
             )}
             <div className="flex justify-end gap-2">

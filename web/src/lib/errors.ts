@@ -37,6 +37,8 @@ const EXACT_ERRORS: Record<string, { ru: string; en: string }> = {
   'Numeris ir data privalomi': { ru: 'Номер и дата обязательны', en: 'Number and date are required' },
   'Dokumentą turi sudaryti nuo 1 iki 1000 eilučių': { ru: 'Документ должен содержать от 1 до 1000 строк', en: 'A document must have between 1 and 1000 lines' },
   'Nurodykite eilutės pavadinimą': { ru: 'Укажите наименование строки', en: 'Specify the line item name' },
+  'Banko operacija neturi nepriskirto valiutos likučio': { ru: 'У банковской операции нет неотнесённого валютного остатка', en: 'The bank transaction has no unassigned currency remainder' },
+  'Nurodykite esamą pajamų arba sąnaudų sąskaitą (5 arba 6 klasė)': { ru: 'Укажите существующий счёт доходов или расходов (класс 5 или 6)', en: 'Specify an existing income or expense account (class 5 or 6)' },
   'Neteisinga suma': { ru: 'Некорректная сумма', en: 'Invalid amount' },
   'Suma negali būti neigiama': { ru: 'Сумма не может быть отрицательной', en: 'Amount cannot be negative' },
   'Nežinoma apskaitos sąskaita': { ru: 'Неизвестный счёт учёта', en: 'Unknown chart of accounts code' },

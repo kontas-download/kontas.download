@@ -14,7 +14,7 @@ import { bodyText, originalSenderFromText } from './document-inbox-forward';
 // becomes its visual original. Nothing is confirmed automatically: the documents wait in "Gauti dokumentai" like uploaded ones. The IMAP client is injected,
 // so tests use a fake and this module never imports the network library.
 
-export const MAX_ATTACHMENTS = 10;
+export const MAX_ATTACHMENTS = 30;
 export const MIN_INLINE_IMAGE = 20 * 1024; // smaller inline images are signatures and logos
 export const MAX_MESSAGES_PER_RUN = 25;
 
@@ -182,6 +182,7 @@ const imageExt = /\.(pdf|jpe?g|png|webp|heic|heif)$/i;
 const isXmlAttachment = (name: string, type: string) => /\.xml$/i.test(name) || /^(application|text)\/xml/i.test(type);
 const stem = (name: string) => name.replace(/\.[^.]+$/, '').trim().toLowerCase();
 
+const CLAIM_STALE_MINUTES = 15; // renewed after every document, so only a stopped run gets this old (and longer than RECOGNITION_STALE_MS)
 export type MessageSource = 'IMAP' | 'CLOUDFLARE';
 export interface MessageMeta { source: MessageSource; uidValidity: string; uid: number; ctx: SenderContext; deps: InboxDeps; recognizing: boolean }
 
@@ -192,8 +193,8 @@ function log(companyId: number, source: MessageSource, uidValidity: string, uid:
 
 // The one processing path of a received message, shared by the IMAP poll and the Cloudflare mail routing: sender rules, DMARC, forwarded
 // original sender, attachments, duplicates, the log row and the recognition trigger.
-export async function processMessage(companyId: number, parsed: ParsedMail, meta: MessageMeta): Promise<'IMPORTED' | 'SKIPPED' | 'OTHER'> {
-  const { source: origin, uidValidity, uid, ctx, deps, recognizing } = meta;
+export async function processMessage(companyId: number, parsed: ParsedMail, meta: MessageMeta): Promise<'IMPORTED' | 'SKIPPED' | 'OTHER' | 'BUSY'> {
+  const { source: origin, uidValidity, uid, ctx } = meta;
   const messageId = parsed.messageId ?? null;
   const subject = parsed.subject ?? null;
   const sender = parsed.from?.value?.[0]?.address?.trim().toLowerCase() || null;
@@ -207,6 +208,27 @@ export async function processMessage(companyId: number, parsed: ParsedMail, meta
   const authText = Array.isArray(auth) ? auth.map(String).join(' ') : typeof auth === 'string' ? auth : auth ? JSON.stringify(auth) : '';
   if (/dmarc=fail/i.test(authText)) { entry('SKIPPED_SENDER', [`DMARC patikra nepavyko: laiškas galėjo būti suklastotas (${sender})`]); return 'SKIPPED'; }
 
+  // Claim the Message-ID before the slow part: the same message delivered twice at once (two R2 keys) is processed by the first delivery only.
+  // A claim left by a crashed run is taken over after CLAIM_STALE_MINUTES.
+  const db = getDb();
+  const key = (messageId ?? `${uidValidity}:${uid}`).slice(0, 500);
+  {
+    const claimed = db.prepare('INSERT OR IGNORE INTO DocumentInboxClaim(companyId,messageId) VALUES(?,?)').run(companyId, key).changes
+      || db.prepare("UPDATE DocumentInboxClaim SET claimedAt=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE companyId=? AND messageId=? AND claimedAt < strftime('%Y-%m-%dT%H:%M:%fZ','now',?)").run(companyId, key, `-${CLAIM_STALE_MINUTES} minutes`).changes;
+    if (!claimed) return 'BUSY'; // not done: the caller must keep the message, the running delivery may still be stopped half-way
+  }
+  try {
+    const renew = () => { db.prepare("UPDATE DocumentInboxClaim SET claimedAt=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE companyId=? AND messageId=?").run(companyId, key); };
+    return await processAttachments(companyId, parsed, meta, { messageId, sender, via, entry, renew });
+  } finally {
+    db.prepare('DELETE FROM DocumentInboxClaim WHERE companyId=? AND messageId=?').run(companyId, key);
+  }
+}
+
+async function processAttachments(companyId: number, parsed: ParsedMail, meta: MessageMeta, m: { messageId: string | null; sender: string; via: NonNullable<ReturnType<typeof classifySender>>; entry: (status: string, detail: string[]) => void; renew: () => void }): Promise<'IMPORTED' | 'SKIPPED' | 'OTHER'> {
+  const { source: origin, uidValidity, uid, deps, recognizing } = meta;
+  const { messageId, sender, via, entry, renew } = m;
+  const ctx = meta.ctx;
   const detail: string[] = [];
   let stored = 0, duplicates = 0, errors = 0, used = 0;
   interface Entry { name: string; content: Buffer; kind: 'xml' | 'doc'; original: string | null }
@@ -260,8 +282,10 @@ export async function processMessage(companyId: number, parsed: ParsedMail, meta
   }
   if (xmls.length === 1 && pdfs.length === 1 && !visualOf.size) { visualOf.set(xmls[0], pdfs[0]); taken.add(pdfs[0]); }
   // Documents of one message belong together: the Message-ID (the R2 key for direct receiving) is their batch, so an invoice and its receipt can be paired.
-  const batchKey = origin === 'CLOUDFLARE' ? uidValidity : messageId ?? `${uidValidity}:${uid}`;
+  const batchKey = messageId ?? (origin === 'CLOUDFLARE' ? uidValidity : `${uidValidity}:${uid}`);
   const batchId = entries.length - taken.size > 1 ? batchKey.slice(0, 500) : null;
+  // Every file is stored before the slow recognition starts: all of them are in the queue at once, and a run that is stopped half-way loses nothing.
+  const toRecognize: number[] = [];
   // XML first, so a PDF released by a failed XML is still visited.
   for (const entry of [...xmls, ...entries.filter(e => e.kind === 'doc')]) {
     if (taken.has(entry)) continue;
@@ -272,14 +296,26 @@ export async function processMessage(companyId: number, parsed: ParsedMail, meta
       stored++;
       if (visual && !row.visualSha256) detail.push(`Dublikatas: ${visual.name}`);
       // XML needs no recognition; the PDF/image documents are recognized when the company has it on.
-      if (entry.kind === 'doc' && recognizing && deps.recognize) await deps.recognize(companyId, row.id).catch(() => undefined); // a failed recognition is saved on the document itself
+      if (entry.kind === 'doc') toRecognize.push(row.id);
     } catch (error) {
-      if (typeof (error as { existingId?: unknown }).existingId === 'number') { duplicates++; detail.push(`Dublikatas: ${entry.name}`); continue; }
+      const existingId = (error as { existingId?: unknown }).existingId;
+      // A repeated run of the same message: the file was stored by the stopped run and may still wait for recognition.
+      const earlier = typeof existingId === 'number' && batchId ? getDb().prepare('SELECT status, extractedJson FROM PurchaseDocument WHERE id=? AND companyId=? AND batchId=?').get(existingId, companyId, batchId) as { status: string; extractedJson: string | null } | undefined : undefined;
+      if (earlier) {
+        stored++;
+        if (entry.kind === 'doc' && earlier.status === 'NEW' && !earlier.extractedJson) toRecognize.push(existingId as number);
+        continue;
+      }
+      if (typeof existingId === 'number') { duplicates++; detail.push(`Dublikatas: ${entry.name}`); continue; }
       errors++;
       detail.push(`${entry.name} | ${error instanceof Error ? error.message : 'Klaida'}`);
       // The XML could not be stored: its PDF is then read as an ordinary document (visited later by this loop).
       if (visual) { taken.delete(visual); }
     }
+  }
+  if (recognizing && deps.recognize) for (const id of toRecognize) {
+    renew();
+    await deps.recognize(companyId, id).catch(() => undefined); // a failed recognition is saved on the document itself
   }
   if (batchId) pairBatch(companyId, batchId);
   const originals = [...new Set(entries.map(e => e.original).filter((a): a is string => Boolean(a)))];
@@ -319,6 +355,7 @@ export async function pollInbox(companyId: number, deps: InboxDeps): Promise<Pol
         result.messages++;
         if (!db.prepare('SELECT 1 FROM DocumentInboxMessage WHERE companyId=? AND uidValidity=? AND uid=?').get(companyId, uidValidity, uid)) {
           const outcome = await processMessage(companyId, await simpleParser(await session.fetchSource(uid)), { source: 'IMAP', uidValidity, uid, ctx, deps, recognizing });
+          if (outcome === 'BUSY') break; // read again by the next poll
           if (outcome === 'IMPORTED') result.imported++;
           if (outcome === 'SKIPPED') result.skipped++;
         }
@@ -363,7 +400,7 @@ export function inboxLog(companyId: number, limit = 50) {
 export const INBOUND_KEY = /^inbound\/\d{4}\/\d{2}\/[0-9a-f-]{36}\.eml$/;
 export const processedInboundKey = (key: string) => key.replace(/^inbound\//, 'inbound/processed/');
 export interface InboundRaw { get(key: string): Buffer | null; put(key: string, data: Buffer): void; remove(key: string): void }
-export interface InboundResult { status: 'PROCESSED' | 'DUPLICATE' | 'MISSING'; outcome?: 'IMPORTED' | 'SKIPPED' | 'OTHER' }
+export interface InboundResult { status: 'PROCESSED' | 'DUPLICATE' | 'MISSING' | 'BUSY'; outcome?: 'IMPORTED' | 'SKIPPED' | 'OTHER' }
 
 // The addresses the Worker accepts: INBOUND_ADDRESSES = {"address": companyId}. The same variable feeds the Worker's routing and this display.
 export function inboundAddresses(): Record<string, number> {
@@ -390,7 +427,9 @@ export async function ingestInbound(companyId: number, r2Key: string, raw: Inbou
   let outcome: InboundResult['outcome'];
   if (!db.prepare('SELECT 1 FROM DocumentInboxMessage WHERE companyId=? AND uidValidity=? AND uid=0').get(companyId, r2Key)) {
     const recognition = getRecognitionSettings(companyId);
-    outcome = await processMessage(companyId, await simpleParser(source), { source: 'CLOUDFLARE', uidValidity: r2Key, uid: 0, ctx: senderContext(db, companyId), deps, recognizing: recognition.enabled && recognition.hasKey });
+    const result = await processMessage(companyId, await simpleParser(source), { source: 'CLOUDFLARE', uidValidity: r2Key, uid: 0, ctx: senderContext(db, companyId), deps, recognizing: recognition.enabled && recognition.hasKey });
+    if (result === 'BUSY') return { status: 'BUSY' }; // the raw message stays pending and the cron tries again
+    outcome = result;
   }
   raw.put(processedInboundKey(r2Key), source);
   raw.remove(r2Key);

@@ -4,6 +4,8 @@ import { useT } from '@/lib/i18n/client';
 
 const input = 'block mt-1 w-full h-10 rounded-lg border border-slate-700 bg-slate-950 px-3 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none';
 const area = 'block mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none';
+// The warning that files beyond the per-message limit were skipped (the detail line is localized for display).
+const TOO_MANY = /^(Per daug priedų|Слишком много вложений|Too many attachments)/;
 interface LogRow { id: number; sender: string | null; subject: string | null; receivedAt: string; status: string; detail: string[]; canAllow?: boolean }
 
 // Per-company mailbox for received purchase documents. The password is write-only: the server only says whether one is stored.
@@ -117,7 +119,7 @@ export function DocumentInboxSection() {
         <tbody>{log.map(r => <tr key={r.id} className="border-t border-slate-800 align-top">
           <td className="p-1 whitespace-nowrap">{new Date(r.receivedAt).toLocaleString()}</td>
           <td className="p-1 break-all">{r.sender || '—'}{r.subject && <div className="text-slate-500 truncate max-w-[220px]" title={r.subject}>{r.subject}</div>}</td>
-          <td className="p-1"><span className="font-semibold">{t(`docs.inboxStatus${r.status}`)}</span>{r.detail.map((d, i) => <div key={i} className="text-slate-400">{d}</div>)}{r.canAllow && r.sender && <button type="button" disabled={busy} onClick={() => { void allow(r.sender as string); }} className="mt-1 rounded-lg border border-emerald-700 px-2 py-0.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-950 disabled:opacity-40">{t('docs.inboxAllowSender')}</button>}</td>
+          <td className="p-1"><span className="font-semibold">{t(`docs.inboxStatus${r.status}`)}</span>{r.detail.map((d, i) => <div key={i} className={TOO_MANY.test(d) ? 'font-semibold text-amber-300' : 'text-slate-400'}>{TOO_MANY.test(d) ? '⚠ ' : ''}{d}</div>)}{r.canAllow && r.sender && <button type="button" disabled={busy} onClick={() => { void allow(r.sender as string); }} className="mt-1 rounded-lg border border-emerald-700 px-2 py-0.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-950 disabled:opacity-40">{t('docs.inboxAllowSender')}</button>}</td>
         </tr>)}</tbody>
       </table></div>}
     </div>

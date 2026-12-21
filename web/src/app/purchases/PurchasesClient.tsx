@@ -25,6 +25,7 @@ import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize,
 import { askConfirm } from '@/components/ConfirmHost';
 import { PurchaseBankMatches } from '@/components/PurchaseBankMatches';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { PeriodBar } from '@/components/PeriodBar';
 import type { ListPeriod } from '@/lib/list-period';
 import { displayPrice, editablePrice, lineSum, typedPrice } from '@/lib/line-price';
@@ -67,6 +68,23 @@ export function PurchasesClient({
   const [bankOpenId, setBankOpenId] = useState<number | null>(null);
   const num = (n: number) => n.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const [purchases, setPurchases] = useState(initialPurchases);
+  const router = useRouter();
+  // A refresh after linking in the suggestions panel brings new server rows: only their bank fields are taken, local edits stay.
+  useEffect(() => {
+    const fresh = new Map(initialPurchases.map((x: { id: number; bankPaid?: number | null; bankDate?: string | null; dueAmount?: number | null }) => [x.id, x]));
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- merge refreshed server data
+    setPurchases(list => list.map(x => { const f = fresh.get(x.id); return f ? { ...x, bankPaid: f.bankPaid, bankDate: f.bankDate, dueAmount: f.dueAmount } : x; }));
+  }, [initialPurchases]);
+  // After linking or unlinking a bank line in the row panel, the row's bank mark is recomputed from the linked lines.
+  async function refreshBankPaid(id: number) {
+    const res = await fetch(`/api/purchases/${id}/bank-matches`, { cache: 'no-store' });
+    const data = await res.json().catch(() => null);
+    if (!res.ok || !data) return;
+    const linked = (data.linked ?? []) as { amount: number; date: string }[];
+    const bankPaid = Math.round(linked.reduce((sum, l) => sum + Number(l.amount), 0) * 100) / 100;
+    const bankDate = linked.reduce<string | null>((max, l) => (!max || l.date > max ? l.date : max), null);
+    setPurchases(list => list.map(x => (x.id === id ? { ...x, bankPaid, bankDate } : x)));
+  }
   const [itemsMap,setItemsMap]=useState(itemsByPurchaseId);
   const [creditPurchase, setCreditPurchase] = useState<any | null>(null);
 
@@ -491,7 +509,7 @@ export function PurchasesClient({
         </div>
       </div>
 
-      <PurchaseBankMatches />
+      <PurchaseBankMatches onChange={() => router.refresh()} />
 
       {/* Table */}
       <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm">
@@ -551,6 +569,13 @@ export function PurchasesClient({
                   </td>
                   <td className="py-2.5 px-3 text-right font-bold text-rose-400 text-sm">
                     {formatMoney(lang, Number(p.sumWithVat || 0))}
+                    {p.foreignCurrency && p.foreignCurrency !== 'EUR' && p.foreignGross != null && <div className="whitespace-nowrap text-xs font-semibold text-slate-300" title={t('purchases.foreignTitle')}>{Number(p.foreignGross).toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 })} {p.foreignCurrency}</div>}
+                    {Number(p.bankPaid) > 0 && (() => {
+                      const full = Number(p.bankPaid) >= Number(p.dueAmount ?? p.sumWithVat) - 0.005;
+                      const date = String(p.bankDate || '').slice(0, 10);
+                      const text = full ? t('purchases.bankPaid', { date }) : t('purchases.bankPartial', { paid: formatMoney(lang, Number(p.bankPaid)), due: formatMoney(lang, Number(p.dueAmount ?? p.sumWithVat)) });
+                      return <div className={`mt-0.5 whitespace-nowrap font-sans text-xs font-semibold ${full ? 'text-emerald-400' : 'text-amber-300'}`} title={t('purchases.bankPaidTitle', { paid: formatMoney(lang, Number(p.bankPaid)), date })}>{full ? '✓ ' : ''}{text}</div>;
+                    })()}
                   </td>
                   <td className="py-2.5 px-3 text-center">
                     <div className="flex items-center justify-center gap-1">
@@ -591,7 +616,7 @@ export function PurchasesClient({
                     </div>
                   </td>
                 </tr>
-                {bankOpenId === p.id && <tr><td colSpan={7} className="px-3 py-2"><PurchaseBankMatches purchaseId={p.id} /></td></tr>}
+                {bankOpenId === p.id && <tr><td colSpan={7} className="px-3 py-2"><PurchaseBankMatches purchaseId={p.id} onChange={() => refreshBankPaid(p.id)} /></td></tr>}
                 </React.Fragment>
               ))}
               {paginatedPurchases.length === 0 && (

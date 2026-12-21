@@ -6,6 +6,25 @@
 
 Pagrindinė dokumentacijos kalba – lietuvių. Jei lietuviškas ir angliškas tekstai skiriasi, viršesnis lietuviškas.
 
+### 0.5.9 – laiškai su keliais dokumentais, užsienio valiutos kortelės mokėjimai, apmokėjimo žymos
+
+Archyvas: `kontas-download-0.5.9.zip`, šalia – kontrolinės sumos failas `kontas-download-0.5.9.zip.sha256`. Atnaujinti iš 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6, 0.5.7 ar 0.5.8: `update.ps1` / `update.sh`.
+
+- Gauti dokumentai: viename laiške gali būti keli pirkimai; to paties laiško dokumentai rodomi vienu bloku su antrašte, kvitai ir priedai – po savo sąskaita; iš vieno laiško perskaitoma iki 30 priedų.
+- Gauti dokumentai: vienas mygtukas „Sujungti…“ – siūlomi pirmiausia to paties laiško dokumentai, galima nurodyti, ar jungiamas mokėjimo kvitas, ar priedas. Kvitas automatiškai jungiamas prie sąskaitos tik tada, kai nurodo tą sąskaitą arba yra kasos ar kortelės kvitas be savo numerio.
+- Gavimas el. paštu: tas pats laiškas, pristatytas du kartus, apdorojamas tik vieną kartą; laiško su daug failų visi failai išsaugomi iš karto, o nutrūkęs apdorojimas tęsiamas, kol pavyksta.
+- Pirkimai: žyma, kai pirkimas apmokėtas pagal susietą banko išrašą (visiškai arba dalinai), atnaujinama iš karto po susiejimo; pirkimo užsienio valiuta sąraše rodoma ir suma dokumento valiuta.
+- Bankas: kortele užsienio valiuta apmokėti pirkimai suderinami pagal originalią sumą, o skirtumas eurais pažymimas. Mygtukas „Priskirti likutį“ įregistruoja banko mokestį už valiutos keitimą ir kurso skirtumą (nuostolį ar pelną) į jūsų pasirinktas pajamų ar sąnaudų sąskaitas; priskyrimą galima atšaukti.
+- Bankas: kai kelios banko operacijos vienodos, pirmiausia siūloma ta, kurios data artimiausia dokumento datai; laukiantys dokumentai rodomi su valiuta.
+- Atpažinimas: užsienio tiekėjo mokestis (pvz., Kinijos PVM) įtraukiamas į pirkimo kainą, o ne į Lietuvos PVM laukus. Tiekėjas be įmonės kodo randamas pagal pavadinimą jau atidarius dokumentą, todėl iš karto pritaikoma jam išsaugota taisyklė, ir nebesukuriamas antrą kartą.
+- Telefonas: sąrašų kortelės nebesukelia klaidos pranešimo naršyklės konsolėje.
+- Debesies diegimas: programa nesustabdoma, kol apdorojamas gautas laiškas.
+
+Kontrolinė suma:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.5.9.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.5.9.zip.sha256).Split(' ')[0]` – turi būti `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.5.9.zip.sha256` – turi būti `OK`.
+- Linux: `sha256sum -c kontas-download-0.5.9.zip.sha256` – turi būti `OK`.
+
 ### 0.5.8 – vieninga išvaizda ir patogus darbas telefonu
 
 Archyvas: `kontas-download-0.5.8.zip`, šalia – kontrolinės sumos failas `kontas-download-0.5.8.zip.sha256`. Atnaujinti iš 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6 ar 0.5.7: `update.ps1` / `update.sh`.
@@ -293,6 +312,25 @@ Programa ir jos pagalba nėra mokesčių ar teisinė konsultacija; už deklaraci
 
 Основной язык документации – литовский; при расхождении текстов приоритет у литовского.
 
+### 0.5.9 – письма с несколькими документами, оплаты картой в иностранной валюте, отметки об оплате
+
+Архив: `kontas-download-0.5.9.zip`, рядом – файл контрольной суммы `kontas-download-0.5.9.zip.sha256`. Обновление с 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6, 0.5.7 или 0.5.8: `update.ps1` / `update.sh`.
+
+- Полученные документы: в одном письме может быть несколько покупок; документы одного письма показаны одним блоком с заголовком, чеки и приложения – под своим счётом; из одного письма читается до 30 вложений.
+- Полученные документы: одна кнопка «Sujungti…» – сначала предлагаются документы того же письма, можно указать, присоединяется платёжный чек или приложение. Чек автоматически присоединяется к счёту, только если он ссылается на этот счёт или это кассовый или карточный чек без собственного номера.
+- Приём по почте: одно и то же письмо, доставленное дважды, обрабатывается один раз; все файлы письма с большим числом вложений сохраняются сразу, а прерванная обработка продолжается, пока не завершится.
+- Покупки: отметка, если покупка оплачена по связанной банковской выписке (полностью или частично), обновляется сразу после связывания; у покупки в иностранной валюте в списке видна и сумма в валюте документа.
+- Банк: покупки, оплаченные картой в иностранной валюте, сопоставляются по исходной сумме, а разница в евро отмечается. Кнопка «Priskirti likutį» проводит комиссию банка за обмен валюты и курсовую разницу (убыток или прибыль) на выбранные вами счета доходов или расходов; отнесение можно отменить.
+- Банк: если несколько банковских операций одинаковы, первой предлагается та, чья дата ближе всего к дате документа; ожидающие документы показаны с валютой.
+- Распознавание: налог иностранного поставщика (например, НДС Китая) включается в цену покупки, а не в литовские поля PVM. Поставщик без кода компании находится по названию уже при открытии документа, поэтому сразу применяется сохранённое для него правило, и он больше не создаётся повторно.
+- Телефон: карточки списков больше не вызывают сообщение об ошибке в консоли браузера.
+- Облачная установка: программа не останавливается, пока обрабатывается полученное письмо.
+
+Контрольная сумма:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.5.9.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.5.9.zip.sha256).Split(' ')[0]` – должно быть `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.5.9.zip.sha256` – должно быть `OK`.
+- Linux: `sha256sum -c kontas-download-0.5.9.zip.sha256` – должно быть `OK`.
+
 ### 0.5.8 – единый вид и удобная работа с телефона
 
 Архив: `kontas-download-0.5.8.zip`, рядом – файл контрольной суммы `kontas-download-0.5.8.zip.sha256`. Обновление с 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6 или 0.5.7: `update.ps1` / `update.sh`.
@@ -579,6 +617,25 @@ Programa ir jos pagalba nėra mokesčių ar teisinė konsultacija; už deklaraci
 ## English
 
 The main documentation language is Lithuanian; if the texts differ, the Lithuanian one prevails.
+
+### 0.5.9 – e-mails with several documents, foreign-currency card payments, payment marks
+
+Archive: `kontas-download-0.5.9.zip`, with the checksum file `kontas-download-0.5.9.zip.sha256` next to it. Update from 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6, 0.5.7 or 0.5.8: `update.ps1` / `update.sh`.
+
+- Received documents: one e-mail can hold several purchases; the documents of one e-mail are shown as one block with a heading, with receipts and attachments under their invoice; up to 30 attachments are read from one e-mail.
+- Received documents: one "Sujungti…" (Join) button – documents of the same e-mail are offered first, and you choose whether a payment receipt or an attachment is joined. A receipt is joined to an invoice automatically only when it refers to that invoice or is a till or card receipt without a number of its own.
+- E-mail intake: the same e-mail delivered twice is processed once; all files of an e-mail with many attachments are saved at once, and interrupted processing continues until it completes.
+- Purchases: a mark shows when a purchase is paid by a linked bank statement line (fully or partly) and is updated right after linking; a purchase in a foreign currency also shows its amount in the document currency.
+- Bank: purchases paid by card in a foreign currency are matched by the original amount, and the difference in euro is marked. The "Priskirti likutį" (Assign the remainder) button books the bank's exchange fee and the rate difference (loss or gain) to the income or expense accounts you choose; the booking can be undone.
+- Bank: when several bank lines are equal, the one dated closest to the document date is offered first; waiting documents show their currency.
+- Recognition: a foreign supplier's tax (for example Chinese VAT) goes into the purchase price, not into the Lithuanian VAT fields. A supplier without a company code is found by name as soon as the document is opened, so its saved rule applies at once, and it is no longer created twice.
+- Phone: list cards no longer cause an error message in the browser console.
+- Cloud deployment: the program is not stopped while a received e-mail is being processed.
+
+Checksum:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.5.9.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.5.9.zip.sha256).Split(' ')[0]` – must be `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.5.9.zip.sha256` – must be `OK`.
+- Linux: `sha256sum -c kontas-download-0.5.9.zip.sha256` – must be `OK`.
 
 ### 0.5.8 – one look on every screen and comfortable work on a phone
 

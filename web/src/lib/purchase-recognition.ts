@@ -40,7 +40,7 @@ export interface PurchaseDocumentRow {
   // Place among the documents of one purchase; null = PRIMARY (existing rows).
   role: DocumentRole | null;
   // Documents that arrived together share a batchId; pairedWithId (on the receipt) points to the invoice it is paired with.
-  batchId: string | null; pairedWithId: number | null; pairNote: string | null; pairManual: number | null;
+  batchId: string | null; pairedWithId: number | null; pairNote: string | null; pairManual: number | null; pairRole: 'PAYMENT_RECEIPT' | 'ATTACHMENT' | null;
   // Start time (UTC ISO) of a running recognition; null when none runs.
   recognizingSince: string | null;
 }
@@ -314,7 +314,13 @@ export function listDocuments(companyId: number, status?: string) {
     : getDb().prepare(`SELECT * FROM PurchaseDocument WHERE companyId=? AND ${NOT_PAIRED_WAITING} ORDER BY id DESC LIMIT 500`).all(companyId)) as PurchaseDocumentRow[];
   const costs = documentCosts(companyId);
   const receipts = new Map<number, { id: number; fileName: string }>();
-  for (const r of getDb().prepare("SELECT id, fileName, pairedWithId FROM PurchaseDocument WHERE companyId=? AND pairedWithId IS NOT NULL AND status IN ('NEW','EXTRACTED','FAILED')").all(companyId) as { id: number; fileName: string; pairedWithId: number }[]) receipts.set(r.pairedWithId, { id: r.id, fileName: r.fileName });
+  // Open documents linked to a main document, for the batch block of the queue (each shown under its main document).
+  const children = new Map<number, { id: number; fileName: string; role: string }[]>();
+  for (const r of getDb().prepare("SELECT id, fileName, pairedWithId, pairRole FROM PurchaseDocument WHERE companyId=? AND pairedWithId IS NOT NULL AND status IN ('NEW','EXTRACTED','FAILED') ORDER BY id").all(companyId) as { id: number; fileName: string; pairedWithId: number; pairRole: string | null }[]) {
+    // The payment receipt is shown for a main document; with attachments only, the first attachment.
+    if (r.pairRole !== 'ATTACHMENT' || !receipts.has(r.pairedWithId)) receipts.set(r.pairedWithId, { id: r.id, fileName: r.fileName });
+    (children.get(r.pairedWithId) ?? children.set(r.pairedWithId, []).get(r.pairedWithId)!).push({ id: r.id, fileName: r.fileName, role: r.pairRole === 'ATTACHMENT' ? 'ATTACHMENT' : 'PAYMENT_RECEIPT' });
+  }
   // Confirmed purchases with a payment receipt or an attachment: the invoice side and the receipt side of each, found in one query.
   const byPurchase = new Map<number, PurchaseDocumentRow[]>();
   for (const d of getDb().prepare("SELECT * FROM PurchaseDocument WHERE companyId=? AND purchaseId IN (SELECT purchaseId FROM PurchaseDocument WHERE companyId=? AND purchaseId IS NOT NULL AND role IN ('PAYMENT_RECEIPT','ATTACHMENT')) ORDER BY id").all(companyId, companyId) as PurchaseDocumentRow[]) {
@@ -334,8 +340,18 @@ export function listDocuments(companyId: number, status?: string) {
       const other = group.find(d => d.role === 'PAYMENT_RECEIPT') ?? group.find(d => d.role === 'ATTACHMENT');
       if (other) pair = { kind: 'INVOICE', other: { id: other.id, fileName: other.fileName } };
     }
-    return { ...publicRow(row, costs.get(row.id) ?? null), summary, pairedReceipt: waiting ?? null, pair };
+    return { ...publicRow(row, costs.get(row.id) ?? null), summary, pairedReceipt: waiting ?? null, pair, children: children.get(row.id) ?? [] };
   });
+}
+
+const foldSupplierName = (v: string) => (v || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9а-я]+/g, '');
+// A supplier without any code (typical for foreign online services) is known only by its name: the company's oldest same-named client that has no code either.
+function findCodelessSupplier(db: Database.Database, companyId: number, supplier: { name?: string | null; code?: string | null; vatCode?: string | null }): number | null {
+  if (supplier.code?.trim() || supplier.vatCode?.trim()) return null;
+  const wanted = foldSupplierName(supplier.name || '');
+  if (!wanted) return null;
+  const clients = db.prepare("SELECT id, name FROM Client WHERE companyId=? AND COALESCE(code,'')='' AND COALESCE(vatCode,'')='' ORDER BY id").all(companyId) as { id: number; name: string }[];
+  return clients.find(c => foldSupplierName(c.name) === wanted)?.id ?? null;
 }
 
 // Supplier, number, date and total of the extraction, for the inbox list (null until the document is recognized).
@@ -343,12 +359,12 @@ function documentSummary(row: PurchaseDocumentRow) {
   if (isXmlDocument(row)) {
     try {
       const inv = parseUblInvoice(xmlText(row)).invoice;
-      return inv ? { supplier: inv.supplier.name, number: inv.number, issueDate: inv.issueDate, gross: inv.totals.gross, docKind: inv.kind === 'credit' ? 'CREDIT_NOTE' : 'INVOICE' } : null;
+      return inv ? { supplier: inv.supplier.name, number: inv.number, issueDate: inv.issueDate, gross: inv.totals.gross, currency: 'EUR', docKind: inv.kind === 'credit' ? 'CREDIT_NOTE' : 'INVOICE' } : null;
     } catch { return null; }
   }
   const x = parseExtracted(row);
   if (!x) return null;
-  return { supplier: x.supplier.name, number: [x.series, x.number].filter(Boolean).join('') || x.receipt?.receiptNo || null, issueDate: x.issueDate, gross: x.totals.gross, docKind: x.docKind };
+  return { supplier: x.supplier.name, number: [x.series, x.number].filter(Boolean).join('') || x.receipt?.receiptNo || null, issueDate: x.issueDate, gross: x.totals.gross, currency: (x.currency || 'EUR').toUpperCase(), docKind: x.docKind };
 }
 
 // Counts for the inbox badge; `awaiting` = documents that still need a person (NEW, EXTRACTED, FAILED).
@@ -361,7 +377,7 @@ export function documentCounts(companyId: number) {
 export function deleteDocument(companyId: number, id: number) {
   const row = getDocument(companyId, id);
   if (row.status === 'CONFIRMED' || row.purchaseId) throw new HttpError(409, 'Patvirtinto dokumento originalo ištrinti negalima: jis saugomas kaip pirkimo įrodymas.');
-  getDb().prepare('UPDATE PurchaseDocument SET pairedWithId=NULL WHERE pairedWithId=? AND companyId=?').run(id, companyId); // a paired receipt returns to the queue
+  getDb().prepare('UPDATE PurchaseDocument SET pairedWithId=NULL, pairRole=NULL WHERE pairedWithId=? AND companyId=?').run(id, companyId); // a paired receipt returns to the queue
   getDb().prepare('DELETE FROM PurchaseDocument WHERE id=? AND companyId=?').run(id, companyId);
   fs.rmSync(absolutePath(row.storagePath), { force: true });
   if (isImageDocument(row)) fs.rmSync(absolutePath(preparedStoragePath(row)), { force: true });
@@ -376,7 +392,7 @@ export function rejectDocument(companyId: number, id: number) {
   const row = getDocument(companyId, id);
   if (!NOT_FINAL.includes(row.status)) throw new HttpError(409, 'Šio dokumento būsenos pakeisti negalima');
   getDb().prepare("UPDATE PurchaseDocument SET status='REJECTED' WHERE id=?").run(id);
-  getDb().prepare('UPDATE PurchaseDocument SET pairedWithId=NULL WHERE pairedWithId=? AND companyId=?').run(id, companyId); // a paired receipt returns to the queue
+  getDb().prepare('UPDATE PurchaseDocument SET pairedWithId=NULL, pairRole=NULL WHERE pairedWithId=? AND companyId=?').run(id, companyId); // a paired receipt returns to the queue
   return publicRow(getDocument(companyId, id));
 }
 
@@ -862,6 +878,28 @@ function cardOwner(db: Database.Database, companyId: number, last4: string | nul
   return (db.prepare("SELECT paidBy, paidByName FROM Purchase WHERE companyId=? AND cardLast4=? AND paidBy IS NOT NULL ORDER BY id DESC LIMIT 1").get(companyId, last4) as { paidBy: 'COMPANY' | 'PERSON'; paidByName: string | null } | undefined) ?? null;
 }
 
+const LT_VAT_RATES = [21, 9, 5, 0];
+// Country names (lower case, ASCII-folded where the document may print them either way) that mark an address as outside Lithuania.
+const FOREIGN_COUNTRY = /\b(china|prc|hong kong|singapore|united states|usa|u\.s\.a|united kingdom|great britain|england|germany|deutschland|france|poland|polska|latvia|estonia|sweden|finland|denmark|norway|netherlands|ireland|spain|italy|austria|switzerland|canada|australia|india|japan|korea|israel|turkey|ukraine|czech|belgium|portugal|greece|hungary|romania|bulgaria|cyprus|malta|luxembourg|croatia|slovakia|slovenia)\b|中国|中華/i;
+const LT_ADDRESS = /\b(lietuva|lithuania|lt-\d{5})\b|\b(vilnius|kaunas|klaip[eė]da|[sš]iauliai|panev[eė][zž]ys)\b/i;
+
+// A tax printed by a supplier outside Lithuania (VAT-China 6 %, EU VAT of another state, sales tax...) is not Lithuanian input VAT: it cannot
+// be deducted here and is part of the purchase cost. Conservative: true only with positive evidence that the supplier is not Lithuanian
+// (VAT code prefix, address country, or no Lithuanian marker at all together with a rate Lithuania does not have) and a tax actually printed.
+export function isForeignSupplierTax(x: Pick<RecognizedDocument, 'supplier' | 'lines' | 'totals'> & { vatBreakdown?: { rate: number | null }[] }): boolean {
+  const rates = [...x.lines.map(l => l.vatRate), ...(x.vatBreakdown ?? []).map(b => b.rate)].filter((r): r is number => typeof r === 'number');
+  const hasTax = (x.totals.vat ?? 0) > 0 || x.lines.some(l => (l.vat ?? 0) > 0) || rates.some(r => r > 0);
+  if (!hasTax) return false;
+  const vatCode = (x.supplier.vatCode ?? '').replace(/[\s.-]+/g, '').toUpperCase();
+  const prefix = /^[A-Z]{2}/.exec(vatCode)?.[0];
+  if (prefix) return prefix !== 'LT';
+  const address = x.supplier.address ?? '';
+  if (LT_ADDRESS.test(address)) return false;
+  if (FOREIGN_COUNTRY.test(address)) return true;
+  if (/^\d{9}$|^\d{7}$/.test((x.supplier.code ?? '').replace(/\s+/g, ''))) return false;
+  return rates.some(r => !LT_VAT_RATES.includes(r));
+}
+
 export function previewDocument(companyId: number, id: number, options: { originalPurchaseId?: number } = {}) {
   const db = getDb();
   const row = getDocument(companyId, id);
@@ -869,7 +907,7 @@ export function previewDocument(companyId: number, id: number, options: { origin
   const recognized = parseExtracted(row);
   if (!recognized) return emptyPreview(db, companyId, row);
   const { document: x, warnings } = repairRecognized(recognized);
-  let supplierId = findSupplierId(db, companyId, { regNumber: x.supplier.code, vatCode: x.supplier.vatCode });
+  let supplierId = findSupplierId(db, companyId, { regNumber: x.supplier.code, vatCode: x.supplier.vatCode }) ?? findCodelessSupplier(db, companyId, x.supplier);
   // No usable code on the document: the supplier may be known by the e-mail address the document came from.
   const senders = documentSenders(db, companyId, row);
   let supplierFromEmail: string | null = null;
@@ -968,6 +1006,18 @@ export function previewDocument(companyId: number, id: number, options: { origin
   if (discountsFolded && draftLines.length === 1 && t0.gross !== null && t0.net !== null && t0.vat !== null && draftLines[0].gross !== null && Math.abs(draftLines[0].gross - t0.gross) < 0.005) {
     draftLines[0].net = t0.net; draftLines[0].vat = t0.vat;
   }
+  // Foreign supplier tax: it is part of the cost, never Lithuanian input VAT. Only the form changes; the recognized values stay in extractedJson.
+  const foreignTax = isForeignSupplierTax(x);
+  if (foreignTax) {
+    for (const l of draftLines) {
+      if (l.gross === null && l.net !== null) l.gross = r2(l.net + (l.vat ?? 0));
+      if (l.gross !== null) l.net = l.gross;
+      l.vat = 0; l.vatRate = 0;
+      l.taxCode = !companyVatPayer && codesFor('PURCHASE').includes('EXCLUDED') ? 'EXCLUDED' : ruleTaxCode;
+    }
+    warnings.push('Užsienio mokestis (pvz. VAT-China 6 %, 0,60 USD) įtrauktas į pirkimo kainą: Lietuvoje jo atskaityti negalima.');
+    if (companyVatPayer) warnings.push('Jei tai paslaugos iš užsienio, gali reikėti apskaičiuoti PVM atvirkštiniu būdu (PVM20/PVM21) — pasitarkite su buhalteriu.');
+  }
   if (discountsFolded) warnings.push(`Nuolaidos eilutės (${discountsFolded}) pridėtos prie prekių eilučių.`);
   if (rateCodesUsed) warnings.push('PVM klasifikatoriaus kodai parinkti pagal PVM tarifą: patikrinkite.');
   // Pre-fill of the expense account: the supplier's history first, else the validated suggestion from the document content. Never a guess.
@@ -985,7 +1035,7 @@ export function previewDocument(companyId: number, id: number, options: { origin
   const draft: ConfirmInput = {
     supplier: { clientId: supplierId, name: supplier.name || '', code: supplier.code || '', vatCode: supplier.vatCode || '', address: supplier.address || '', create: supplierId === null },
     series, number, issueDate: x.issueDate || '', dueDate: x.dueDate || '', lines: draftLines,
-    totals: { net: abs(t.net) ?? undefined, vat: abs(t.vat) ?? undefined, gross: abs(t.gross) ?? undefined },
+    totals: foreignTax ? { net: abs(t.gross ?? t.net) ?? undefined, vat: 0, gross: abs(t.gross ?? t.net) ?? undefined } : { net: abs(t.net) ?? undefined, vat: abs(t.vat) ?? undefined, gross: abs(t.gross) ?? undefined },
     evidenceType, ...(suggestedDeductionPercent !== null ? { deductionPercent: suggestedDeductionPercent } : {}),
     paymentMethod: x.payment.method ?? rule?.paymentMethod ?? null, cardLast4: x.payment.cardLast4, cashRegisterNo: x.receipt?.cashRegisterNo ?? null, receiptNo: x.receipt?.receiptNo ?? null, documentTime: x.receipt?.time ?? null,
     paidBy: owner?.paidBy ?? rule?.paidBy ?? (x.payment.method === 'CARD' ? 'COMPANY' : null), ...(owner?.paidBy === 'PERSON' ? { paidByName: owner.paidByName } : {}), debitAccount: prefill?.account ?? null, accountSource: prefill?.source ?? null, accountInfo: prefill?.info ?? null, amountsInEur: !x.currency || x.currency.toUpperCase() === 'EUR',
@@ -1091,7 +1141,7 @@ function confirmDocumentInner(companyId: number, id: number, userId: number | nu
     if (isXmlDocument(row)) return confirmXmlDocument(db, companyId, id, userId, input, row);
     const { errors, normalized: n } = validateEdit(db, companyId, input, parseExtracted(row));
     if (!n) throw new FieldErrorsError(errors);
-    const existingId = n.clientId ?? findSupplierId(db, companyId, { regNumber: n.supplier.code, vatCode: n.supplier.vatCode });
+    const existingId = n.clientId ?? findSupplierId(db, companyId, { regNumber: n.supplier.code, vatCode: n.supplier.vatCode }) ?? findCodelessSupplier(db, companyId, n.supplier);
     if (db.prepare(duplicateSql).get(companyId, n.body.number, n.body.series, existingId, n.supplier.name)) throw new FieldErrorsError({ number: `Šio tiekėjo dokumentas ${n.body.series}${n.body.number} jau yra pirkimuose` });
     // Content duplicate (same supplier and number / receipt, also another open document of the queue): the person must say it is not one.
     const duplicates = findDuplicates(db, companyId, {

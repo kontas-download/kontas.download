@@ -21,6 +21,7 @@ import { migrateBankApi } from './bank-api-schema';
 import { migrateCashOrders } from './cash-schema';
 import { migratePersonFund } from './person-fund-schema';
 import { migrateBankRules } from './bank-rules-schema';
+import { migrateBankRemainder } from './bank-remainder-schema';
 import { migrateBankSyncNames } from './bank-sync/counterparty';
 import { migratePurchaseDocuments } from './purchase-document-schema';
 import { migrateDocumentInbox } from './document-inbox-schema';
@@ -91,6 +92,7 @@ export function getDb() {
     migrateBankRules(db);
     migratePersonFund(db);
     migrateCashOrders(db);
+    migrateBankRemainder(db);
     dbInstance = db;
   }
   return dbInstance;
