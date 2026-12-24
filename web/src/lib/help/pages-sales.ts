@@ -19,6 +19,7 @@ export const salesPages: HelpPage[] = [
           'Įveskite eilutes: pavadinimą, kiekį, kainą be PVM ir PVM tarifą (21 %, 9 %, 5 % arba 0 %). Ne PVM mokėtojui tarifas nerodomas ir lygus 0.',
           'Išsaugokite. Sąskaita iškart užregistruojama didžiojoje knygoje.',
           'Iš sąrašo galite atsisiųsti PDF, išsiųsti jį el. paštu arba sukurti kreditinę sąskaitą (KS).',
+          'Kelioms sąskaitoms iš karto: pažymėkite jas varnelėmis, ir apačioje atsiras mygtukai. Galima išsiųsti laiškus, atsisiųsti PDF viename ZIP ar Excel failą, pažymėti apmokėjimą grynaisiais, jį atšaukti ir priskirti kaštų objektą.',
         ],
         rules: [
           'Numeris ir data privalomi. Naujas dublikatas (ta pati serija ir numeris toje pačioje įmonėje) atmetamas.',
@@ -27,6 +28,7 @@ export const salesPages: HelpPage[] = [
           'Eilutės suma ir PVM apvalinami iki centų; sąskaitos suma – suapvalintų eilučių suma.',
           'Sąskaitos su kreditinėmis sąskaitomis taisyti negalima – pirmiausia ištrinkite KS. Sąskaitos su susietais mokėjimais ištrinti negalima.',
           'Uždaryto laikotarpio sąskaitos negalima kurti, keisti ar trinti.',
+          'Veiksmas su keliomis sąskaitomis atliekamas po vieną: jei kuri nors atmetama, kitos vis tiek atliekamos, o pabaigoje parodoma, kas nepavyko ir kodėl. Jau siųstos sąskaitos pakartotinai siunčiamos tik jas pažymėjus.',
           'Programos formoje galimi 21 %, 9 %, 5 % ir 0 % tarifai. i.SAF ir FR0600 klasifikuoja 21 % (PVM1), 9 % (PVM2), 5 % (PVM3) ir 12 % (PVM58, tik nuo 2026-01-01); priskyrus eilutei PVM15, PVM34 ar PVM25–PVM27 kodą, pirkėjo PDF pridedama atvirkštinio apmokestinimo nuoroda.',
         ],
         mistakes: [
@@ -47,6 +49,7 @@ export const salesPages: HelpPage[] = [
           'Введите строки: наименование, количество, цену без PVM и ставку PVM (21 %, 9 %, 5 % или 0 %). Для неплательщика PVM ставка не показывается и равна 0.',
           'Сохраните. Счёт сразу отражается в главной книге.',
           'Из списка можно скачать PDF, отправить его по e-mail или создать кредитовый счёт (KS).',
+          'Для нескольких счетов сразу: отметьте их галочками, и внизу появятся кнопки. Можно отправить письма, скачать PDF одним ZIP или файл Excel, отметить оплату наличными, отменить её и назначить объект затрат.',
         ],
         rules: [
           'Номер и дата обязательны. Новый дубликат (та же серия и номер в той же компании) отклоняется.',
@@ -55,6 +58,7 @@ export const salesPages: HelpPage[] = [
           'Сумма строки и PVM округляются до центов; итог счёта — сумма округлённых строк.',
           'Счёт с кредитовыми счетами нельзя редактировать — сначала удалите KS. Счёт со связанными оплатами нельзя удалить.',
           'Счёт закрытого периода нельзя создать, изменить или удалить.',
+          'Действие с несколькими счетами выполняется по одному: если какой-то отклонён, остальные всё равно обрабатываются, а в конце видно, что не получилось и почему. Уже отправленные счета отправляются повторно, только если их отметить.',
           'В форме доступны ставки 21 %, 9 %, 5 % и 0 %. i.SAF и FR0600 классифицируют 21 % (PVM1), 9 % (PVM2), 5 % (PVM3) и 12 % (PVM58, только с 2026-01-01); при назначении строке кода PVM15, PVM34 или PVM25–PVM27 в PDF покупателя добавляется отметка об обратном начислении.',
         ],
         mistakes: [
@@ -75,6 +79,7 @@ export const salesPages: HelpPage[] = [
           'Enter lines: name, quantity, price without VAT and VAT rate (21 %, 9 %, 5 % or 0 %). For a non-VAT seller the rate is hidden and is 0.',
           'Save. The invoice is posted to the general ledger immediately.',
           'From the list you can download the PDF, e-mail it or create a credit note (KS).',
+          'For several invoices at once: tick them and buttons appear at the bottom. You can send the letters, download the PDFs in one ZIP or an Excel file, mark them paid in cash, undo that and assign a cost object.',
         ],
         rules: [
           'Number and date are required. A new duplicate (same series and number in the same company) is rejected.',
@@ -83,6 +88,7 @@ export const salesPages: HelpPage[] = [
           'Line net and VAT are rounded to cents; the invoice total is the sum of rounded lines.',
           'An invoice with credit notes cannot be edited (delete the credit notes first). An invoice with linked payments cannot be deleted.',
           'An invoice in a locked period cannot be created, changed or deleted.',
+          'An action for several invoices is done one by one: if one is refused, the others are still done, and at the end you see what failed and why. Invoices already sent are sent again only when you tick them.',
           'The form offers 21 %, 9 %, 5 % and 0 %. i.SAF and FR0600 classify 21 % (PVM1), 9 % (PVM2), 5 % (PVM3) and 12 % (PVM58, only from 2026-01-01); when a line is assigned code PVM15, PVM34 or PVM25–PVM27, the customer PDF includes the reverse-charge notice.',
         ],
         mistakes: [
@@ -206,7 +212,8 @@ export const salesPages: HelpPage[] = [
           'KS ir sąskaitos su KS negalima redaguoti; norint pakeisti, pirmiausia ištrinkite KS.',
           'KS negalima apmokėti. KS pilnai apmokėtai sąskaitai leidžiama – permoka rodoma skolų ekrane.',
           'i.SAF eksportuoja KS kaip tipą „KS“ su neigiamomis sumomis ir nuoroda į originalą; KS be originalo, be PVM ar su ne visomis neigiamomis sumomis atmetama.',
-          'Debetinės sąskaitos (DS) nerealizuotos.',
+          'Debetinė sąskaita (DS) padidina išrašytą sąskaitą (kainos skirtumas, papildomas mokestis): prie originalo spauskite „DS“, įveskite numerį (serija DS), datą, priežastį ir padidėjimą teigiamomis sumomis su originalo PVM tarifais. DS registruojama kaip pardavimas, i.SAF eksportuojama kaip tipas „DS“ su nuoroda į originalą.',
+          'DS sumą klientas moka kartu su originalu: mokėjimas susiejamas su originalia sąskaita, kurios mokėtina suma apima DS. Pačios DS apmokėti, redaguoti ar priminti negalima; atsargos DS nejudinamos – papildomai pristatytoms prekėms išrašykite naują sąskaitą.',
         ],
         mistakes: [
           'Įvedamos neigiamos sumos – įveskite teigiamas, programa pati išsaugos neigiamas.',
@@ -231,7 +238,8 @@ export const salesPages: HelpPage[] = [
           'KS и счёт с KS нельзя редактировать; для изменения сначала удалите KS.',
           'KS нельзя оплатить. KS к полностью оплаченному счёту допускается — переплата показывается на экране долгов.',
           'i.SAF экспортирует KS с типом «KS», отрицательными суммами и ссылкой на исходный счёт; KS без исходного счёта, без PVM или не со всеми отрицательными суммами отклоняется.',
-          'Дебетовые счета (DS) не реализованы.',
+          'Дебетовый счёт (DS) увеличивает выставленный счёт (разница цены, доплата): у оригинала нажмите «DS», введите номер (серия DS), дату, причину и увеличение положительными суммами по ставкам PVM оригинала. DS учитывается как продажа, в i.SAF выгружается с типом «DS» и ссылкой на оригинал.',
+          'Сумму DS клиент платит вместе с оригиналом: платёж связывается с исходным счётом, сумма к оплате которого включает DS. Сам DS нельзя оплатить, редактировать или отправить по нему напоминание; запасы DS не двигает — на дополнительно поставленный товар выставьте новый счёт.',
         ],
         mistakes: [
           'Ввод отрицательных сумм — вводите положительные, программа сама сохранит их отрицательными.',
@@ -256,11 +264,86 @@ export const salesPages: HelpPage[] = [
           'A credit note and an invoice with credit notes cannot be edited; delete the credit note first.',
           'A credit note cannot be paid. A credit note on a fully paid invoice is allowed; the overpayment appears on the receivables screen.',
           'i.SAF exports a credit note as type "KS" with negative amounts and a reference to the original; one without an original, without VAT or with amounts that are not all negative is refused.',
-          'Debit notes (DS) are not implemented.',
+          'A debit note (DS) raises an issued invoice (a price difference, an extra charge): press “DS” next to the original, enter the number (series DS), the date, the reason and the increase as positive amounts with the VAT rates of the original. The DS is posted as a sale and exported to i.SAF as type “DS” with a reference to the original.',
+          'The customer pays the DS together with the original: the payment is linked to the original invoice, whose amount due includes the DS. A DS itself cannot be paid, edited or reminded about; it does not move stock — invoice goods delivered on top with a new invoice.',
         ],
         mistakes: [
           'Entering negative amounts: enter positive ones, the application stores them as negative.',
           'Trying to edit the original after a credit note: correct with a new credit note or delete the credit note.',
+        ],
+      },
+    },
+  },
+  {
+    slug: 'peppol-invoices',
+    group: 'operations',
+    appHref: '/invoices',
+    sources: ['peppol-bis-billing', 'finmin-sabis', 'vmi-isaf-rules'],
+    text: {
+      lt: {
+        title: 'E. sąskaita: Peppol XML failas',
+        summary: 'Pardavimo sąskaitos, kreditinės ar debetinės sąskaitos failas Peppol BIS Billing 3.0 formatu.',
+        purpose: ['Perkančiosios organizacijos sąskaitas priima per SABIS, kuri nuo 2024-09-01 pakeitė „E. sąskaitą“; sąskaitos turi atitikti Europos e. sąskaitų standartą (EN 16931). Programa parengia sąskaitos failą Peppol BIS Billing 3.0 (UBL) formatu.'],
+        steps: [
+          'Pardavimų sąraše atidarykite sąskaitos peržiūrą (spausdintuvo ženklas).',
+          'Spauskite „e. sąskaita (Peppol XML)“ ir įrašykite pirkėjo nuorodą – pirkėjo nurodytą sutarties, užsakymo ar kitą numerį.',
+          'Spauskite „Atsisiųsti XML“ ir failą pateikite pirkėjo nurodytu būdu (SABIS ar Peppol paslaugų teikėjas).',
+        ],
+        rules: [
+          'Sąskaita faktūra ir debetinė sąskaita rengiamos kaip „Invoice“ (tipas 380), kreditinė – kaip „CreditNote“ (tipas 381) su teigiamomis sumomis; kreditinė ir debetinė nurodo pirminę sąskaitą.',
+          'Pardavėjas ir pirkėjas identifikuojami Lietuvos juridinio asmens kodu (Peppol schema 0200), todėl abiejų kortelėse turi būti įmonės kodas; PVM mokėtojo pardavėjui – ir PVM kodas.',
+          'PVM kategorija: PVM mokėtojo eilutė su tarifu – S; 0 % eilutė pagal i.SAF kodą: PVM5 – E, PVM14 – Z, PVM25 – AE. Ne PVM mokėtojo sąskaita – O („Not subject to VAT“) be PVM kodų.',
+          'Kai įmonės kortelėje yra IBAN, nurodomas mokėjimo būdas „SEPA kredito pervedimas“ ir sąskaitos numeris kaip mokėjimo paskirtis.',
+          'Failas rengiamas tik eurais išrašytoms sąskaitoms Lietuvos pirkėjams. SVS režimo sąskaitoms ir eilutėms su kitais i.SAF kodais (pvz., maržos schema, suvartojimas privatiems poreikiams, PVM12, PVM13, PVM15) ar 0 % eilutėms be kodo failas nerengiamas.',
+          'Programa failo per Peppol tinklą nesiunčia ir oficialiu Peppol validatoriumi netikrina: pirkėjo sistema gali atmesti failą, jei pagal sutartį reikia papildomų duomenų.',
+        ],
+        mistakes: [
+          'Pirkėjo nuoroda paliekama tuščia arba įrašomas sąskaitos numeris – įrašykite pirkėjo duotą sutarties ar užsakymo numerį.',
+          'Pirkėjo kortelėje nėra įmonės kodo – be jo pirkėjo elektroninis adresas negali būti nurodytas.',
+        ],
+      },
+      ru: {
+        title: 'e-счёт: XML-файл Peppol',
+        summary: 'Файл счёта продажи, кредитового или дебетового счёта в формате Peppol BIS Billing 3.0.',
+        purpose: ['Закупающие организации принимают счета через SABIS, которая с 2024-09-01 заменила «E. sąskaita»; счета должны соответствовать европейскому стандарту e-счетов (EN 16931). Программа готовит файл счёта в формате Peppol BIS Billing 3.0 (UBL).'],
+        steps: [
+          'В списке продаж откройте просмотр счёта (значок принтера).',
+          'Нажмите «e-счёт (Peppol XML)» и введите ссылку покупателя — номер договора, заказа или другую ссылку, указанную покупателем.',
+          'Нажмите «Скачать XML» и передайте файл способом, указанным покупателем (SABIS или провайдер Peppol).',
+        ],
+        rules: [
+          'Счёт-фактура и дебетовый счёт оформляются как «Invoice» (тип 380), кредитовый — как «CreditNote» (тип 381) с положительными суммами; кредитовый и дебетовый ссылаются на исходный счёт.',
+          'Продавец и покупатель идентифицируются кодом юридического лица Литвы (схема Peppol 0200), поэтому в обеих карточках нужен код предприятия; продавцу-плательщику PVM — и код PVM.',
+          'Категория PVM: строка плательщика PVM со ставкой — S; строка 0 % по коду i.SAF: PVM5 — E, PVM14 — Z, PVM25 — AE. Счёт неплательщика PVM — O («Not subject to VAT») без кодов PVM.',
+          'Если в карточке компании есть IBAN, указывается способ оплаты «SEPA-перевод» и номер счёта как назначение платежа.',
+          'Файл готовится только для счетов в евро покупателям из Литвы. Для счетов в режиме SVS и строк с другими кодами i.SAF (например, схема маржи, личное потребление, PVM12, PVM13, PVM15) или 0 % без кода файл не готовится.',
+          'Программа не отправляет файл через сеть Peppol и не проверяет его официальным валидатором Peppol: система покупателя может отклонить файл, если по договору нужны дополнительные данные.',
+        ],
+        mistakes: [
+          'Ссылка покупателя пуста или в неё вписан номер счёта — укажите номер договора или заказа, выданный покупателем.',
+          'В карточке покупателя нет кода предприятия — без него нельзя указать электронный адрес покупателя.',
+        ],
+      },
+      en: {
+        title: 'E-invoice: Peppol XML file',
+        summary: 'A sales invoice, credit note or debit note as a Peppol BIS Billing 3.0 file.',
+        purpose: ['Contracting authorities receive invoices through SABIS, which replaced “E. sąskaita” on 2024-09-01; invoices must follow the European e-invoice standard (EN 16931). The application prepares the invoice as a Peppol BIS Billing 3.0 (UBL) file.'],
+        steps: [
+          'In the sales list open the invoice preview (printer icon).',
+          'Press “e-invoice (Peppol XML)” and enter the buyer reference — the contract, order or other number given by the buyer.',
+          'Press “Download XML” and deliver the file the way the buyer asks (SABIS or a Peppol service provider).',
+        ],
+        rules: [
+          'An invoice and a debit note are written as “Invoice” (type 380), a credit note as “CreditNote” (type 381) with positive amounts; credit and debit notes reference the original invoice.',
+          'Seller and buyer are identified by the Lithuanian legal entity code (Peppol scheme 0200), so both cards need the company code; a VAT-registered seller also needs the VAT code.',
+          'VAT category: a line of a VAT payer with a rate — S; a 0% line by its i.SAF code: PVM5 — E, PVM14 — Z, PVM25 — AE. An invoice of a seller that is not a VAT payer — O (“Not subject to VAT”) without VAT codes.',
+          'When the company card has an IBAN, the payment means “SEPA credit transfer” is given with the invoice number as the payment reference.',
+          'Only invoices in euro to Lithuanian buyers are exported. Invoices under the SVS scheme lines with other i.SAF codes (e.g. margin scheme, private use, PVM12, PVM13, PVM15) and 0% lines without a code are refused.',
+          'The application does not send the file through the Peppol network and does not run the official Peppol validator: the buyer system may reject a file if the contract requires extra data.',
+        ],
+        mistakes: [
+          'Leaving the buyer reference empty or entering the invoice number — enter the contract or order number given by the buyer.',
+          'The buyer card has no company code — without it the buyer electronic address cannot be given.',
         ],
       },
     },
@@ -424,6 +507,83 @@ export const salesPages: HelpPage[] = [
         mistakes: [
           'Expecting invoices to be issued or sent automatically: they are not.',
           'Leaving a 21 % rate in a non-VAT seller\'s template: the issue is rejected.',
+        ],
+      },
+    },
+  },
+  {
+    slug: 'sales-offers',
+    group: 'operations',
+    appHref: '/offers',
+    sources: ['lt-vat-law', 'lt-financial-accounting-law'],
+    text: {
+      lt: {
+        title: 'Pasiūlymai, užsakymai ir išankstinės sąskaitos',
+        summary: 'Komerciniai pasiūlymai, užsakymai, išankstinės sąskaitos ir sąskaitos faktūros išrašymas iš jų.',
+        purpose: [
+          'Klientui galima parengti komercinį pasiūlymą, užsakymą ar išankstinę sąskaitą, atsisiųsti PDF ir išsiųsti jį įmonės el. paštu. Šie dokumentai apskaitoje neregistruojami: įrašai atsiranda tik išrašius sąskaitą faktūrą.',
+        ],
+        steps: [
+          'Spauskite „+ Komercinis pasiūlymas“ (arba užsakymą ar išankstinę sąskaitą), pasirinkite klientą, datas ir įveskite eilutes.',
+          'Atidarykite dokumentą: „PDF“ parodo spausdinamą dokumentą, „Siųsti el. paštu“ išsiunčia jį su PDF priedu (po siuntimo būsena – „išsiųstas“).',
+          'Klientui sutikus pažymėkite „Klientas priėmė“ arba iš pasiūlymo sukurkite užsakymą ar išankstinę sąskaitą – eilutės nukopijuojamos.',
+          'Spauskite „Išrašyti sąskaitą faktūrą“: pasirinkite seriją ir datas. Sąskaita atsiranda pardavimuose su tomis pačiomis eilutėmis.',
+        ],
+        rules: [
+          'Kiekviena rūšis turi savo numeraciją (numatytos serijos KP, UZS, IS).',
+          'Išankstinė sąskaita nėra PVM sąskaita faktūra; PDF tai nurodo. PVM apskaičiuojamas tik išrašytoje sąskaitoje faktūroje.',
+          'Įmonei esant ne PVM mokėtoja ar taikant SVS, PVM eilutėse neskaičiuojamas.',
+          'Pagal dokumentą išrašyta tik viena sąskaita; ištrynus sąskaitą dokumentą galima išrašyti iš naujo. Dokumento, pagal kurį išrašyta sąskaita, keisti ar šalinti negalima.',
+        ],
+        mistakes: [
+          'Klientas sumokėjo pagal išankstinę sąskaitą, bet mokėjimas nesusietas su vėliau išrašyta sąskaita – banko puslapyje susiekite mokėjimą su sąskaita.',
+          'Pastabos yra vidinės ir į PDF nepatenka.',
+        ],
+      },
+      ru: {
+        title: 'Предложения, заказы и счета на предоплату',
+        summary: 'Коммерческие предложения, заказы, счета на предоплату и выписка счёта-фактуры из них.',
+        purpose: [
+          'Для клиента можно подготовить коммерческое предложение, заказ или счёт на предоплату, скачать PDF и отправить его с почты компании. Эти документы не проводятся в учёте: проводки появляются только после выписки счёта-фактуры.',
+        ],
+        steps: [
+          'Нажмите «+ Коммерческое предложение» (или заказ, или счёт на предоплату), выберите клиента, даты и введите строки.',
+          'Откройте документ: «PDF» показывает печатный документ, «Отправить по почте» отправляет его с PDF во вложении (после отправки статус — «отправлен»).',
+          'Когда клиент согласен, отметьте «Клиент принял» или создайте из предложения заказ или счёт на предоплату — строки копируются.',
+          'Нажмите «Выписать счёт-фактуру»: выберите серию и даты. Счёт появится в продажах с теми же строками.',
+        ],
+        rules: [
+          'У каждого вида своя нумерация (серии по умолчанию KP, UZS, IS).',
+          'Счёт на предоплату не является счётом-фактурой PVM; в PDF это указано. PVM исчисляется только в выписанном счёте-фактуре.',
+          'Если компания не плательщик PVM или применяет SVS, PVM в строках не начисляется.',
+          'По документу выписывается только один счёт; если счёт удалить, документ можно выставить снова. Документ, по которому выписан счёт, нельзя изменить или удалить.',
+        ],
+        mistakes: [
+          'Клиент оплатил счёт на предоплату, но платёж не связан с выписанным позже счётом — свяжите платёж со счётом на странице банка.',
+          'Примечания внутренние и в PDF не попадают.',
+        ],
+      },
+      en: {
+        title: 'Quotes, orders and pro forma invoices',
+        summary: 'Quotes, sales orders, pro forma invoices and issuing the invoice from them.',
+        purpose: [
+          'You can prepare a quote, a sales order or a pro forma invoice for a client, download the PDF and send it from the company mailbox. These documents post nothing: entries appear only when the invoice is issued.',
+        ],
+        steps: [
+          'Press "+ Quote" (or order, or pro forma invoice), choose the client and dates and enter the lines.',
+          'Open the document: "PDF" shows the printable document, "Send by e-mail" sends it with the PDF attached (after sending the status is "sent").',
+          'When the client agrees, mark "Accepted by the client" or make an order or pro forma invoice from the quote: the lines are copied.',
+          'Press "Issue the invoice": choose the series and dates. The invoice appears in sales with the same lines.',
+        ],
+        rules: [
+          'Each kind has its own numbering (default series KP, UZS, IS).',
+          'A pro forma invoice is not a VAT invoice and the PDF says so. VAT is accounted for only on the issued invoice.',
+          'When the company is not a VAT payer or applies SVS, no VAT is charged on the lines.',
+          'Only one invoice is issued from a document; if that invoice is deleted, the document can be invoiced again. A document with an invoice cannot be changed or deleted.',
+        ],
+        mistakes: [
+          'The client paid the pro forma but the payment is not linked to the invoice issued later: link it on the bank page.',
+          'Notes are internal and do not appear in the PDF.',
         ],
       },
     },

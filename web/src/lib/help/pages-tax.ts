@@ -12,13 +12,14 @@ export const taxPages: HelpPage[] = [
         summary: 'Išrašytų ir gautų PVM sąskaitų faktūrų registro failo paruošimas rankiniam pateikimui VMI.',
         purpose: [
           'Programa sudaro i.SAF 1.2 formato XML failą su pasirinkto laikotarpio išrašytomis ir gautomis sąskaitomis.',
-          'SVARBU: programa nieko nepateikia VMI automatiškai. Failą atsisiunčiate ir patys įkeliate per VMI sistemas (i.SAF / Elektroninio deklaravimo sistema). Pateikimą ir jo rezultatą tikrinate VMI sistemoje.',
+          'Failą galite atsisiųsti ir patys įkelti i.MAS portale arba, įjungus siuntimą, pateikti iš programos. SVARBU: automatiškai niekas nepateikiama – registrus VMI pateikiate tik jūs, savo mygtuku.',
         ],
         steps: [
           'Atidarykite „Mokesčiai & i.SAF XML“, pasirinkite metus ir mėnesį.',
           'Peržiūrėkite pardavimų ir pirkimų sąrašus.',
           'Spauskite i.SAF eksportą. Jei rodomas problemų sąrašas, failas nesudaromas – sutvarkykite nurodytus dokumentus arba deklaruokite tuos atvejus rankiniu būdu.',
-          'Atsisiųskite XML failą ir patys įkelkite jį VMI sistemoje; ten patikrinkite, ar failas priimtas be klaidų.',
+          'Be sertifikato: atsisiųskite XML failą, įkelkite jį i.MAS portale ir ten pateikite registrus.',
+          'Su sertifikatu: skydelyje „i.SAF pateikimas VMI“ spauskite „Įkelti į i.MAS“, po kelių minučių „Tikrinti būseną“, peržiūrėkite parengtus registrus ir spauskite „Pateikti registrus VMI“. Vėliau dar kartą patikrinkite, ar VMI juos priėmė.',
         ],
         rules: [
           'Failas sudaromas tik STANDARD_VAT įmonei visam laikotarpiui; įmonė turi turėti skaitinį juridinio asmens kodą ir PVM kodą; laikotarpis ne ankstesnis nei 2016-10-01.',
@@ -33,20 +34,26 @@ export const taxPages: HelpPage[] = [
           'Pateikti failą nepatikrinus problemų sąrašo ar rankiniu būdu deklaruotinų atvejų.',
           'Eksportuoti ne tos įmonės ar ne to laikotarpio failą.',
         ],
-        notes: [{ title: 'Pateikimas VMI', items: ['Programa neturi ryšio su VMI EDS ar i.MAS. Visi failai pateikiami rankiniu būdu; už pateikimą ir jo terminus atsako naudotojas.'] }],
+        notes: [{ title: 'Pateikimas VMI', items: [
+          'Įkeltas failas dar nėra pateiktas registras: pateikta tik tada, kai paspaudžiate „Pateikti registrus VMI“ (arba patvirtinate i.MAS portale).',
+          'Jei po įkėlimo laikotarpio dokumentai pasikeitė, programa pateikti neleidžia: įkelkite failą iš naujo. Naujas failas i.MAS pakeičia ankstesnį. Taip pat tikslinami jau pateikti registrai.',
+          'i.MAS sertifikatas užsakomas Nustatymai → API: programa parengia užklausą (CSR), sertifikatą išduoda i.MAS portalas įmonės atstovui.',
+          'Siuntimas parengtas pagal VMI specifikaciją ir išbandytas su vietiniu bandymų serveriu, bet ne su tikra i.MAS. Pirmą kartą rezultatą patikrinkite i.MAS portale. Už pateikimą ir terminus atsako naudotojas.',
+        ] }],
       },
       ru: {
         title: 'Экспорт i.SAF 1.2 XML',
         summary: 'Подготовка файла регистра выписанных и полученных PVM-счетов для ручной подачи в VMI.',
         purpose: [
           'Программа формирует XML-файл формата i.SAF 1.2 с выписанными и полученными счетами за выбранный период.',
-          'ВАЖНО: программа ничего не подаёт в VMI автоматически. Вы скачиваете файл и сами загружаете его в системах VMI (i.SAF / система электронного декларирования). Подачу и её результат проверяете в системе VMI.',
+          'Файл можно скачать и самому загрузить в портале i.MAS либо, включив отправку, подать из программы. ВАЖНО: автоматически ничего не подаётся – реестры в VMI подаёте только вы, своей кнопкой.',
         ],
         steps: [
           'Откройте «Налоги и i.SAF XML», выберите год и месяц.',
           'Просмотрите списки продаж и покупок.',
           'Нажмите экспорт i.SAF. Если показан список проблем, файл не формируется — исправьте указанные документы или задекларируйте эти случаи вручную.',
-          'Скачайте XML-файл и сами загрузите его в системе VMI; там проверьте, что файл принят без ошибок.',
+          'Без сертификата: скачайте XML-файл, загрузите его в портале i.MAS и там подайте реестры.',
+          'С сертификатом: в панели «Подача i.SAF в VMI» нажмите «Загрузить в i.MAS», через несколько минут «Проверить состояние», просмотрите подготовленные реестры и нажмите «Подать реестры в VMI». Позже проверьте ещё раз, приняла ли их VMI.',
         ],
         rules: [
           'Файл формируется только для компании STANDARD_VAT за весь период; у компании должны быть числовой код юрлица и PVM-код; период не раньше 2016-10-01.',
@@ -61,20 +68,26 @@ export const taxPages: HelpPage[] = [
           'Подать файл, не проверив список проблем и случаи для ручного декларирования.',
           'Экспортировать файл не той компании или не за тот период.',
         ],
-        notes: [{ title: 'Подача в VMI', items: ['У программы нет подключения к VMI EDS или i.MAS. Все файлы подаются вручную; за подачу и сроки отвечает пользователь.'] }],
+        notes: [{ title: 'Подача в VMI', items: [
+          'Загруженный файл – ещё не поданный реестр: он подан, только когда вы нажали «Подать реестры в VMI» (или подтвердили в портале i.MAS).',
+          'Если после загрузки документы периода изменились, программа не даёт подать: загрузите файл заново. Новый файл заменяет в i.MAS прежний. Так же уточняются уже поданные реестры.',
+          'Сертификат i.MAS заказывается в Настройки → API: программа готовит запрос (CSR), сертификат выдаёт портал i.MAS представителю компании.',
+          'Отправка сделана по спецификации VMI и проверена на локальном тестовом сервере, но не на настоящей i.MAS. В первый раз проверьте результат в портале i.MAS. За подачу и сроки отвечает пользователь.',
+        ] }],
       },
       en: {
         title: 'i.SAF 1.2 XML export',
         summary: 'Preparing the register file of issued and received VAT invoices for manual submission to VMI.',
         purpose: [
           'The application builds an i.SAF 1.2 XML file with the issued and received invoices of the chosen period.',
-          'IMPORTANT: nothing is submitted to VMI automatically. You download the file and upload it yourself in the VMI systems (i.SAF / Electronic Declaration System). You check the submission and its result in the VMI system.',
+          'You can download the file and upload it in the i.MAS portal yourself or, with sending switched on, file it from the program. IMPORTANT: nothing is filed automatically - only you file the registers with VMI, by your own button.',
         ],
         steps: [
           'Open "Taxes & i.SAF XML" and choose year and month.',
           'Review the sales and purchase lists.',
           'Click the i.SAF export. If a list of issues appears, no file is produced: fix the listed documents or declare those cases manually.',
-          'Download the XML file and upload it yourself in the VMI system; check there that it was accepted without errors.',
+          'Without a certificate: download the XML file, upload it in the i.MAS portal and file the registers there.',
+          'With a certificate: in the panel "Filing i.SAF with VMI" press "Upload to i.MAS", after a few minutes "Check the state", review the prepared registers and press "File the registers with VMI". Check again later whether VMI accepted them.',
         ],
         rules: [
           'A file is produced only for a STANDARD_VAT company for the whole period; the company needs a numeric company code and a VAT code; the period cannot start before 2016-10-01.',
@@ -89,7 +102,12 @@ export const taxPages: HelpPage[] = [
           'Submitting without reviewing the issues and the cases to declare manually.',
           'Exporting the wrong company or period.',
         ],
-        notes: [{ title: 'Submission to VMI', items: ['The application has no connection to VMI EDS or i.MAS. Every file is submitted manually; the user is responsible for the submission and its deadlines.'] }],
+        notes: [{ title: 'Submission to VMI', items: [
+          'An uploaded file is not a filed register yet: it is filed only when you press "File the registers with VMI" (or confirm in the i.MAS portal).',
+          'If the documents of the period changed after the upload, the program does not let you file: upload the file again. The new file replaces the earlier one in i.MAS. Registers already filed are corrected the same way.',
+          'The i.MAS certificate is ordered in Settings → API: the program prepares the request (CSR), the i.MAS portal issues the certificate to a representative of the company.',
+          'Sending follows the VMI specification and was tested against a local test server, not the real i.MAS. Check the result in the i.MAS portal the first time. The user is responsible for the filing and its deadlines.',
+        ] }],
       },
     },
   },
@@ -455,12 +473,12 @@ export const taxPages: HelpPage[] = [
         ],
         rules: [
           'FR0600 automatiškai rodoma STANDARD_VAT įmonėms; terminas – po laikotarpio einančio mėnesio 25 diena.',
-          'FR0564 (25 d.), GPM313 (15 d. kitą mėnesį), GPM312 (vasario 15 d.) ir PLN204 (birželio 15 d.) išjungtos, kol jų neįjungiate, nes jų taikymas priklauso nuo faktų, kurių programa nežino.',
+          'FR0564 (25 d.), GPM313 (15 d. kitą mėnesį), GPM312 (vasario 15 d.), PLN204 (birželio 15 d.) ir metinės ataskaitos registrui (MB – balandžio 30 d., UAB ir AB – gegužės 31 d.) išjungtos, kol jų neįjungiate, nes jų taikymas priklauso nuo faktų, kurių programa nežino.',
           'Datos nominalios. Termino perkėlimas, kai jis patenka į savaitgalį ar šventę, parodomas atskirai, tačiau ši taisyklė nepatikrinta pagal šaltinį – laikykitės ankstesnės datos.',
           'i.SAF registrų terminai neįtraukti, nes nepatikrinti.',
           'Pažymėjimas „pateikta“ yra tik žymė programoje. PVM formos nerodomos įmonei be PVM kodo; GPM313 ir GPM312 po laikotarpio pabaigos rodomos tik jei yra to laikotarpio darbo užmokestis.',
-          'Priminimus el. paštu (numatyta 5 d. prieš terminą, ne pateiktiems terminams) siunčia skiltis „Automatizavimas“. Automatinis pateikimas per VMI EDS žiniatinklio paslaugą reikalauja VMI specifikacijos ir įmonės prisijungimo duomenų; jis planuojamas atskirai.',
-          'Mygtukai „Pateikti į VMI“ ir „Tikrinti būseną“ skirti būsimam automatiniam siuntimui: kol jis neprijungtas, programa nieko nesiunčia, parodo paaiškinimą su nuoroda pateikti rankiniu būdu ir užregistruoja bandymą istorijoje. Prisijungimo duomenys įvedami Nustatymai → API.',
+          'Priminimus el. paštu (numatyta 5 d. prieš terminą, ne pateiktiems terminams) siunčia skiltis „Automatizavimas“.',
+          'Įjungus siuntimą (Nustatymai → API), paruoštą failą galima išsiųsti į VMI EDS arba Sodros EDAS. Tai dar ne pateikimas: EDS deklaraciją per 3 dienas reikia patvirtinti, kitaip ji ištrinama, o EDAS ruošinį – pasirašyti ir pateikti. „Tikrinti būseną“ parodo, kas įvyko. i.SAF teikiamas atskirai: skydelyje „i.SAF pateikimas VMI“.',
         ],
         mistakes: [
           'Laikyti kalendorių pilnu jūsų įmonės prievolių sąrašu.',
@@ -479,12 +497,12 @@ export const taxPages: HelpPage[] = [
         ],
         rules: [
           'FR0600 автоматически показывается компаниям STANDARD_VAT; срок — 25-е число месяца после окончания периода.',
-          'FR0564 (25-е), GPM313 (15-е следующего месяца), GPM312 (15 февраля) и PLN204 (15 июня) выключены, пока вы их не включите, так как их применимость зависит от фактов, неизвестных программе.',
+          'FR0564 (25-е), GPM313 (15-е следующего месяца), GPM312 (15 февраля), PLN204 (15 июня) и годовая отчётность в регистр (MB – 30 апреля, UAB и AB – 31 мая) выключены, пока вы их не включите, так как их применимость зависит от фактов, неизвестных программе.',
           'Даты номинальные. Перенос срока, попадающего на выходной или праздник, показывается отдельно, но это правило не проверено по источнику — ориентируйтесь на более раннюю дату.',
           'Сроки регистров i.SAF не включены, так как не проверены.',
           'Отметка «подано» — только пометка в программе. Формы НДС не показываются компании без PVM-кода; GPM313 и GPM312 после окончания периода показываются, только если за период есть зарплата.',
-          'Напоминания по e-mail (по умолчанию за 5 дней до срока, для неотмеченных сроков) отправляет раздел «Автоматизация». Автоматическая подача через веб-сервис VMI EDS требует спецификации VMI и данных доступа компании; она планируется отдельно.',
-          'Кнопки «Подать в VMI» и «Проверить состояние» предназначены для будущей автоматической отправки: пока она не подключена, программа ничего не отправляет, показывает пояснение со ссылкой на ручную подачу и записывает попытку в историю. Данные доступа вводятся в Настройки → API.',
+          'Напоминания по e-mail (по умолчанию за 5 дней до срока, для неотмеченных сроков) отправляет раздел «Автоматизация».',
+          'После включения отправки (Настройки → API) подготовленный файл можно отправить в VMI EDS или Sodra EDAS. Это ещё не подача: декларацию в EDS нужно подтвердить в течение 3 дней, иначе она удаляется, а черновик в EDAS – подписать и подать. «Проверить состояние» показывает, что произошло. i.SAF подаётся отдельно: в панели «Подача i.SAF в VMI».',
         ],
         mistakes: [
           'Считать календарь полным списком обязанностей вашей компании.',
@@ -503,12 +521,12 @@ export const taxPages: HelpPage[] = [
         ],
         rules: [
           'FR0600 appears automatically for STANDARD_VAT companies; due on the 25th of the month after the period.',
-          'FR0564 (25th), GPM313 (15th of the next month), GPM312 (15 February) and PLN204 (15 June) are off until you enable them, because their applicability depends on facts the application does not know.',
+          'FR0564 (25th), GPM313 (15th of the next month), GPM312 (15 February), PLN204 (15 June) and annual statements to the register (MB 30 April, UAB and AB 31 May) are off until you enable them, because their applicability depends on facts the application does not know.',
           'Dates are nominal. The carry-over of a deadline falling on a weekend or holiday is shown separately, but that rule has not been verified against a source: use the earlier date.',
           'i.SAF register deadlines are not included because they have not been verified.',
           'Marking as filed is only a note in the application. VAT forms are not shown for a company without a VAT code; GPM313 and GPM312 are shown after the period ends only if there is payroll for it.',
-          'E-mail reminders (5 days before the deadline by default, for entries not marked as submitted) are sent by the "Automation" section. Automatic submission through the VMI EDS web service requires the VMI specification and the company credentials; it is planned separately.',
-          'The "Submit to VMI" and "Check status" buttons are for future automatic sending: until it is connected the application sends nothing, shows an explanation with a link to file by hand and records the attempt in the history. The access data is entered in Settings → API.',
+          'E-mail reminders (5 days before the deadline by default, for entries not marked as submitted) are sent by the "Automation" section.',
+          'With sending switched on (Settings → API) a prepared file can be sent to VMI EDS or Sodra EDAS. That is not a submission yet: a declaration has to be confirmed in EDS within 3 days, otherwise it is deleted, and a draft in EDAS has to be signed and submitted. "Check status" shows what happened. i.SAF is filed separately, in the panel "Filing i.SAF with VMI".',
         ],
         mistakes: [
           'Treating the calendar as the complete list of your company\'s obligations.',

@@ -20,11 +20,11 @@ async function fileCrc(path: string): Promise<{ crc: number; size: number }> {
   return { crc, size };
 }
 
-async function* zipChunks(entries: Iterable<ZipSource>): AsyncGenerator<Buffer> {
+async function* zipChunks(entries: Iterable<ZipSource> | AsyncIterable<ZipSource>): AsyncGenerator<Buffer> {
   const central: Buffer[] = [];
   let offset = 0, count = 0;
   const names = new Set<string>();
-  for (const entry of entries) {
+  for await (const entry of entries) {
     if (names.has(entry.name.toLowerCase())) throw new Error(`Duplicate ZIP entry: ${entry.name}`);
     names.add(entry.name.toLowerCase());
     if (++count > MAX_ENTRIES) throw new Error('Too many files for one ZIP archive');
@@ -58,6 +58,6 @@ async function* zipChunks(entries: Iterable<ZipSource>): AsyncGenerator<Buffer> 
   yield end;
 }
 
-export function zipStream(entries: Iterable<ZipSource>): ReadableStream<Uint8Array> {
+export function zipStream(entries: Iterable<ZipSource> | AsyncIterable<ZipSource>): ReadableStream<Uint8Array> {
   return Readable.toWeb(Readable.from(zipChunks(entries), { objectMode: false })) as ReadableStream<Uint8Array>;
 }

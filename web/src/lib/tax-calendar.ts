@@ -1,10 +1,12 @@
 import type Database from 'better-sqlite3';
+import { filingDue } from './annual-statements';
+import { companyKind } from './company-kind';
 import { companyTaxMode, validTaxDate } from './tax';
 import { HttpError } from './errors';
 import { rules } from './rules/registry';
 import { todayVilnius } from './dates';
 
-export type ObligationCode = 'FR0600' | 'FR0564' | 'GPM313' | 'GPM312' | 'PLN204';
+export type ObligationCode = 'FR0600' | 'FR0564' | 'GPM313' | 'GPM312' | 'PLN204' | 'SAM' | 'FS';
 export type VatPeriod = 'MONTH' | 'QUARTER' | 'HALF';
 export interface CalendarEvent { code: ObligationCode; title: string; periodStart: string; periodEnd: string; dueNominal: string; dueWorkingDay: string; source: string; done: boolean; doneAt: number | null; submittedDate: string | null; registrationNo: string | null; note: string | null; }
 export interface ObligationSetting { code: ObligationCode; enabled: boolean; period: VatPeriod | null; auto: boolean; reason: string; }
@@ -12,7 +14,7 @@ export interface ObligationSetting { code: ObligationCode; enabled: boolean; per
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const utc = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d));
 const lastDay = (y: number, m: number) => utc(y, m + 1, 0).getUTCDate();
-export const OBLIGATION_CODES: ObligationCode[] = ['FR0600', 'FR0564', 'GPM313', 'GPM312', 'PLN204'];
+export const OBLIGATION_CODES: ObligationCode[] = ['FR0600', 'FR0564', 'GPM313', 'GPM312', 'PLN204', 'SAM', 'FS'];
 
 // Gregorian (Meeus/Jones/Butcher) Easter Sunday.
 export function easter(year: number) {
@@ -43,6 +45,11 @@ export function nextWorkingDay(date: string) {
 
 function monthsAfter(y: number, m: number, add: number, day: number) { return iso(utc(y, m + add, Math.min(day, 28))); }
 
+const FS_SOURCE = {
+  MB: 'Mažųjų bendrijų įstatymo 23 str. 3 d.: patvirtinti ir pateikti per 4 mėnesius nuo finansinių metų pabaigos',
+  COMPANY: 'Akcinių bendrovių įstatymo 58 str. 3 d.: per 5 mėnesius nuo finansinių metų pabaigos',
+  OTHER: 'Civilinio kodekso 2.66 str. 4 d.: per 30 dienų nuo patvirtinimo',
+};
 // Deadlines come from the rules registry, as valid on the last day of the period.
 const dueDay = (ruleId: string, periodEnd: string) => rules.number(ruleId, periodEnd);
 const nextYearDue = (ruleId: string, year: number) => `${year + 1}-${rules.at(ruleId, `${year}-12-31`)}`;
@@ -72,7 +79,7 @@ export function hasPayroll(db: Database.Database, companyId: number, year: numbe
 export function obligationRelevant(db: Database.Database, companyId: number, code: ObligationCode, periodStart: string, periodEnd: string, today: string) {
   if (code === 'FR0600' || code === 'FR0564') return hasVatCode(db, companyId);
   if (periodEnd >= today) return true;
-  if (code === 'GPM313') return hasPayroll(db, companyId, Number(periodStart.slice(0, 4)), Number(periodStart.slice(5, 7)));
+  if (code === 'GPM313' || code === 'SAM') return hasPayroll(db, companyId, Number(periodStart.slice(0, 4)), Number(periodStart.slice(5, 7)));
   if (code === 'GPM312') return hasPayroll(db, companyId, Number(periodStart.slice(0, 4)));
   return true;
 }
@@ -99,6 +106,7 @@ export function calendarEvents(db: Database.Database, companyId: number, from: s
   const done = new Map((db.prepare('SELECT code, periodEnd, doneAt FROM ObligationDone WHERE companyId=?').all(companyId) as { code: string; periodEnd: string; doneAt: number }[]).map(r => [`${r.code}|${r.periodEnd}`, r.doneAt]));
   const submissions = new Map((db.prepare('SELECT code, periodEnd, submittedDate, registrationNo, note FROM ObligationSubmission WHERE companyId=?').all(companyId) as { code: string; periodEnd: string; submittedDate: string; registrationNo: string | null; note: string | null }[]).map(r => [`${r.code}|${r.periodEnd}`, r]));
   const y0 = Number(from.slice(0, 4)) - 1, y1 = Number(to.slice(0, 4));
+  const kind = companyKind((db.prepare('SELECT name FROM Company WHERE id=?').get(companyId) as { name: string } | undefined)?.name);
   const events: CalendarEvent[] = [];
   const push = (code: ObligationCode, title: string, start: string, end: string, due: string, source: string) => {
     if (due < from || due > to) return;
@@ -112,7 +120,14 @@ export function calendarEvents(db: Database.Database, companyId: number, from: s
     if (s.code === 'FR0600') for (const p of vatPeriods(s.period || 'MONTH', y0, y1, 'vat.return.dueDay')) push('FR0600', 'PVM deklaracija FR0600', p.start, p.end, p.due, `VMI KM1112: iki kito laikotarpio pirmo mėnesio ${p.day} d.`);
     if (s.code === 'FR0564') for (const p of vatPeriods('MONTH', y0, y1, 'calendar.fr0564.dueDay')) push('FR0564', 'Prekių ir paslaugų tiekimo į ES ataskaita FR0564', p.start, p.end, p.due, `VMI lentelė FR0600 + i.SAF: iki kito mėnesio ${p.day} d.`);
     if (s.code === 'GPM313') for (const p of vatPeriods('MONTH', y0, y1, 'calendar.gpm313.dueDay')) push('GPM313', 'Mėnesinė pajamų deklaracija GPM313', p.start, p.end, p.due, `VMI: iki kito mėnesio ${p.day} d.`);
+    if (s.code === 'SAM') for (const p of vatPeriods('MONTH', y0, y1, 'calendar.sam.dueDay')) push('SAM', 'Pranešimas Sodrai SAM', p.start, p.end, p.due, `Sodra: iki kito mėnesio ${p.day} d.`);
     if (s.code === 'GPM312') for (let y = y0; y <= y1; y++) push('GPM312', 'Metinė pajamų deklaracija GPM312', `${y}-01-01`, `${y}-12-31`, nextYearDue('calendar.gpm312.due', y), 'VMI: iki kitų metų vasario 15 d.');
+    // Without a term in the law of the legal form, the 30 days run from the approval: no date until the statements are approved.
+    if (s.code === 'FS') for (let y = y0; y <= y1; y++) {
+      const approved = (db.prepare('SELECT approvedOn FROM AnnualStatement WHERE companyId=? AND year=?').get(companyId, y) as { approvedOn: string | null } | undefined)?.approvedOn ?? null;
+      const due = filingDue(kind, y, approved);
+      if (due) push('FS', 'Metinės finansinės ataskaitos Juridinių asmenų registrui', `${y}-01-01`, `${y}-12-31`, due, FS_SOURCE[kind]);
+    }
     if (s.code === 'PLN204') for (let y = y0; y <= y1; y++) push('PLN204', 'Metinė pelno mokesčio deklaracija PLN204', `${y}-01-01`, `${y}-12-31`, nextYearDue('calendar.pln204.due', y), 'VMI: kalendoriniams metams iki kitų metų birželio 15 d.');
   }
   return events.sort((a, b) => a.dueNominal.localeCompare(b.dueNominal) || a.code.localeCompare(b.code));

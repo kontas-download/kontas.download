@@ -13,6 +13,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [askCode, setAskCode] = useState(false);
+  const [code, setCode] = useState('');
   const [shared, setShared] = useState(false);
   // Set by the share target when the phone share arrived without a session.
   // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the query string after hydration
@@ -27,12 +29,18 @@ export default function LoginPage() {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify(askCode ? { email, password, code } : { email, password })
       });
 
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || t('login.loginFailed'));
+        setLoading(false);
+        setCode('');
+        return;
+      }
+      if (data.twoFactorRequired) {
+        setAskCode(true);
         setLoading(false);
         return;
       }
@@ -70,6 +78,12 @@ export default function LoginPage() {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
+          {askCode ? <>
+            <p className="text-sm text-slate-300">{t('twoFactor.loginHint')}</p>
+            <label className="block text-xs font-semibold text-slate-300">{t('twoFactor.anyCode')}
+              <input key="code" autoFocus required autoComplete="one-time-code" maxLength={30} value={code} onChange={(e) => setCode(e.target.value)} className="mt-1.5 w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </label>
+          </> : <>
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1.5">
               {t('login.email')}
@@ -104,6 +118,8 @@ export default function LoginPage() {
             </div>
           </div>
 
+          </>}
+
           <button
             type="submit"
             disabled={loading}
@@ -112,6 +128,7 @@ export default function LoginPage() {
             {loading ? t('login.checking') : t('login.submit')}
             <ArrowRight className="w-4 h-4" />
           </button>
+          {askCode && <button type="button" onClick={() => { setAskCode(false); setCode(''); setPassword(''); setError(null); }} className="w-full text-sm text-slate-400 hover:text-white">{t('twoFactor.back')}</button>}
         </form>
       </div>
     </div>

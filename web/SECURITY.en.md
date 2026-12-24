@@ -10,6 +10,7 @@
 - Roles: the **administrator** can do everything (users, a copy of the whole database, export and import of company packages, closing controls, creating and deleting companies); the **accountant** does the normal accounting work in every company but cannot manage users or perform administrator actions. Companies are shared by all users; per-company permissions are not implemented.
 - A disabled user can no longer sign in and their sessions stop working immediately. The last active administrator cannot be disabled, demoted or deleted.
 - Changing the password: a user changes their own password with the key button in the sidebar (the current password is required; their other sessions end). A new password set by an administrator ends all sessions of that user. A password can also be reset on the server: `docker exec -it kontas-app node scripts/set-password.cjs <email> [new password] [--enable]`.
+- Two-factor sign-in (TOTP, RFC 6238) is turned on in the settings. The secret is stored encrypted with `SMTP_ENCRYPTION_KEY`, recovery codes only as hashes. A code works once; after 10 wrong codes within a day only the recovery codes remain. If the key is changed or lost, sign in with a recovery code or turn two-factor sign-in off with `set-password.cjs --reset-2fa`.
 - User actions (creation, role, disabling, password change, sign-in) are recorded in an immutable log that contains no passwords or hashes.
 
 ## Sign-in throttling

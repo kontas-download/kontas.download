@@ -29,6 +29,7 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
            s.notes, s.sellerIsVatPayer, s.sellerVatMode, s.docType, s.originalSaleId, s.correctionReason,
            ROUND(s.sumWithVat + COALESCE((SELECT SUM(sumWithVat) FROM Sale WHERE originalSaleId = s.id), 0), 2) as dueAmount,
            COALESCE((SELECT COUNT(*) FROM SaleItem WHERE saleId = s.id), 0) as itemCount,
+           (SELECT COUNT(*) FROM DocumentComment dc WHERE dc.sourceType = 'SALE' AND dc.sourceId = s.id) as commentCount,
            -- Letters go to the correspondence e-mail when the client has one, otherwise to the official e-mail.
            COALESCE(NULLIF(TRIM(cl.correspondenceEmail),''), cl.email) as clientEmail
     FROM Sale s
@@ -39,8 +40,9 @@ export default async function InvoicesPage({ searchParams }: { searchParams: Pro
 
   // The stored flag is only a hint: an invoice is paid when nothing is left to collect (bank payments, manual settlements),
   // so one entered after payment tracking began shows as unpaid until the money actually arrives.
-  const openIds = new Set(openDocuments(db, companyId).filter(d => d.kind === 'SALE').map(d => d.id));
-  for (const s of sales) if (s.docType !== 'KS') s.statusName = openIds.has(s.id) ? 'Neapmokėta' : 'Apmokėta';
+  // A correction (credit or debit note) is settled through its original and keeps its own label.
+  const open = new Map(openDocuments(db, companyId).filter(d => d.kind === 'SALE').map(d => [d.id, d]));
+  for (const s of sales) if (s.docType !== 'KS' && s.originalSaleId == null) { s.statusName = open.has(s.id) ? 'Neapmokėta' : 'Apmokėta'; s.receivedAmount = open.get(s.id)?.paid; }
 
   // Pre-load items only for the initial visible 50 sales (instant first page expand)
   const initialSaleIds = sales.slice(0, 50).map(s => s.id);

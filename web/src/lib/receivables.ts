@@ -30,9 +30,10 @@ export function receivables(db: Database.Database, companyId: number, asOf: stri
 
 // Re-checks the balance at send time and refuses duplicates inside REMINDER_MIN_DAYS.
 export function assertReminderAllowed(db: Database.Database, companyId: number, saleId: number, now: number) {
-  const sale = db.prepare("SELECT docType FROM Sale WHERE id=? AND companyId=?").get(saleId, companyId) as { docType: string | null } | undefined;
+  const sale = db.prepare("SELECT docType, originalSaleId FROM Sale WHERE id=? AND companyId=?").get(saleId, companyId) as { docType: string | null; originalSaleId: number | null } | undefined;
   if (!sale) throw new HttpError(404, 'Sąskaita nerasta');
   if (sale.docType === 'KS') throw new HttpError(409, 'Priminimas dėl kreditinio dokumento nesiunčiamas');
+  if (sale.originalSaleId != null) throw new HttpError(409, 'Priminimas dėl debetinio dokumento nesiunčiamas: siųskite priminimą dėl pirminės sąskaitos');
   const open = openDocuments(db, companyId).find(d => d.kind === 'SALE' && d.id === saleId);
   if (!open) throw new HttpError(409, 'Pagal sąskaitą skolos nėra: ji jau apmokėta banko duomenyse');
   const last = db.prepare("SELECT MAX(createdAt) t FROM ReminderLog WHERE companyId=? AND saleId=? AND status IN ('sent','sending','uncertain')").get(companyId, saleId) as { t: number | null };

@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useI18n } from '@/lib/i18n/client';
 import { LOCALES } from '@/lib/i18n/config';
 import { askConfirm } from '@/components/ConfirmHost';
+import { PaymentProofButton } from '@/components/PaymentProofButton';
 
 import type { FundPurchase as Row } from '@/lib/person-fund';
 
@@ -32,6 +33,11 @@ export function ReimbursementsClient({ initial, today }: { initial: Data; today:
       const fresh = await fetch('/api/purchases/unreimbursed', { cache: 'no-store' });
       if (fresh.ok) setData(await fresh.json());
     } finally { setBusyId(null); }
+  }
+
+  async function reload() {
+    const fresh = await fetch('/api/purchases/unreimbursed', { cache: 'no-store' });
+    if (fresh.ok) setData(await fresh.json());
   }
 
   async function post(person: string, account: string, ids: number[]) {
@@ -61,7 +67,7 @@ export function ReimbursementsClient({ initial, today }: { initial: Data; today:
         <section key={person.name} className="rounded-xl border border-slate-800 bg-slate-900" aria-label={person.name}>
           <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 p-4">
             <h2 className="font-bold text-white">{person.name}</h2>
-            <span className="text-sm text-slate-300">{t('docs.reimbOwed')}: <strong className="font-mono text-rose-300">{formatMoney(lang, person.owed)}</strong></span>
+            <span className="text-sm text-slate-300">{t('docs.reimbOwed')}: <strong className="font-mono text-rose-300">{formatMoney(lang, person.owed)}</strong>{(() => { const n = data.purchases.filter(p => p.paidByName === person.name && !p.hasProof).length; return n > 0 && <span className="ml-3 text-xs text-amber-300">{t('docs.proofMissingCount', { count: n })}</span>; })()}</span>
           </header>
           <div className="flex flex-wrap items-center gap-3 border-b border-slate-800 p-4 text-sm text-slate-300">
             <label>{t('docs.reimbAccount')}
@@ -77,12 +83,14 @@ export function ReimbursementsClient({ initial, today }: { initial: Data; today:
                 <div className="min-w-0 basis-full sm:flex-1 sm:basis-0">
                   <div className="font-semibold">{p.series || ''}{p.number} · {p.purchaseDate}</div>
                   <div className="truncate text-xs text-slate-400">{p.clientName || '—'} · {p.personAccount ? t('docs.reimbPosted', { account: p.personAccount }) : t('docs.reimbNotPosted')}</div>
+                  <div className={`mt-1 text-xs ${p.hasProof ? 'text-emerald-400' : 'text-amber-300'}`}>{p.hasProof ? '✓ ' + t('docs.proofPresent') : '⚠ ' + t('docs.proofMissing')}</div>
                   {p.bankDate && <div className="mt-1 text-xs text-amber-300">{t('docs.reimbBankWarning', { date: p.bankDate, name: p.bankName || '' })}{!p.personAccount && <button disabled={busyId !== null || !account} onClick={() => post(person.name, account, [p.id])} className="ml-2 underline disabled:opacity-40">{t('docs.reimbPostAnyway')}</button>}</div>}
                 </div>
                 <span className="font-mono">{formatMoney(lang, p.sumWithVat)}</span>
                 <label className="text-xs text-slate-400">{t('docs.reimbDate')}
                   <input type="date" min={p.purchaseDate} value={dates[p.id] || today} onChange={e => setDates(d => ({ ...d, [p.id]: e.target.value }))} className="ml-2 rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100" />
                 </label>
+                <PaymentProofButton purchaseId={p.id} onDone={() => { void reload(); }} onError={setMessage} />
                 <button disabled={busyId === p.id} onClick={() => mark(p)} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{t('docs.reimbMark')}</button>
               </li>
             ))}

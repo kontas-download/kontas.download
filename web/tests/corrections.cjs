@@ -80,7 +80,7 @@ test('credit notes against invoices', async t => { try {
     const bad = await credit.POST(request('POST', { number: 'KS-N', saleDate: '2026-10-02', reason: 'r', items: [{ itemName: 'S', quantity: 1, price: 10, vatRate: 21 }] }), context(base.sale.id)); assert.equal(bad.status, 400);
     const ok = await credit.POST(request('POST', { number: 'KS-N', saleDate: '2026-10-02', reason: 'Klaida', items: [{ itemName: 'S', quantity: 1, price: 10, vatRate: 0 }] }), context(base.sale.id)); assert.equal(ok.status, 200);
     const doc = invoiceDocument((await ok.json()).sale.id, 1);
-    assert.deepEqual(doc.correction, { originalNumber: 'SF 2', originalDate: '2026-10-01', reason: 'Klaida' }); assert.equal(doc.total, -10);
+    assert.deepEqual(doc.correction, { originalNumber: 'SF 2', originalDate: '2026-10-01', reason: 'Klaida', kind: 'KS' }); assert.equal(doc.total, -10);
     const { buildIsaf } = require('../src/lib/isaf.ts');
     const r = buildIsaf({ company: { name: 'A', code: '111', vatCode: 'LT1' }, period: { start: '2026-10-01', end: '2026-10-31' }, sales: [{ id: 1, number: 'KS 1', date: '2026-10-02', clientId: 1, name: 'B', code: '1', vatCode: 'LT100', country: '', lines: [{ rate: 21, net: -10, gross: -12.1 }] }], purchases: [], software: { company: 'x', name: 'x', version: '1' } });
     assert.equal(r.xml, null); // a negative document that is not marked as a credit note is still refused

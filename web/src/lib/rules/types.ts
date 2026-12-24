@@ -3,7 +3,7 @@ import type { Lang } from '../i18n/config';
 // One value of the legislation rules registry (methodology: owner's private monitoring rules). Values that depend on laws live
 // here, not in the calculation code; a change of law adds a new entry and closes the previous one (effectiveTo), nothing is deleted.
 export type RuleStatus = 'verified' | 'provisional';
-export type RuleTopic = 'vat' | 'payroll' | 'calendar' | 'isaf' | 'assets' | 'cit';
+export type RuleTopic = 'vat' | 'payroll' | 'calendar' | 'isaf' | 'assets' | 'cit' | 'statements';
 // percent: number in percent (21 = 21 %); dayOfMonth: day of the month after the period; nextYearDate: 'MM-DD' of the next year;
 // reference: the value is kept elsewhere (a catalogue in code), the entry records its source and review dates;
 // eur: an amount in euro (MMA, VDU, NPD); factor: a plain number (a coefficient or a multiple of VDU); years: a period in years.

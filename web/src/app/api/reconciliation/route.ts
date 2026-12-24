@@ -1,8 +1,10 @@
+import { todayVilnius } from '@/lib/dates';
 import { requireApiAccess, checkOrigin } from '@/lib/access';
 import { apiError } from '@/lib/errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { getActiveCompanyId } from '@/lib/company';
+import { openingDebts } from '@/lib/opening-balances';
 
 export async function GET(req: NextRequest) {
   try {
@@ -15,7 +17,7 @@ export async function GET(req: NextRequest) {
     const clientIdStr = searchParams.get('clientId');
     const clientCode = searchParams.get('clientCode');
     const clientName = searchParams.get('clientName');
-    const asOfDate = searchParams.get('asOfDate') || new Date().toISOString().split('T')[0];
+    const asOfDate = searchParams.get('asOfDate') || todayVilnius();
 
     let client: any = null;
     if (clientIdStr) {
@@ -86,6 +88,9 @@ export async function GET(req: NextRequest) {
 
     const bankTransactions = db.prepare(bankQuery).all(...bankParams) as any[];
 
+    // 4. Opening balances of customer (2410) and supplier (4430) debts entered for this counterparty (sourceType 'OPENING').
+    const openings = openingDebts(db, companyId, asOfDate, targetId, targetName);
+
     // Combine and build ledger entries
     interface StatementRow {
       id: string;
@@ -150,8 +155,14 @@ export async function GET(req: NextRequest) {
       });
     });
 
+    // Opening balances: a debit balance (customer owes / prepayment to the supplier) is a debit, a credit balance a credit.
+    openings.forEach(o => {
+      const isDebit = o.creditAccount === '390';
+      rows.push({ id: `opening-${o.id}`, date: o.date, docNumber: 'PRADINIS LIKUTIS', docType: 'Pradinis likutis', notes: isDebit ? o.debitAccount : o.creditAccount, debit: isDebit ? o.amount : 0, credit: isDebit ? 0 : o.amount, balance: 0 });
+    });
+
     // Sort chronologically
-    rows.sort((a, b) => a.date.localeCompare(b.date));
+    rows.sort((a, b) => a.date.localeCompare(b.date) || Number(b.id.startsWith('opening-')) - Number(a.id.startsWith('opening-')));
 
     // Calculate running balance
     let runningBalance = 0;

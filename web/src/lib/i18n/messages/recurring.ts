@@ -2,6 +2,7 @@ import type { Namespace } from './types';
 
 const recurring: Namespace = {
   lt: {
+    excelEnd: 'Galioja iki',
     freqMONTH: 'kas mėnesį',
     freqQUARTER: 'kas ketvirtį',
     freqYEAR: 'kasmet',
@@ -48,6 +49,7 @@ const recurring: Namespace = {
     save: 'Išsaugoti',
   },
   ru: {
+    excelEnd: 'Действует до',
     freqMONTH: 'ежемесячно',
     freqQUARTER: 'ежеквартально',
     freqYEAR: 'ежегодно',
@@ -94,6 +96,7 @@ const recurring: Namespace = {
     save: 'Сохранить',
   },
   en: {
+    excelEnd: 'Valid until',
     freqMONTH: 'every month',
     freqQUARTER: 'every quarter',
     freqYEAR: 'every year',

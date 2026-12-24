@@ -1,4 +1,5 @@
 'use client';
+import { ExcelButton } from '@/components/ExcelButton';
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
@@ -95,7 +96,9 @@ export function InventoryPanel() {
 
       {on && (
         <div className="overflow-x-auto">
-          <h3 className="text-sm font-semibold mb-2">{t('inventory.items')}</h3>
+          <div className="mb-2 flex items-center justify-between gap-3"><h3 className="text-sm font-semibold">{t('inventory.items')}</h3>
+          <ExcelButton file="atsargos" disabled={!rows.length} sheets={() => [{ name: t('inventory.items'), rows: rows as unknown as Record<string, unknown>[], total: { name: t('table.total'), balanceValue: Math.round(rows.reduce((n, r) => n + (r.balanceValue ?? 0) * 100, 0)) / 100, cogs: Math.round(rows.reduce((n, r) => n + r.cogs * 100, 0)) / 100 },
+            columns: [{ header: t('stock.csvCode'), key: 'code' }, { header: t('inventory.item'), key: 'name' }, { header: t('inventory.qty'), key: 'balanceQty' }, { header: t('inventory.value'), key: 'balanceValue', money: true }, { header: t('inventory.cogs'), key: 'cogs', money: true }, { header: t('inventory.movementsCount'), key: 'movements' }] }]} /></div>
           <table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-slate-400">
               <th className="p-1">{t('inventory.item')}</th><th className="p-1 text-right">{t('inventory.qty')}</th><th className="p-1 text-right">{t('inventory.value')}</th>

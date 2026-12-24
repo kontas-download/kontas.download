@@ -64,34 +64,113 @@ test('credentials: password is encrypted, never returned, kept on partial update
 
 test('provider mapping: forms go to their system', () => {
   const id = code => filing.providerForForm(code)?.id;
-  for (const code of ['FR0600', 'FR0564', 'GPM313', 'GPM312', 'PLN204', 'ISAF']) assert.equal(id(code), 'VMI_EDS', code);
+  for (const code of ['FR0600', 'FR0564', 'GPM313', 'GPM312', 'PLN204']) assert.equal(id(code), 'VMI_EDS', code);
   for (const code of ['SAM', '1-SD']) assert.equal(id(code), 'SODRA_EDAS', code);
-  assert.equal(id('FINANCIAL_STATEMENTS'), 'RC');
+  assert.equal(id('FS'), 'RC');
+  assert.equal(id('ISAF'), undefined); // i.MAS, not EDS
   assert.equal(id('UNKNOWN'), undefined);
   assert.equal(filing.PROVIDERS.VMI_EDS.supports('GPM313'), true);
   assert.equal(filing.PROVIDERS.RC.supports('GPM313'), false);
   assert.equal(filing.PROVIDERS.RC.status(db, 1), 'NOT_CONNECTED');
 });
 
-test('submit and check return NOT_IMPLEMENTED with a manual-filing message and every attempt is logged', async () => {
-  for (const [id, text] of [['VMI_EDS', /VMI.*rankiniu būdu/], ['SODRA_EDAS', /Sodr.*rankiniu būdu/], ['RC', /Registrų centr.*rankiniu būdu/]]) {
-    const r = await filing.PROVIDERS[id].submit(db, 1, {});
-    assert.equal(r.result, 'NOT_IMPLEMENTED');
-    assert.match(r.message, text);
-    assert.equal((await filing.PROVIDERS[id].checkStatus(db, 1, null)).result, 'NOT_IMPLEMENTED');
-  }
+const entry = { code: 'GPM313', periodEnd: '2026-01-31' };
+const eds = inner => async () => ({ status: 200, text: '<soap:Envelope xmlns:soap="x"><soap:Body>' + inner + '</soap:Body></soap:Envelope>' });
+const never = async () => { throw new Error('must not be called'); };
+const access = (provider, environment = 'PRODUCTION') => api.saveCredential(db, 1, provider, { username: 'user&1', password: 'Slaptas<1>', environment });
+
+test('nothing is sent without access data, while sending is off, or with a wrong period', async () => {
   db.prepare("INSERT OR REPLACE INTO CompanyObligation(companyId,code,enabled,period) VALUES(1,'GPM313',1,NULL)").run();
   db.prepare("INSERT INTO Payroll(companyId,year,month,sumWithVat,createdAt) VALUES(1,2026,1,1000,datetime('now'))").run();
-  const submit = await filing.submitFiling(db, 1, 7, 'GPM313', '2026-01-31');
-  assert.equal(submit.result, 'NOT_IMPLEMENTED');
-  assert.match(submit.message, /Duomenų siuntimas į VMI dar neprijungtas/);
-  await filing.checkFiling(db, 1, 7, 'GPM313', '2026-01-31');
-  const attempts = filing.listAttempts(db, 1, 'GPM313', '2026-01-31');
-  assert.deepEqual(attempts.map(a => [a.provider, a.action, a.result, a.actorId]), [['VMI_EDS', 'CHECK', 'NOT_IMPLEMENTED', 7], ['VMI_EDS', 'SUBMIT', 'NOT_IMPLEMENTED', 7]]);
-  assert.ok(attempts[0].at && attempts[0].message);
-  assert.equal(filing.listAttempts(db, 2, 'GPM313', '2026-01-31').length, 0);
-  await assert.rejects(() => filing.submitFiling(db, 1, 7, 'GPM313', '2026-01-15'), /nerast/);
-  assert.equal(filing.listAttempts(db, 1, 'GPM313', '2026-01-15').length, 0);
+  api.clearCredential(db, 1, 'VMI_EDS');
+  await assert.rejects(() => filing.submitFiling(db, 1, 7, entry, false, { post: never }), /neįvesti/);
+  access('VMI_EDS', 'TEST');
+  assert.equal(api.accessReady(db, 1, 'VMI_EDS'), false);
+  await assert.rejects(() => filing.submitFiling(db, 1, 7, entry, false, { post: never }), /išjungtas/);
+  access('VMI_EDS');
+  assert.equal(api.accessReady(db, 1, 'VMI_EDS'), true);
+  await assert.rejects(() => filing.submitFiling(db, 1, 7, { code: 'GPM313', periodEnd: '2026-01-15' }, false, { post: never }), /nerast/);
+  await assert.rejects(() => filing.checkFiling(db, 1, 7, entry, { post: never }), /dar nesiųstas/);
+  assert.equal(filing.listAttempts(db, 1, entry).length, 0);
+  assert.throws(() => filing.filingEntry('GPM313', '2026-02-31'), /data/);
+  assert.throws(() => filing.filingEntry('1-SD', '2026-01-31'), /duomenys/);
+  assert.throws(() => filing.filingEntry('XX', '2026-01-31'), /prievolė/);
+});
+
+test('EDS: the request follows the specification and a refusal keeps the code of VMI', async () => {
+  let sent;
+  const refuse = async (url, headers, body) => { sent = { url, headers, body }; return (await eds('<SubmitFileResponse><SubmitFileResult><Result>false</Result><ErrorCode>302_BAD_PERSON_LEGAL_CODE</ErrorCode><Message>Vartotojas neturi teisės</Message><FileId>00000000-0000-0000-0000-000000000000</FileId></SubmitFileResult></SubmitFileResponse>')()); };
+  const r = await filing.submitFiling(db, 1, 7, entry, false, { post: refuse });
+  assert.deepEqual([r.result, r.ref, r.detail], ['ERROR', null, '302_BAD_PERSON_LEGAL_CODE: Vartotojas neturi teisės']);
+  assert.equal(sent.url, 'https://deklaravimas.vmi.lt/EDSWebServiceUploadFile/EDSWebServiceUploadFile.asmx');
+  assert.equal(sent.headers.SOAPAction, '"http://vmi.lt/EDSUploadFile.wsdl/SubmitFile"');
+  assert.match(sent.body, /<UserName>user&amp;1<\/UserName><Password>Slaptas&lt;1&gt;<\/Password><PersonCode>300000000<\/PersonCode>/);
+  assert.match(sent.body, /<FileName>GPM313_2026-01-01_2026-01-31\.ffdata<\/FileName>/);
+  assert.match(Buffer.from(/<File>([^<]+)</.exec(sent.body)[1], 'base64').toString('utf8'), /^<\?xml/);
+  const [a] = filing.listAttempts(db, 1, entry);
+  assert.deepEqual([a.provider, a.action, a.result, a.actorId], ['VMI_EDS', 'SUBMIT', 'ERROR', 7]);
+  assert.ok(!JSON.stringify(filing.listAttempts(db, 1, entry)).includes('Slaptas'));
+  assert.equal(filing.localizeFiling(a.message, 'ru'), 'EDS не принял файл. Ответ: 302_BAD_PERSON_LEGAL_CODE: Vartotojas neturi teisės');
+});
+
+const accepted = eds('<SubmitFileResponse><SubmitFileResult><Result>true</Result><Message>Patvirtinti iki 2026-02-13</Message><FileId>0a0a0a0a-1111-4222-8333-444444444444</FileId></SubmitFileResult></SubmitFileResponse>');
+test('EDS: a refused file may be sent again, a sent one only on confirmation, a running one not at all', async () => {
+  let release; const gate = new Promise(r => { release = r; });
+  const slow = filing.submitFiling(db, 1, 7, entry, false, { post: async () => { await gate; return accepted(); } });
+  await assert.rejects(() => filing.submitFiling(db, 1, 7, entry, true, { post: never }), /jau siunčiamas/);
+  release();
+  const r = await slow;
+  assert.deepEqual([r.result, r.ref], ['SUBMITTED', '0a0a0a0a-1111-4222-8333-444444444444']);
+  assert.match(r.message, /dar nepateikta/);
+  await assert.rejects(() => filing.submitFiling(db, 1, 7, entry, false, { post: never }), /jau buvo siųstas/);
+  assert.equal((await filing.submitFiling(db, 1, 7, entry, true, { post: accepted })).result, 'SUBMITTED');
+});
+
+test('EDS: a broken connection is unclear, a refused connection sent nothing', async () => {
+  const lost = await filing.submitFiling(db, 1, 7, entry, true, { post: async () => { throw new TypeError('fetch failed'); } });
+  assert.deepEqual([lost.result, lost.ref], ['UNKNOWN', null]);
+  await assert.rejects(() => filing.submitFiling(db, 1, 7, entry, false, { post: never }), /jau buvo siųstas/);
+  const html = await filing.submitFiling(db, 1, 7, entry, true, { post: async () => ({ status: 502, text: '<html>Bad gateway</html>' }) });
+  assert.equal(html.result, 'UNKNOWN');
+  const closed = await filing.submitFiling(db, 1, 7, entry, true, { post: async () => { throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } }); } });
+  assert.equal(closed.result, 'ERROR');
+});
+
+test('EDS: the state of the last sent file', async () => {
+  const state = (file, declaration) => eds('<CheckFileStateResponse><CheckFileStateResult><Result>true</Result><FileStateData><UserConfirmedCode>39001010000</UserConfirmedCode><FileConfirmStateCode>' + file + '</FileConfirmStateCode><FileStateName>F</FileStateName></FileStateData>' + (declaration ? '<DeclatationStateData><DeclarationStateName>D</DeclarationStateName><DeclarationStateCode>' + declaration + '</DeclarationStateCode></DeclatationStateData>' : '') + '</CheckFileStateResult></CheckFileStateResponse>');
+  const check = async (f, d) => (await filing.checkFiling(db, 1, 7, entry, { post: state(f, d) })).result;
+  assert.deepEqual([await check(20), await check(10, 10), await check(10, 21), await check(10, 22), await check(10, 102), await check(30), await check(40)], ['SUBMITTED', 'SUBMITTED', 'ACCEPTED', 'ACCEPTED', 'REJECTED', 'REJECTED', 'REJECTED']);
+  assert.equal((await filing.checkFiling(db, 1, 7, entry, { post: eds('<ErrorCode>612_NO_FILE_FOUND</ErrorCode><Result>false</Result>') })).result, 'ERROR');
+  assert.ok(!JSON.stringify(filing.listAttempts(db, 1, entry)).includes('39001010000'), 'the personal code of the confirming person is not stored');
+});
+
+test('checking the access: EDS "file not found" and a Sodra form list mean the password works', async () => {
+  const bad = await filing.testAccess(db, 1, 'VMI_EDS', { post: eds('<Result>false</Result><ErrorCode>605_AUTHENTICATION_FAIL_BAD_PASSWORD</ErrorCode><Message>neteisingas slaptažodis</Message>') });
+  assert.deepEqual([bad.status, /605/.test(bad.lastError)], ['CONFIGURED', true]);
+  const good = await filing.testAccess(db, 1, 'VMI_EDS', { post: eds('<Result>false</Result><ErrorCode>612_NO_FILE_FOUND</ErrorCode>') });
+  assert.deepEqual([good.status, good.lastError], ['CONNECTED', null]);
+  access('SODRA_EDAS');
+  // The answer Sodra really gave to an unknown user name on 2026-12-24.
+  const fault = '<soap:Fault><soap:Reason><soap:Text xml:lang="en">Fault occurred while processing.</soap:Text></soap:Reason><soap:Detail><ns2:dataServiceFault xmlns:ns2="t"><errorType>DATA</errorType><errorCode>WSDATA-1</errorCode><errorMsg>Nerastas naudotojas</errorMsg></ns2:dataServiceFault></soap:Detail></soap:Fault>';
+  assert.equal((await filing.testAccess(db, 1, 'SODRA_EDAS', { post: eds(fault) })).lastError, 'WSDATA-1: Nerastas naudotojas');
+  assert.equal((await filing.testAccess(db, 1, 'SODRA_EDAS', { post: eds('<ns2:getPossibleDocumentsResponse><getPossibleDocumentsResult/></ns2:getPossibleDocumentsResponse>') })).status, 'CONNECTED');
+  assert.equal((await filing.testAccess(db, 1, 'SODRA_EDAS', { post: async () => { throw new Error('x'); } })).status, 'CONFIGURED');
+  await assert.rejects(() => filing.testAccess(db, 1, 'RC', { post: never }), /Nežinomas/);
+});
+
+test('EDAS: an unsigned draft with a link of Sodra only, and the states of a document', async () => {
+  const edas = filing.PROVIDERS.SODRA_EDAS, a = { username: 'u', password: 'p&' }, doc = { name: 'SAM_2026-01.ffdata', content: '\uFEFF<x>ąž</x>', description: '', personCode: '' };
+  let body = '';
+  const reply = url => async (_, headers, b) => { body = b; assert.match(headers['Content-Type'], /soap\+xml/); return eds('<t:uploadEdasDraftResponse><uploadEdasDraftResult><signingURL>' + url + '</signingURL><docUID>U-1</docUID></uploadEdasDraftResult></t:uploadEdasDraftResponse>')(); };
+  const r = await edas.submit(a, doc, reply('https://draudejai.sodra.lt/x?a=1&amp;amp;b=2'));
+  assert.deepEqual([r.result, r.ref, r.link], ['SUBMITTED', 'U-1', 'https://draudejai.sodra.lt/x?a=1&b=2']);
+  assert.match(body, /<fileName>SAM_2026-01\.ffdata<\/fileName><document>/);
+  assert.match(body, /#PasswordText">p&amp;<\/wsse:Password>/);
+  assert.equal(Buffer.from(/<document>([^<]+)</.exec(body)[1], 'base64').toString('utf8'), '<x>ąž</x>', 'UTF-8 without BOM');
+  for (const url of ['https://sodra.lt.example.com/x', 'http://draudejai.sodra.lt/x', 'javascript:alert(1)']) assert.equal((await edas.submit(a, doc, reply(url))).link, null, url);
+  const state = code => edas.checkStatus(a, 'U-1', eds('<docStatus>' + code + '</docStatus><docStatusDescription>x</docStatusDescription>'));
+  assert.deepEqual([(await state('DRF')).result, (await state('PRC')).result, (await state('FNS')).result, (await state('ERR')).result, (await state('ZZZ')).result], ['SUBMITTED', 'SUBMITTED', 'ACCEPTED', 'REJECTED', 'ERROR']);
+  assert.equal((await filing.PROVIDERS.RC.submit(a, doc, never)).result, 'NOT_IMPLEMENTED');
 });
 
 test('application address: saved setting first, APP_BASE_URL fallback, validated', async () => {

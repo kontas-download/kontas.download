@@ -1,6 +1,6 @@
 import type Database from 'better-sqlite3';
 import { HttpError } from './errors';
-import { encryptSecret } from './company-mail';
+import { decryptSecret, encryptSecret } from './company-mail';
 
 // Access data of the state systems the program may file to, per company. The password is write-only: reads return `hasSecret` only.
 export const API_PROVIDERS = ['VMI_EDS', 'SODRA_EDAS', 'RC', 'BANK'] as const;
@@ -58,6 +58,24 @@ export function connectionStatus(db: Database.Database, companyId: number, provi
   const row = db.prepare('SELECT username,secretEncrypted,status FROM CompanyApiCredential WHERE companyId=? AND provider=?').get(companyId, provider) as Pick<Row, 'username' | 'secretEncrypted' | 'status'> | undefined;
   if (!row || !row.username || !row.secretEncrypted) return 'NOT_CONNECTED';
   return row.status === 'CONNECTED' ? 'CONNECTED' : 'CONFIGURED';
+}
+
+export interface Access { username: string; password: string }
+
+/** The access data for a request. TEST means "switched off": neither system publishes a test address, so nothing is sent then. */
+export function getAccess(db: Database.Database, companyId: number, provider: ApiProvider): Access {
+  const row = db.prepare('SELECT username,secretEncrypted,environment FROM CompanyApiCredential WHERE companyId=? AND provider=?').get(companyId, provider) as Pick<Row, 'username' | 'secretEncrypted' | 'environment'> | undefined;
+  if (!row?.username || !row.secretEncrypted) throw new HttpError(400, 'Prisijungimo duomenys neįvesti: Nustatymai → API');
+  if (row.environment !== 'PRODUCTION') throw new HttpError(400, 'Siuntimas išjungtas: įjunkite jį Nustatymai → API');
+  return { username: row.username, password: decryptSecret(row.secretEncrypted, companyId) };
+}
+
+export const accessReady = (db: Database.Database, companyId: number, provider: ApiProvider) =>
+  Boolean(db.prepare("SELECT 1 FROM CompanyApiCredential WHERE companyId=? AND provider=? AND username<>'' AND secretEncrypted<>'' AND environment='PRODUCTION'").get(companyId, provider));
+
+export function recordAccessCheck(db: Database.Database, companyId: number, provider: ApiProvider, problem: string | null): PublicCredential {
+  db.prepare("UPDATE CompanyApiCredential SET status=?,lastError=?,lastCheckedAt=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE companyId=? AND provider=?").run(problem ? 'CONFIGURED' : 'CONNECTED', problem, companyId, provider);
+  return listCredentials(db, companyId).find(c => c.provider === provider)!;
 }
 
 // ---------- installation-wide settings ----------

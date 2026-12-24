@@ -1,5 +1,7 @@
 'use client';
+import { ExcelButton } from '@/components/ExcelButton';
 
+import { todayVilnius } from '@/lib/dates';
 import Link from 'next/link';
 import { useState } from 'react';
 import { Package } from '@/components/icons';
@@ -130,6 +132,9 @@ export function AssetsClient({ initialAssets, initialDefaultMethod, companyId }:
       <section className="rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold text-white">{t('assets.assets')}</h2>
+          <ExcelButton file="ilgalaikis_turtas" disabled={!assets.length} className="ml-auto mr-2" sheets={() => [{ name: t('assets.assets'), rows: assets.map(a => ({ ...a, category: t(`assets.${a.category}`), method: t(`assets.${a.method}`) })),
+            total: { name: t('table.total'), ...Object.fromEntries((['cost', 'accumulated', 'bookValue'] as const).map(k => [k, Math.round(assets.reduce((n, a) => n + a[k] * 100, 0)) / 100])) },
+            columns: [{ header: t('assets.code'), key: 'code' }, { header: t('assets.name'), key: 'name' }, { header: t('assets.category'), key: 'category' }, { header: t('assets.acquisitionDate'), key: 'acquisitionDate' }, { header: t('assets.commissioningDate'), key: 'commissioningDate' }, { header: t('assets.method'), key: 'method' }, { header: t('assets.life'), key: 'usefulLifeMonths' }, { header: t('assets.cost'), key: 'cost', money: true }, { header: t('assets.residual'), key: 'residualValue', money: true }, { header: t('assets.accumulated'), key: 'accumulated', money: true }, { header: t('assets.bookValue'), key: 'bookValue', money: true }, { header: t('assets.excelLastPeriod'), key: 'lastPeriod' }, { header: t('assets.excelDisposed'), key: 'disposedAt' }] }]} />
           {!form && <button className={btn} onClick={() => { setEditId(null); setForm(blank(defaultMethod)); }}>{t('assets.add')}</button>}
         </div>
         {form && (
@@ -175,7 +180,7 @@ export function AssetsClient({ initialAssets, initialDefaultMethod, companyId }:
             <h2 className="font-semibold text-white">{detail.asset.code} · {detail.asset.name}</h2>
             <div className="flex flex-wrap gap-2">
               {!detail.asset.disposedAt && <button className={btn} onClick={() => edit(detail.asset)}>{t('assets.edit')}</button>}
-              {!detail.asset.disposedAt && !disposal && <button className={btn} onClick={() => setDisposal({ date: new Date().toISOString().slice(0, 10), reason: '', proceeds: '' })}>{t('assets.dispose')}</button>}
+              {!detail.asset.disposedAt && !disposal && <button className={btn} onClick={() => setDisposal({ date: todayVilnius(), reason: '', proceeds: '' })}>{t('assets.dispose')}</button>}
               {detail.asset.disposedAt && <button className={btn} disabled={busy} onClick={cancelDisposal}>{t('assets.cancelDisposal')}</button>}
               <button className={btn} onClick={() => remove(detail.asset)}>{t('assets.delete')}</button>
               <button className={btn} onClick={() => setDetail(null)}>{t('assets.close')}</button>

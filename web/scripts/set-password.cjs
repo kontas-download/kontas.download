@@ -1,5 +1,6 @@
 // Sets or resets the password of a user (all sessions of that user are ended).
 //   docker exec -it kontas-app node scripts/set-password.cjs admin@example.com [new password]
+// --reset-2fa also turns off the second step (lost phone and no recovery codes left).
 // Without a password a random one is generated and printed once.
 const Database = require('better-sqlite3');
 const { hashPassword, randomPassword, validPassword, databasePath } = require('./bootstrap.cjs');
@@ -17,8 +18,9 @@ function setPassword(file, email, password, options = {}) {
     db.transaction(() => {
       db.prepare('UPDATE User SET passwordHash=? WHERE id=?').run(hashPassword(value), user.id);
       if (hasDisabled && options.enable && user.disabledAt != null) db.prepare('UPDATE User SET disabledAt=NULL WHERE id=?').run(user.id);
+      const reset = options.resetTwoFactor ? ['UserTwoFactor', 'UserRecoveryCode'].map(table => [`DELETE FROM ${table} WHERE userId=?`, user.id]) : [];
       // These tables are created by the application on first start; a brand-new database may not have them yet.
-      for (const [sql, arg] of [['DELETE FROM AuthSession WHERE userId=?', user.id], ['DELETE FROM LoginAttempt WHERE LOWER(email)=LOWER(?)', String(email).trim()]]) {
+      for (const [sql, arg] of [['DELETE FROM AuthSession WHERE userId=?', user.id], ['DELETE FROM LoginAttempt WHERE LOWER(email)=LOWER(?)', String(email).trim()], ...reset]) {
         try { db.prepare(sql).run(arg); } catch (error) { if (!/no such table/.test(String(error.message))) throw error; }
       }
     }).immediate();
@@ -31,10 +33,10 @@ module.exports = { setPassword };
 if (require.main === module) {
   const args = process.argv.slice(2);
   const enable = args.includes('--enable');
-  const [email, password] = args.filter(a => a !== '--enable');
-  if (!email) { console.error('Usage: node scripts/set-password.cjs <email> [new password] [--enable]'); process.exit(2); }
+  const [email, password] = args.filter(a => !a.startsWith('--'));
+  if (!email) { console.error('Usage: node scripts/set-password.cjs <email> [new password] [--enable] [--reset-2fa]'); process.exit(2); }
   try {
-    const result = setPassword(databasePath(), email, password, { enable });
+    const result = setPassword(databasePath(), email, password, { enable, resetTwoFactor: args.includes('--reset-2fa') });
     console.log('Password changed; the user has been signed out everywhere.');
     if (result.password) console.log('New one-time password: ' + result.password);
     if (result.disabled) console.log('WARNING: this user is disabled and still cannot sign in. Run again with --enable, or enable the user on the Users page.');

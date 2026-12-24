@@ -32,6 +32,19 @@ export function InvoiceDeliveryDialog({
   const [signature, setSignature] = useState<{ text: string; logoUrl: string | null } | null>(null);
   const [requestId, setRequestId] = useState('');
   const [lang, setLang] = useState(''), [draftLang, setDraftLang] = useState('');
+  const [peppol, setPeppol] = useState(false), [buyerRef, setBuyerRef] = useState('');
+
+  // Peppol BIS 3.0 XML (lib/peppol-invoice.ts): fetched first so that a refusal is shown as text, then saved as a file.
+  async function downloadPeppol(e: React.FormEvent) {
+    e.preventDefault(); setError('');
+    try {
+      const res = await fetch('/api/invoices/' + id + '/peppol?ref=' + encodeURIComponent(buyerRef.trim()));
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || t('delivery.peppolFailed'));
+      const name = /filename="([^"]+)"/.exec(res.headers.get('Content-Disposition') || '')?.[1] || 'Invoice-' + id + '.xml';
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement('a'); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
+    } catch (err) { setError(err instanceof Error ? err.message : t('delivery.peppolFailed')); }
+  }
 
   const activeLang = lang || draftLang;
   const query = activeLang ? '?lang=' + encodeURIComponent(activeLang) : '';
@@ -173,6 +186,10 @@ export function InvoiceDeliveryDialog({
 
           <DocLanguageSelect value={lang} onChange={selectLanguage} disabled={busy} className="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-sm text-slate-100" />
 
+          <button type="button" onClick={() => setPeppol(!peppol)} disabled={busy} title={t('delivery.peppolHint')} className="text-emerald-400 hover:text-emerald-300 underline text-sm font-medium">
+            {t('delivery.peppol')}
+          </button>
+
           <button
             onClick={() => setCompose(!compose)}
             disabled={busy}
@@ -190,6 +207,16 @@ export function InvoiceDeliveryDialog({
             {t('delivery.close')}
           </button>
         </div>
+
+        {peppol && (
+          <form onSubmit={downloadPeppol} className="flex flex-wrap items-end gap-2 border-y border-slate-800 bg-slate-900/60 p-3 text-sm">
+            <label className="text-xs text-slate-300">{t('delivery.peppolRef')}
+              <input required maxLength={200} value={buyerRef} onChange={e => setBuyerRef(e.target.value)} className="block w-72 rounded-lg border border-slate-700 bg-slate-950 p-2 text-slate-100" />
+            </label>
+            <button className="rounded-lg bg-emerald-600 px-3 py-2 font-semibold text-white hover:bg-emerald-500">{t('delivery.peppolDownload')}</button>
+            <p className="w-full text-xs text-slate-400">{t('delivery.peppolNote')}</p>
+          </form>
+        )}
 
         {error && <p role="alert" className="bg-rose-950/40 text-rose-300 border-y border-rose-900 p-3 text-sm">{error}</p>}
         {sent && <p role="status" className="bg-emerald-950/40 text-emerald-300 border-y border-emerald-900 p-3 text-sm">{t('delivery.sent')}</p>}

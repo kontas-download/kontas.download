@@ -1,5 +1,6 @@
 'use client';
 
+import { todayVilnius } from '@/lib/dates';
 import { CompanyLogoField } from '@/components/CompanyLogoField';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -57,7 +58,7 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
     vatCode: '',
     isVatPayer: false,
     taxMode: 'NON_VAT',
-    taxEffectiveFrom: new Date().toISOString().slice(0,10),
+    taxEffectiveFrom: todayVilnius(),
     address: '',
     email: '',
     phone: '',
@@ -81,7 +82,7 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
       vatCode: '',
     isVatPayer: false,
     taxMode: 'NON_VAT',
-    taxEffectiveFrom: new Date().toISOString().slice(0,10),
+    taxEffectiveFrom: todayVilnius(),
       address: '',
       email: '',
       phone: '',
@@ -103,7 +104,7 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
       vatCode: comp.vatCode || '',
       isVatPayer: Boolean(comp.isVatPayer),
       taxMode: comp.taxMode || (comp.isVatPayer ? 'STANDARD_VAT' : 'NON_VAT'),
-      taxEffectiveFrom: new Date().toISOString().slice(0,10),
+      taxEffectiveFrom: todayVilnius(),
       address: comp.address || '',
       email: comp.email || '',
       phone: comp.phone || '',

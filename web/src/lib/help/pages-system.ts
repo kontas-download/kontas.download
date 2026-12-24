@@ -244,17 +244,18 @@ export const systemPages: HelpPage[] = [
         steps: [
           'Atidarykite Nustatymai → API.',
           'Dokumentų atpažinimas: įveskite raktą, pasirinkite modelį ir, jei reikia, mėnesio limitą.',
-          'VMI EDS: įmonės atstovas EDS sistemoje sukuria duomenų perdavimo vartotoją; jo vardą ir slaptažodį įveskite čia ir pasirinkite aplinką (bandomoji ar gamybinė).',
-          'Sodra EDAS: EDAS portale sugeneruokite API vartotoją ir slaptažodį ir įveskite čia.',
+          'VMI i.MAS (i.SAF): programa parengia sertifikato užklausą (CSR); įmonės atstovas i.MAS portale („Nustatymai“ → „Žiniatinklio paslaugos“) pagal ją gauna sertifikatą (.crt) ir įkelia jį čia. Privatusis raktas saugomas užšifruotas. Prieš baigiantis galiojimui parenkite naują užklausą.',
+          'VMI EDS: įmonės atstovas EDS skyriuje „Nustatymai“ → „Mano duomenys“ pažymi, kad naudos žiniatinklio paslaugą, ir sukuria duomenų perdavimo vardą bei slaptažodį. Įveskite juos čia, įjunkite siuntimą ir paspauskite „Tikrinti prisijungimą“.',
+          'Sodra EDAS: EDAS skyriuje „Naudotojo nustatymai“ pažymėkite pranešimų teikimą per tinklinę sąsają ir sugeneruokite slaptažodį. Įveskite duomenis čia, įjunkite siuntimą ir patikrinkite prisijungimą.',
           'Programos adresas: nurodykite viešą programos adresą (pvz., https://apskaita.example.lt); jis naudojamas nuorodoms priminimų laiškuose.',
         ],
         rules: [
-          'Duomenų siuntimas į VMI ir Sodrą dar neprijungtas: išsaugoti duomenys keičia tik būseną „Duomenys įvesti“. Deklaracijas kol kas pateikite rankiniu būdu.',
+          'Programa pati nieko nesiunčia: kiekvieną failą siunčiate mygtuku mokesčių kalendoriuje arba Sodros pranešimų puslapyje. Kol siuntimas išjungtas, į EDS ir EDAS nesikreipiama. Po 5 neteisingų slaptažodžių EDS vartotoją užblokuoja 30 minučių, o EDAS paslaugą išjungia, kol ją vėl įjungsite EDAS.',
           'Registrų centras metinių finansinių ataskaitų teikimui programinės sąsajos nesuteikia; ataskaitą reikia įkelti rankiniu būdu.',
           'Programos adresą keičia tik administratorius; jei jis nenurodytas, naudojamas aplinkos kintamasis APP_BASE_URL.',
         ],
         mistakes: [
-          'Tikėtis, kad įvedus VMI ar Sodros duomenis deklaracijos bus siunčiamos automatiškai.',
+          'Manyti, kad išsiųstas failas jau pateiktas: EDS deklaraciją reikia patvirtinti per 3 dienas, o EDAS ruošinį – pasirašyti ir pateikti.',
           'Pamiršti nurodyti programos adresą, todėl priminimų laiškuose nuorodos be adreso neveikia.',
         ],
       },
@@ -268,17 +269,18 @@ export const systemPages: HelpPage[] = [
         steps: [
           'Откройте Настройки → API.',
           'Распознавание документов: введите ключ, выберите модель и при необходимости месячный лимит.',
-          'VMI EDS: представитель компании создаёт в системе EDS пользователя передачи данных; введите здесь его имя и пароль и выберите среду (тестовая или рабочая).',
-          'Sodra EDAS: сгенерируйте в портале EDAS пользователя и пароль API и введите их здесь.',
+          'VMI i.MAS (i.SAF): программа готовит запрос на сертификат (CSR); представитель компании в портале i.MAS («Nustatymai» → «Žiniatinklio paslaugos») получает по нему сертификат (.crt) и загружает его сюда. Закрытый ключ хранится в зашифрованном виде. До окончания срока подготовьте новый запрос.',
+          'VMI EDS: представитель компании в разделе EDS «Nustatymai» → «Mano duomenys» отмечает использование веб-службы и создаёт имя и пароль для передачи данных. Введите их здесь, включите отправку и нажмите «Проверить подключение».',
+          'Sodra EDAS: в разделе EDAS «Naudotojo nustatymai» отметьте подачу через сетевой интерфейс и сгенерируйте пароль. Введите данные здесь, включите отправку и проверьте подключение.',
           'Адрес программы: укажите публичный адрес программы (например, https://apskaita.example.lt); он используется для ссылок в письмах-напоминаниях.',
         ],
         rules: [
-          'Отправка данных в VMI и Sodra пока не подключена: сохранённые данные меняют только состояние на «Данные введены». Декларации пока подавайте вручную.',
+          'Программа сама ничего не отправляет: каждый файл вы отправляете кнопкой в налоговом календаре или на странице уведомлений Sodra. Пока отправка выключена, обращений к EDS и EDAS нет. После 5 неверных паролей EDS блокирует пользователя на 30 минут, а EDAS отключает службу, пока вы снова не включите её в EDAS.',
           'Центр регистров не предоставляет программного интерфейса для подачи годовой отчётности; отчёт нужно загрузить вручную.',
           'Адрес программы меняет только администратор; если он не указан, используется переменная окружения APP_BASE_URL.',
         ],
         mistakes: [
-          'Ожидать, что после ввода данных VMI или Sodra декларации будут отправляться автоматически.',
+          'Считать, что отправленный файл уже подан: декларацию в EDS нужно подтвердить в течение 3 дней, а черновик в EDAS – подписать и подать.',
           'Не указать адрес программы, из-за чего ссылки в письмах-напоминаниях остаются без адреса.',
         ],
       },
@@ -292,18 +294,97 @@ export const systemPages: HelpPage[] = [
         steps: [
           'Open Settings → API.',
           'Document recognition: enter the key, choose the model and, if needed, a monthly limit.',
-          'VMI EDS: the company representative creates a data-transfer user in EDS; enter its name and password here and choose the environment (test or production).',
-          'Sodra EDAS: generate an API user and password in the EDAS portal and enter them here.',
+          'VMI i.MAS (i.SAF): the program prepares a certificate request (CSR); a representative of the company gets a certificate (.crt) for it in the i.MAS portal ("Nustatymai" → "Žiniatinklio paslaugos") and uploads it here. The private key is stored encrypted. Prepare a new request before the certificate expires.',
+          'VMI EDS: in EDS, under "Nustatymai" → "Mano duomenys", the company representative ticks the use of the web service and creates the data-transfer user name and password. Enter them here, switch sending on and press "Check the connection".',
+          'Sodra EDAS: in EDAS, under "Naudotojo nustatymai", tick submission through the web service and generate a password. Enter the data here, switch sending on and check the connection.',
           'Application address: enter the public address of the application (for example https://apskaita.example.lt); it is used for links in reminder e-mails.',
         ],
         rules: [
-          'Sending data to VMI and Sodra is not connected yet: the saved data only changes the status to "Configured". File declarations by hand for now.',
+          'The program sends nothing on its own: you send each file with a button in the tax calendar or on the Sodra notices page. While sending is off, EDS and EDAS are not contacted. After 5 wrong passwords EDS blocks the user for 30 minutes, and EDAS switches the service off until you switch it on again in EDAS.',
           'The Centre of Registers offers no programming interface for annual financial statements; the report has to be uploaded by hand.',
           'Only an administrator can change the application address; if it is empty, the APP_BASE_URL environment variable is used.',
         ],
         mistakes: [
-          'Expecting declarations to be sent automatically once the VMI or Sodra data is entered.',
+          'Thinking a sent file is already submitted: a declaration has to be confirmed in EDS within 3 days, and a draft in EDAS has to be signed and submitted.',
           'Leaving the application address empty, so links in reminder e-mails have no address.',
+        ],
+      },
+    },
+  },
+  {
+    slug: 'bureau',
+    group: 'system',
+    appHref: '/bureau',
+    related: ['companies', 'tax-calendar'],
+    sources: ['lt-tax-administration-law'],
+    text: {
+      lt: {
+        title: 'Visų įmonių suvestinė',
+        summary: 'Vienas puslapis buhalterių biurui: terminai ir nebaigti darbai visose įmonėse.',
+        purpose: [
+          'Kai programoje yra daugiau nei viena įmonė, meniu viršuje atsiranda „Visų įmonių suvestinė“. Ji rodo, kurioje įmonėje ką reikia padaryti.',
+        ],
+        steps: [
+          'Atidarykite „Visų įmonių suvestinė“. Viršuje yra įmonės, kurių terminas anksčiausias.',
+          'Paspauskite terminą arba skaičių: programa persijungs į tą įmonę ir atidarys kalendorių, dokumentus, banką, tvirtinimą ar skolas.',
+          'Ieškokite pagal pavadinimą ar kodą arba pažymėkite „Tik kur yra darbo“.',
+        ],
+        rules: [
+          'Rodomos nepateiktos ataskaitos, kurių terminas buvo per paskutines 60 dienų arba bus per artimiausias 30. Kurios ataskaitos taikomos, nustatoma kiekvienos įmonės mokesčių kalendoriuje.',
+          'Terminas dingsta, kai kalendoriuje ataskaita pažymima kaip pateikta.',
+          'Nesusieti mokėjimai – banko įrašai, kurių suma dar nepriskirta sąskaitoms ar kitai sąskaitai plane.',
+          'Prie laikotarpių matyti uždarymo data, po jos pasibaigę mėnesiai ir ar uždaryti praėję metai.',
+          'Suvestinę mato visi naudotojai, nes visi naudotojai gali dirbti su visomis įmonėmis.',
+        ],
+        mistakes: [
+          'Manyti, kad tuščias terminų stulpelis reiškia, jog viskas pateikta: pirmiausia patikrinkite, ar įmonės kalendoriuje įjungtos jai taikomos ataskaitos.',
+          'Dirbti su dviem įmonėmis dviejuose to paties naršyklės languose: aktyvi įmonė visiems langams viena.',
+        ],
+      },
+      ru: {
+        title: 'Сводка по всем компаниям',
+        summary: 'Одна страница для бухгалтерского бюро: сроки и незаконченные дела по всем компаниям.',
+        purpose: [
+          'Когда в программе больше одной компании, вверху меню появляется «Сводка по всем компаниям». Она показывает, в какой компании что нужно сделать.',
+        ],
+        steps: [
+          'Откройте «Сводка по всем компаниям». Сверху стоят компании с самым ранним сроком.',
+          'Нажмите на срок или число: программа переключится на эту компанию и откроет календарь, документы, банк, согласование или долги.',
+          'Ищите по названию или коду либо отметьте «Только где есть работа».',
+        ],
+        rules: [
+          'Показаны несданные отчёты, срок которых был за последние 60 дней или наступит в ближайшие 30. Какие отчёты нужны, задаётся в налоговом календаре каждой компании.',
+          'Срок исчезает, когда отчёт отмечен в календаре как сданный.',
+          'Непривязанные платежи – записи банка, сумма которых ещё не отнесена на счета-фактуры или на другой счёт плана.',
+          'В периодах видны дата закрытия, закончившиеся после неё месяцы и закрыт ли прошлый год.',
+          'Сводку видят все пользователи, потому что все пользователи могут работать со всеми компаниями.',
+        ],
+        mistakes: [
+          'Считать, что пустой столбец сроков означает, что всё сдано: сначала проверьте, включены ли в календаре компании нужные ей отчёты.',
+          'Работать с двумя компаниями в двух окнах одного браузера: активная компания одна на все окна.',
+        ],
+      },
+      en: {
+        title: 'All companies at a glance',
+        summary: 'One page for an accounting bureau: deadlines and unfinished work in every company.',
+        purpose: [
+          'When the program holds more than one company, "All companies at a glance" appears at the top of the menu. It shows what has to be done in which company.',
+        ],
+        steps: [
+          'Open "All companies at a glance". The companies with the earliest deadline come first.',
+          'Press a deadline or a number: the program switches to that company and opens the calendar, documents, bank, approval or debts.',
+          'Search by name or code, or tick "Only with work to do".',
+        ],
+        rules: [
+          'It shows reports not filed yet that were due in the last 60 days or are due in the next 30. Which reports apply is set in the tax calendar of each company.',
+          'A deadline disappears when the report is marked as filed in the calendar.',
+          'Unlinked payments are bank records whose amount is not yet assigned to invoices or to another account.',
+          'The periods show the closing date, the months finished after it and whether last year is closed.',
+          'All users see this page, because all users can work with all companies.',
+        ],
+        mistakes: [
+          'Taking an empty deadline column to mean that everything is filed: first check that the reports the company needs are switched on in its calendar.',
+          'Working with two companies in two windows of one browser: the active company is shared by all windows.',
         ],
       },
     },

@@ -2,6 +2,7 @@ import type { Namespace } from './types';
 
 const receivables: Namespace = {
   lt: {
+    excelBucket: 'Vėlavimas',
     bucketNOT_DUE: 'Dar nepasibaigęs terminas',
     bucketD1_30: '1–30 d.',
     bucketD31_60: '31–60 d.',
@@ -40,6 +41,7 @@ const receivables: Namespace = {
     send: 'Siųsti',
   },
   ru: {
+    excelBucket: 'Просрочка',
     bucketNOT_DUE: 'Срок ещё не истёк',
     bucketD1_30: '1–30 дн.',
     bucketD31_60: '31–60 дн.',
@@ -78,6 +80,7 @@ const receivables: Namespace = {
     send: 'Отправить',
   },
   en: {
+    excelBucket: 'Overdue by',
     bucketNOT_DUE: 'Not yet due',
     bucketD1_30: '1–30 days',
     bucketD31_60: '31–60 days',

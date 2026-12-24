@@ -1,3 +1,5 @@
+import { todayVilnius } from './dates';
+
 // VMI EDS .ffdata XML builders for FR0600, FR0564 (with P/R/T/TP), GPM313, GPM312 (with L/U), and PLN204 (with S/Z).
 // FormDefId, PageDefName, and exact field lists match the official VMI MXFD/FFData packages in docs/vmi/:
 // - FR0600: {DFDCC8EC-FFAB-4AA2-92E3-E20980272B19} (Form_FR0600.ffdata / FR0600.mxfd)
@@ -14,7 +16,7 @@ export const FFDATA_FORM_IDS = {
   PLN204: '{F1AA6CD7-1216-4BD2-B256-B133D3D97D73}',
 } as const;
 
-const xmlEscape = (value: string) =>
+export const xmlEscape = (value: string) =>
   value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -48,7 +50,7 @@ interface FfPage {
 }
 
 function renderFfdata(formDefId: string, pages: FfPage[], createdOn: string): string {
-  const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(createdOn) ? createdOn : new Date().toISOString().slice(0, 10);
+  const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(createdOn) ? createdOn : todayVilnius();
   const pageXml = pages
     .map((p, idx) => {
       const fieldsXml = p.fields
@@ -97,7 +99,7 @@ export interface Fr0600FfdataInput {
 }
 
 export function buildFr0600Ffdata(input: Fr0600FfdataInput): string {
-  const dateStr = input.createdOn || new Date().toISOString().slice(0, 10);
+  const dateStr = input.createdOn || todayVilnius();
   const vatDigits = stripLtPrefix(input.header.vatCode);
   const f = input.fields;
   const ex = input.extended || {};
@@ -193,7 +195,7 @@ export interface Fr0564FfdataInput {
 }
 
 export function buildFr0564Ffdata(input: Fr0564FfdataInput): string {
-  const dateStr = input.createdOn || new Date().toISOString().slice(0, 10);
+  const dateStr = input.createdOn || todayVilnius();
   const vatDigits = stripLtPrefix(input.header.vatCode);
   const companyCode = (input.header.code || '').trim();
   const yearStr = String(input.header.year);
@@ -369,7 +371,7 @@ export interface Gpm313FfdataInput {
 }
 
 export function buildGpm313Ffdata(input: Gpm313FfdataInput): string {
-  const dateStr = input.createdOn || new Date().toISOString().slice(0, 10);
+  const dateStr = input.createdOn || todayVilnius();
   const hasSplit = input.f6 !== null && input.f7 !== null;
   const fields: [string, string][] = [
     ['B_MM_ID', (input.header.code || '').trim()],
@@ -412,7 +414,7 @@ export interface Gpm312FfdataInput {
 }
 
 export function buildGpm312Ffdata(input: Gpm312FfdataInput): string {
-  const dateStr = input.createdOn || new Date().toISOString().slice(0, 10);
+  const dateStr = input.createdOn || todayVilnius();
   const companyCode = (input.header.code || '').trim();
   const yearStr = String(input.header.year);
   const lRows = input.rows.filter(r => !r.nonResident);
@@ -538,7 +540,7 @@ export interface Pln204FfdataInput {
 }
 
 export function buildPln204Ffdata(input: Pln204FfdataInput): string {
-  const dateStr = input.createdOn || new Date().toISOString().slice(0, 10);
+  const dateStr = input.createdOn || todayVilnius();
   const companyCode = (input.header.code || '').trim();
   const companyName = (input.header.name || '').trim().toUpperCase().slice(0, 40);
   const periodStart = input.period?.start || `${input.header.year}-01-01`;

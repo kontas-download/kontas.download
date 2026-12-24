@@ -7,12 +7,13 @@ import { HttpError } from './errors';
 // User management for administrators. Password hashes never leave this module; a generated password is returned once.
 export const MIN_PASSWORD = 10;
 export const MAX_PASSWORD = 1024;
-export interface PublicUser { id: number; email: string; name: string; role: string; disabled: boolean; disabledAt: number | null; createdAt: string | null; lastAction: string | null; lastActionAt: string | null }
+export interface PublicUser { id: number; email: string; name: string; role: string; disabled: boolean; disabledAt: number | null; twoFactor: boolean; createdAt: string | null; lastAction: string | null; lastActionAt: string | null }
 const SELECT = `SELECT u.id,u.email,u.name,u.role,u.disabledAt,u.createdAt,
+  EXISTS(SELECT 1 FROM UserTwoFactor f WHERE f.userId=u.id AND f.enabledAt IS NOT NULL) AS twoFactor,
   (SELECT action FROM UserLog l WHERE l.userId=u.id OR l.actorId=u.id ORDER BY l.id DESC LIMIT 1) AS lastAction,
   (SELECT createdAt FROM UserLog l WHERE l.userId=u.id OR l.actorId=u.id ORDER BY l.id DESC LIMIT 1) AS lastActionAt FROM User u`;
 type Row = Omit<PublicUser, 'disabled'>;
-const toPublic = (row: Row): PublicUser => ({ ...row, disabled: row.disabledAt != null });
+const toPublic = (row: Row): PublicUser => ({ ...row, disabled: row.disabledAt != null, twoFactor: Boolean(row.twoFactor) });
 
 export function listUsers(db: Database.Database): PublicUser[] {
   return (db.prepare(SELECT + ' ORDER BY u.disabledAt IS NOT NULL, LOWER(u.name), u.id').all() as Row[]).map(toPublic);
@@ -117,7 +118,9 @@ export function deleteUser(db: Database.Database, actorId: number, id: number): 
   return db.transaction(() => {
     const user = rawUser(db, id);
     guardLastAdmin(db, user);
-    const referenced = db.prepare('SELECT 1 FROM AccountingAudit WHERE actorId=? LIMIT 1').get(id) || db.prepare('SELECT 1 FROM UserLog WHERE actorId=? AND userId<>? LIMIT 1').get(id, id);
+    const referenced = db.prepare('SELECT 1 FROM AccountingAudit WHERE actorId=? LIMIT 1').get(id) || db.prepare('SELECT 1 FROM UserLog WHERE actorId=? AND userId<>? LIMIT 1').get(id, id)
+      // A step of an approval, or a comment, keeps its person too.
+      || db.prepare('SELECT 1 FROM ApprovalStep WHERE userId=@id UNION ALL SELECT 1 FROM PurchaseApproval WHERE userId=@id UNION ALL SELECT 1 FROM DocumentComment WHERE userId=@id LIMIT 1').get({ id });
     if (referenced) {
       if (user.disabledAt == null) {
         db.prepare('UPDATE User SET disabledAt=? WHERE id=?').run(Date.now(), id);

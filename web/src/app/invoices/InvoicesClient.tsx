@@ -1,5 +1,6 @@
 'use client';
 
+import { todayVilnius } from '@/lib/dates';
 import { formatMoney } from '@/lib/i18n/translate';
 import type { SalePayment } from '@/lib/payments';
 import { openCashOrder } from '@/components/cash-order';
@@ -8,6 +9,7 @@ import { SuggestionLists } from '@/components/SuggestionLists';
 import type { Suggestions } from '@/lib/suggestions';
 import { 
   Search, 
+  ChatText,
   Printer, 
   ChevronDown, 
   ChevronRight, 
@@ -24,11 +26,15 @@ import {
 } from '@/components/icons';
 import { InvoiceDeliveryDialog } from '@/components/InvoiceDeliveryDialog';
 import { CreditNoteDialog } from '@/components/CreditNoteDialog';
+import { DocumentTalk } from '@/components/DocumentTalk';
 import { useI18n } from '@/lib/i18n/client';
 import { findCatalogItem, type CatalogItem } from '@/lib/item-catalog';
 import { LOCALES } from '@/lib/i18n/config';
-import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadCsv } from '@/components/TableSort';
+import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadTable } from '@/components/TableSort';
 import { askConfirm } from '@/components/ConfirmHost';
+import { BulkBar, BulkDialog, bulkButton, bulkRequest, PickPage, usePicked } from '@/components/Bulk';
+import { BulkCostObject } from '@/components/BulkCostObject';
+import { BulkEmail } from '@/components/BulkEmail';
 import { PeriodBar } from '@/components/PeriodBar';
 import type { ListPeriod } from '@/lib/list-period';
 import { nextCreditNumber as creditNumberFor, nextInvoiceNumber, type NumberBase } from '@/lib/sale-numbers';
@@ -67,7 +73,7 @@ export function InvoicesClient({
   suggest?: Suggestions;
 }) {
   const { t, lang } = useI18n();
-  const statusLabel = (name: string) => name === 'Apmokėta' ? t('invoices.statusPaid') : name === 'Neapmokėta' ? t('invoices.statusUnpaid') : name;
+  const statusLabel = (name: string) => name === 'Apmokėta' ? t('invoices.statusPaid') : name === 'Neapmokėta' ? t('invoices.statusUnpaid') : name === 'Debetinė' ? t('invoices.debitBadge') : name;
   const companyChargesVat = (company?.effectiveTaxMode ?? company?.taxMode ?? (company?.isVatPayer ? 'STANDARD_VAT' : 'NON_VAT')) === 'STANDARD_VAT';
   // Form suggestion, not a legal parameter: the rate is chosen per line and stored on the document; i.SAF and FR0600 classify a stored rate through the rules registry (lib/rules).
   const defaultVatRate = companyChargesVat ? 21 : 0;
@@ -94,9 +100,11 @@ export function InvoicesClient({
 
   // Expanded & print state
   const [expandedId, setExpandedId] = useState<number | null>(null);
+  const [talkOpenId, setTalkOpenId] = useState<number | null>(null);
   const [printModalSale, setPrintModalSale] = useState<any | null>(null);
 
   const [creditSale, setCreditSale] = useState<any | null>(null);
+  const [creditMode, setCreditMode] = useState<'credit' | 'debit'>('credit');
   const nextCreditNumber = () => creditNumberFor(numberBase, sales);
   const [emailClientId, setEmailClientId] = useState<number | null>(null);
   const [emailInvoice, setEmailInvoice] = useState<any | null>(null);
@@ -141,7 +149,8 @@ export function InvoicesClient({
     }
   };
 
-  const openCreditModal = async (sale: any) => {
+  const openCreditModal = async (sale: any, mode: 'credit' | 'debit' = 'credit') => {
+    setCreditMode(mode);
     if (!itemsMap[sale.id]) {
       try {
         const res = await fetch(`/api/invoices/${sale.id}`);
@@ -168,7 +177,7 @@ export function InvoicesClient({
   const [formData, setFormData] = useState({
     series: defaultSeries,
     number: '',
-    saleDate: new Date().toISOString().split('T')[0],
+    saleDate: todayVilnius(),
     payUntil: new Date(new Date().getTime() + 14 * 86400000).toISOString().split('T')[0],
     statusName: 'Neapmokėta',
     warehouseName: 'Pagrindinis',
@@ -309,7 +318,7 @@ export function InvoicesClient({
     setFormData({
       series: defaultSeries,
       number: nextNum,
-      saleDate: new Date().toISOString().split('T')[0],
+      saleDate: todayVilnius(),
       payUntil: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
       statusName: 'Neapmokėta',
       warehouseName: 'Pagrindinis',
@@ -327,7 +336,7 @@ export function InvoicesClient({
   };
 
   // Copy: opens the "new invoice" form prefilled from an existing invoice (new number and dates, unpaid).
-  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const pick = usePicked<any>(filteredAndSortedSales);
   const openCopyModal = async (sale: any) => {
     let srcItems = itemsMap[sale.id];
     if (!srcItems) {
@@ -348,7 +357,7 @@ export function InvoicesClient({
     setFormData({
       series,
       number: getNextInvoiceNumber(series),
-      saleDate: new Date().toISOString().split('T')[0],
+      saleDate: todayVilnius(),
       payUntil: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
       statusName: 'Neapmokėta',
       warehouseName: sale.warehouseName || 'Pagrindinis',
@@ -368,7 +377,7 @@ export function InvoicesClient({
       ]
     });
     setErrorMsg('');
-    setSelectedId(null);
+    pick.clear();
     setIsFormOpen(true);
   };
 
@@ -393,7 +402,7 @@ export function InvoicesClient({
     setFormData({
       series: sale.series || defaultSeries,
       number: sale.number || '',
-      saleDate: sale.saleDate || new Date().toISOString().split('T')[0],
+      saleDate: sale.saleDate || todayVilnius(),
       payUntil: sale.payUntil || '',
       statusName: sale.statusName || 'Apmokėta',
       warehouseName: sale.warehouseName || 'Pagrindinis',
@@ -493,13 +502,13 @@ export function InvoicesClient({
   const paymentLines = (sale: any) => {
     const list: SalePayment[] = sale.payments ?? [];
     const open = (sale.statusName || 'Apmokėta') !== 'Apmokėta';
-    if (!list.length) return !open && Number(sale.dueAmount) > 0 ? <div className="mt-1 text-xs text-slate-500">{t('invoices.payUnknown')}</div> : null;
+    if (!list.length && !(open && Number(sale.receivedAmount) > 0)) return !open && Number(sale.dueAmount) > 0 ? <div className="mt-1 text-xs text-slate-500">{t('invoices.payUnknown')}</div> : null;
     return <>
       {list.map((p, i) => <div key={i} className={`mt-1 whitespace-nowrap text-xs ${p.method === 'BANK' ? 'text-sky-300' : p.method === 'CASH' ? 'text-amber-300' : 'text-slate-300'}`}>
         {t(`invoices.pay${p.method}`)} {p.date}{list.length > 1 || open ? ` · ${formatMoney(lang, Number(p.amount))}` : ''}
         {p.method === 'CASH' && p.settlementId && <button type="button" onClick={() => openCashOrder(`SETTLEMENT:${p.settlementId}`, t('common.error')).catch(e => alert(e.message))} className="mx-auto block underline">{t('cash.orderLink')}</button>}
       </div>)}
-      {open && <div className="mt-1 text-xs text-amber-400">{t('invoices.receivedOf', { paid: list.reduce((a, p) => a + Number(p.amount), 0).toFixed(2), due: Number(sale.dueAmount).toFixed(2) })}</div>}
+      {open && <div className="mt-1 text-xs text-amber-400">{t('invoices.receivedOf', { paid: Number(sale.receivedAmount ?? list.reduce((a, p) => a + Number(p.amount), 0)).toFixed(2), due: Number(sale.dueAmount).toFixed(2) })}</div>}
     </>;
   };
 
@@ -537,6 +546,31 @@ export function InvoicesClient({
     }
   };
 
+  const exportColumns = [{header:t('invoices.series'),key:'series'},{header:t('invoices.csvNumber'),key:'number'},{header:t('invoices.colDate'),key:'saleDate'},{header:t('invoices.payUntil'),key:'payUntil'},{header:t('invoices.csvBuyer'),key:'clientName'},{header:t('invoices.companyCode'),key:'clientCode'},{header:t('invoices.vatCode'),key:'clientVatCode'},{header:t('invoices.withoutVat'),key:'sumWithoutVat',money:true},{header:t('invoices.vat'),key:'vat',money:true},{header:t('invoices.withVat'),key:'sumWithVat',money:true},{header:t('invoices.status'),key:'statusName'}];
+
+  // Actions for the ticked invoices.
+  const [bulk, setBulk] = useState<'email' | 'paid' | 'unpaid' | 'cost' | null>(null);
+  const [paidOn, setPaidOn] = useState(todayVilnius());
+  const [zipBusy, setZipBusy] = useState(false);
+  const bulkItem = (s: any) => ({ id: s.id as number, label: `${s.series ?? ''} ${s.number}`.trim() });
+  const ordinary = pick.picked.filter(s => s.docType !== 'KS' && s.originalSaleId == null);
+  const toPay = ordinary.filter(s => (s.statusName || 'Apmokėta') !== 'Apmokėta');
+  // Only what was settled by hand can be undone here; a bank payment is unlinked on the bank page.
+  const toUndo = ordinary.filter(s => s.payments?.length && s.payments.every((p: SalePayment) => p.method !== 'BANK'));
+  const setPaid = async (id: number, body: { status: 'paid' | 'unpaid'; date?: string }) => {
+    const data = await bulkRequest(`/api/invoices/${id}/payment-status`, body);
+    setSales(list => list.map(s => s.id === id ? { ...s, statusName: data.sale.statusName, payments: data.payments, receivedAmount: undefined } : s));
+  };
+  const downloadPdfs = async () => {
+    setZipBusy(true);
+    try {
+      const res = await fetch('/api/invoices/bulk-pdf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ companyId: company.id, ids: pick.picked.map(s => s.id) }) });
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || t('common.error'));
+      const url = URL.createObjectURL(await res.blob()), a = document.createElement('a');
+      a.href = url; a.download = `saskaitos_${todayVilnius()}.zip`; a.click(); URL.revokeObjectURL(url);
+    } catch (err: any) { alert(err.message); } finally { setZipBusy(false); }
+  };
+
   const formSubtotal = formData.items.reduce((acc, it) => acc + (Number(it.quantity || 1) * Number(it.price || 0)), 0);
   const formVat = formData.items.reduce((acc, it) => acc + (Number(it.quantity || 1) * Number(it.price || 0) * (Number(it.vatRate || 0) / 100)), 0);
   const formTotal = formSubtotal + formVat;
@@ -558,9 +592,9 @@ export function InvoicesClient({
         <div className="flex flex-wrap items-center gap-2 self-start">
           <button
             type="button"
-            onClick={() => { const s = sales.find(x => x.id === selectedId); if (s) openCopyModal(s); }}
-            disabled={selectedId === null}
-            title={selectedId === null ? t('invoices.copyHint') : undefined}
+            onClick={() => { if (pick.picked.length === 1) openCopyModal(pick.picked[0]); }}
+            disabled={pick.picked.length !== 1}
+            title={pick.picked.length !== 1 ? t('invoices.copyHint') : undefined}
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-700 text-slate-200 font-semibold text-sm transition-colors hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-transparent disabled:cursor-not-allowed"
           >
             <Copy className="w-4 h-4" />
@@ -727,7 +761,7 @@ export function InvoicesClient({
             <thead className="text-xs bg-slate-950/80 text-slate-400 border-b border-slate-800">
               <tr>
                 <th className="w-8 py-2.5 px-2 text-center"></th>
-                <th className="w-8 py-2.5 px-2 text-center"><span className="sr-only">{t('invoices.selectCol')}</span></th>
+                <th className="w-8 py-2.5 px-2 text-center"><PickPage rows={paginatedSales} pick={pick} /></th>
                 <SortableTh field="document" currentField={sortField} currentDirection={sortDirection} onSort={handleSort}>
                   {t('invoices.colDocument')}
                 </SortableTh>
@@ -774,8 +808,8 @@ export function InvoicesClient({
                       <td className="py-2 px-2 text-center">
                         <input
                           type="checkbox"
-                          checked={selectedId === sale.id}
-                          onChange={() => setSelectedId(selectedId === sale.id ? null : sale.id)}
+                          checked={pick.has(sale.id)}
+                          onChange={() => pick.toggle(sale.id)}
                           aria-label={`${t('invoices.selectRow')} ${sale.series}${sale.number}`}
                           className="h-4 w-4 cursor-pointer accent-emerald-500"
                         />
@@ -819,7 +853,9 @@ export function InvoicesClient({
                         {formatMoney(lang, Number(sale.sumWithVat || 0))}
                       </td>
                       <td className="py-2 px-3 text-center font-sans">
-                        {sale.docType === 'KS' ? (
+                        {sale.originalSaleId != null && sale.docType !== 'KS' ? (
+                          <span className="inline-block px-2 py-0.5 text-xs font-bold rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/20">{t('invoices.debitBadge')}</span>
+                        ) : sale.docType === 'KS' ? (
                           <span className="inline-block px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                             {statusLabel(sale.statusName || 'Apmokėta')}
                           </span>
@@ -829,7 +865,7 @@ export function InvoicesClient({
                             {statusLabel(sale.statusName || 'Apmokėta')}
                           </button>
                         )}
-                        {sale.docType !== 'KS' && paymentLines(sale)}
+                        {sale.docType !== 'KS' && sale.originalSaleId == null && paymentLines(sale)}
                       </td>
                       <td className="py-2 px-3 text-center">
                         <div className="flex items-center justify-center gap-1">
@@ -840,7 +876,16 @@ export function InvoicesClient({
                           >
                             <Printer className="w-3.5 h-3.5 text-emerald-400" />
                           </button>
-                          {sale.docType !== 'KS' && (
+                          {sale.docType !== 'KS' && sale.originalSaleId == null && (
+                            <button
+                              onClick={() => openCreditModal(sale, 'debit')}
+                              className="px-1.5 py-0.5 hover:bg-slate-800 rounded text-xs font-bold text-sky-300 transition-colors"
+                              title={t('invoices.createDebit')}
+                            >
+                              DS
+                            </button>
+                          )}
+                          {sale.docType !== 'KS' && sale.originalSaleId == null && (
                             <button
                               onClick={() => openCreditModal(sale)}
                               className="px-1.5 py-0.5 hover:bg-slate-800 rounded text-xs font-bold text-amber-400 transition-colors"
@@ -849,6 +894,14 @@ export function InvoicesClient({
                               KS
                             </button>
                           )}
+                          <button
+                            onClick={() => setTalkOpenId(talkOpenId === sale.id ? null : sale.id)}
+                            aria-expanded={talkOpenId === sale.id}
+                            className={`inline-flex items-center gap-0.5 p-1 hover:bg-slate-800 rounded font-sans text-xs font-bold hover:text-emerald-400 transition-colors ${sale.commentCount ? 'text-emerald-300' : 'text-slate-400'}`}
+                            title={t('approvals.rowTitleSale')}
+                          >
+                            <ChatText className="w-3.5 h-3.5" />{(sale.commentCount ?? 0) > 0 && sale.commentCount}
+                          </button>
                           <button
                             onClick={() => openEditModal(sale)}
                             className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-emerald-400 transition-colors"
@@ -866,6 +919,8 @@ export function InvoicesClient({
                         </div>
                       </td>
                     </tr>
+
+                    {talkOpenId === sale.id && <tr><td colSpan={11} className="p-3 border-b border-slate-800"><DocumentTalk companyId={company.id} type="SALE" id={sale.id} sum={Number(sale.sumWithVat)} onChange={talk => setSales(list => list.map(x => x.id === sale.id ? { ...x, commentCount: talk.comments.length } : x))} /></td></tr>}
 
                     {/* Expanded Items */}
                     {isExpanded && (
@@ -925,10 +980,28 @@ export function InvoicesClient({
           pageSize={pageSize}
           totalItems={filteredAndSortedSales.length}
           onPageChange={setCurrentPage}
-          onExport={() => downloadCsv('sarasai_pardavimai', [{header:t('invoices.series'),key:'series'},{header:t('invoices.csvNumber'),key:'number'},{header:t('invoices.colDate'),key:'saleDate'},{header:t('invoices.payUntil'),key:'payUntil'},{header:t('invoices.csvBuyer'),key:'clientName'},{header:t('invoices.companyCode'),key:'clientCode'},{header:t('invoices.vatCode'),key:'clientVatCode'},{header:t('invoices.withoutVat'),key:'sumWithoutVat'},{header:t('invoices.vat'),key:'vat'},{header:t('invoices.withVat'),key:'sumWithVat'},{header:t('invoices.status'),key:'statusName'}], filteredAndSortedSales)}
+          onExport={format => downloadTable(format, 'pardavimai', exportColumns, filteredAndSortedSales)}
           onPageSizeChange={(newSize) => { setPageSize(newSize); setCurrentPage(1); }}
         />
       </div>
+
+      <BulkBar rows={filteredAndSortedSales} pick={pick} sum={formatMoney(lang, pick.picked.reduce((a, s) => a + (Number(s.sumWithVat) || 0), 0))}>
+        <button type="button" onClick={() => setBulk('email')} className={bulkButton}>{t('bulk.email')}</button>
+        <button type="button" disabled={zipBusy} onClick={() => void downloadPdfs()} className={bulkButton}>{t(zipBusy ? 'bulk.pdfBusy' : 'bulk.pdf')}</button>
+        <button type="button" onClick={() => downloadTable('xlsx', 'pardavimai', exportColumns, pick.picked)} className={bulkButton}>Excel</button>
+        <button type="button" disabled={!toPay.length} onClick={() => setBulk('paid')} className={bulkButton}>{t('bulk.paid')}</button>
+        <button type="button" disabled={!toUndo.length} onClick={() => setBulk('unpaid')} className={bulkButton}>{t('bulk.unpaid')}</button>
+        <button type="button" onClick={() => setBulk('cost')} className={bulkButton}>{t('bulk.cost')}</button>
+      </BulkBar>
+      {bulk === 'email' && <BulkEmail companyId={company.id} ids={pick.picked.map(s => s.id)} onClose={() => setBulk(null)} />}
+      {bulk === 'cost' && <BulkCostObject companyId={company.id} type="SALE" items={pick.picked.map(bulkItem)} onClose={() => setBulk(null)} />}
+      {bulk === 'paid' && <BulkDialog title={t('bulk.paid')} items={toPay.map(bulkItem)} skipped={pick.picked.length - toPay.length} skippedText={t('bulk.paidSkipped')} confirm={t('bulk.paidDo')} disabled={!paidOn}
+        run={item => setPaid(item.id, { status: 'paid', date: paidOn })} onClose={() => setBulk(null)}>
+        <p>{t('bulk.paidHint')}</p>
+        <label className="block text-xs text-slate-400">{t('bulk.paidDate')}<input type="date" value={paidOn} max={todayVilnius()} onChange={e => setPaidOn(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none" /></label>
+      </BulkDialog>}
+      {bulk === 'unpaid' && <BulkDialog title={t('bulk.unpaid')} items={toUndo.map(bulkItem)} skipped={pick.picked.length - toUndo.length} skippedText={t('bulk.unpaidSkipped')} confirm={t('bulk.unpaid')}
+        run={item => setPaid(item.id, { status: 'unpaid' })} onClose={() => setBulk(null)}><p>{t('bulk.unpaidHint')}</p></BulkDialog>}
 
       {/* Modal: Create / Edit Invoice */}
       {isFormOpen && (
@@ -1214,7 +1287,7 @@ export function InvoicesClient({
         </div>
       )}
 
-      {creditSale && <CreditNoteDialog sale={creditSale} items={itemsMap[creditSale.id] || []} suggestedNumber={nextCreditNumber()} onClose={() => setCreditSale(null)} onCreated={(created, createdItems) => { setSales([{ ...created, itemCount: createdItems.length }, ...sales]); setItemsMap({ ...itemsMap, [created.id]: createdItems }); setCreditSale(null); }} />}
+      {creditSale && <CreditNoteDialog sale={creditSale} action={creditMode} items={itemsMap[creditSale.id] || []} suggestedNumber={creditMode === 'debit' ? nextInvoiceNumber(numberBase, sales, 'DS') : nextCreditNumber()} onClose={() => setCreditSale(null)} onCreated={(created, createdItems) => { setSales([{ ...created, itemCount: createdItems.length }, ...sales]); setItemsMap({ ...itemsMap, [created.id]: createdItems }); setCreditSale(null); }} />}
       {printModalSale && <InvoiceDeliveryDialog invoices={[printModalSale]} initialId={printModalSale.id} onClose={() => setPrintModalSale(null)} />}
       {emailInvoice && <InvoiceDeliveryDialog invoices={[emailInvoice]} initialId={emailInvoice.id} emailMode onClose={() => setEmailInvoice(null)} />}
       {emailClientId && <InvoiceDeliveryDialog invoices={sales.filter(s => clientForSale(s)?.id === emailClientId)} emailMode onClose={() => setEmailClientId(null)} />}

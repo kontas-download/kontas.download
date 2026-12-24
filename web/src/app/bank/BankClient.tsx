@@ -1,5 +1,6 @@
 'use client';
 
+import { todayVilnius } from '@/lib/dates';
 import { formatMoney } from '@/lib/i18n/translate';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -28,7 +29,7 @@ import {
 import { useI18n } from '@/lib/i18n/client';
 import { LOCALES } from '@/lib/i18n/config';
 import { getNextDocumentNumber } from '@/lib/numbering';
-import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadCsv } from '@/components/TableSort';
+import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadTable } from '@/components/TableSort';
 import type { LinkedDocument } from '@/lib/bank-list';
 import { bankProof, counterOf, type BankProof } from '@/lib/bank-proof';
 import { askConfirm } from '@/components/ConfirmHost';
@@ -46,7 +47,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
   const [transactions, setTransactions] = useState(initialTransactions);
   const router = useRouter();
   // router.refresh() after a bank sync re-renders the server page; take its fresh rows without a full reload
-  useEffect(() => { setTransactions(initialTransactions); }, [initialTransactions]);
+  const [served, setServed] = useState(initialTransactions);
+  if (served !== initialTransactions) { setServed(initialTransactions); setTransactions(initialTransactions); }
 
   // Search & Filter state
   const [search, setSearch] = useState('');
@@ -75,7 +77,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
   const [remainderTx, setRemainderTx] = useState<any | null>(null);
 
   const [formData, setFormData] = useState({
-    date: new Date().toISOString().split('T')[0],
+    date: todayVilnius(),
     number: '',
     clientName: '',
     clientCode: '',
@@ -205,7 +207,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
   const openCreateModal = () => {
     setEditingTx(null);
     setFormData({
-      date: new Date().toISOString().split('T')[0],
+      date: todayVilnius(),
       number: getNextDocumentNumber(transactions, 'number', { defaultWidth: 6 }),
       clientName: '',
       clientCode: '',
@@ -224,7 +226,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
     setEditingTx(t);
     const isOut = Number(t.sum) < 0;
     setFormData({
-      date: t.date || new Date().toISOString().split('T')[0],
+      date: t.date || todayVilnius(),
       number: t.number || '',
       clientName: t.clientName || '',
       clientCode: t.clientCode || '',
@@ -587,7 +589,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
           pageSize={pageSize}
           totalItems={filteredAndSorted.length}
           onPageChange={setCurrentPage}
-          onExport={() => downloadCsv('bankas', [{header:tr('bank.csvDate'),key:'date'},{header:tr('bank.csvNumber'),key:'number'},{header:tr('bank.csvPayee'),key:'clientName'},{header:tr('bank.csvCode'),key:'clientCode'},{header:tr('bank.csvSum'),key:'sum'},{header:tr('bank.csvAccount'),key:'correspondenceAccountCode'},{header:tr('bank.formCounter'),key:'counter'},{header:tr('bank.proof'),key:'proofText'},{header:tr('bank.proofDOC'),key:'documents'},{header:tr('bank.csvBank'),key:'accountingBankInternalName'},{header:tr('bank.csvPurpose'),key:'notes'}], filteredAndSorted.map(t => ({ ...t, documents: (t.documents || []).map((d: LinkedDocument) => d.label).join(', '), proofText: t.proof === 'OLD' ? '' : tr(`bank.proof${proofKey(t)}`) })))}
+          onExport={format => downloadTable(format, 'bankas', [{header:tr('bank.csvDate'),key:'date'},{header:tr('bank.csvNumber'),key:'number'},{header:tr('bank.csvPayee'),key:'clientName'},{header:tr('bank.csvCode'),key:'clientCode'},{header:tr('bank.csvSum'),key:'sum',money:true},{header:tr('bank.csvAccount'),key:'correspondenceAccountCode'},{header:tr('bank.formCounter'),key:'counter'},{header:tr('bank.proof'),key:'proofText'},{header:tr('bank.proofDOC'),key:'documents'},{header:tr('bank.csvBank'),key:'accountingBankInternalName'},{header:tr('bank.csvPurpose'),key:'notes'}], filteredAndSorted.map(t => ({ ...t, documents: (t.documents || []).map((d: LinkedDocument) => d.label).join(', '), proofText: t.proof === 'OLD' ? '' : tr(`bank.proof${proofKey(t)}`) })))}
           onPageSizeChange={(newSize) => { setPageSize(newSize); setCurrentPage(1); }}
         />
       </div>

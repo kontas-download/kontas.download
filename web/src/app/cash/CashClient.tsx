@@ -1,4 +1,5 @@
 'use client';
+import { ExcelButton } from '@/components/ExcelButton';
 import { Wallet } from '@/components/icons';
 import { useState } from 'react';
 import Link from 'next/link';
@@ -37,6 +38,10 @@ export function CashClient({ initial }: { initial: CashBook }) {
         <label>{t('cash.to')}<input type="date" value={period.to} min={period.from} onChange={e => setPeriod(p => ({ ...p, to: e.target.value }))} className={`${field} mt-1 block`} /></label>
         <button disabled={busy || !period.from || !period.to || period.from > period.to} onClick={() => run(() => load(period))} className="h-9 rounded-lg border border-slate-700 px-4 text-sm font-semibold hover:bg-slate-800 transition-colors disabled:opacity-50">{t('cash.show')}</button>
         <a href={`/api/cash/pdf?from=${book.from}&to=${book.to}`} target="_blank" rel="noopener" className="sm:ml-auto inline-flex h-9 items-center rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors">{t('cash.bookPdf')}</a>
+        <ExcelButton file="kasos_knyga" className="self-end" sheets={() => [{ name: t('cash.title'), title: [t('cash.title'), `${book.from} – ${book.to}`],
+          rows: [{ party: t('cash.opening'), balance: book.opening, bold: true }, ...book.rows.map(r => ({ ...r, in: r.type === 'IN' ? r.amount : null, out: r.type === 'OUT' ? r.amount : null, order: r.order?.label }))],
+          total: { party: t('cash.closing'), in: book.income, out: book.expense, balance: book.closing },
+          columns: [{ header: t('cash.date'), key: 'date' }, { header: t('ledger.docNo'), key: 'docNumber' }, { header: t('cash.party'), key: 'party' }, { header: t('ledger.csvDescription'), key: 'description' }, { header: t('cash.account'), key: 'account' }, { header: t('cash.income'), key: 'in', money: true }, { header: t('cash.expense'), key: 'out', money: true }, { header: t('cash.balance'), key: 'balance', money: true }, { header: t('cash.order'), key: 'order' }] }]} />
       </div>
       {error && <p role="alert" className="rounded-lg border border-rose-700 bg-rose-950/30 p-2 text-sm text-rose-200">{error}</p>}
       {book.negativeOn && <p role="alert" className="rounded-lg border border-amber-700 bg-amber-950/30 p-2 text-sm text-amber-200">{t('cash.negative', { date: book.negativeOn })}</p>}

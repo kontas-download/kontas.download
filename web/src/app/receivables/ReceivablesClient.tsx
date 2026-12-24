@@ -1,4 +1,5 @@
 'use client';
+import { ExcelButton } from '@/components/ExcelButton';
 import { Wallet } from '@/components/icons';
 import { formatMoney } from '@/lib/i18n/translate';
 import { useMemo, useState } from 'react';
@@ -60,6 +61,8 @@ export function ReceivablesClient({ asOf, rows: initial, overpaid = [] }: { asOf
       <div>
         <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><Wallet className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" aria-hidden />{t('receivables.title')}</h1>
         <p className="text-sm text-slate-400 mt-1">{t('receivables.intro', { date: asOf })}</p>
+        <ExcelButton file="skolos" disabled={!rows.length} className="mt-3" sheets={() => [{ name: t('receivables.title'), title: [t('receivables.title'), asOf], rows: rows.map(r => ({ ...r, bucket: t(`receivables.bucket${r.bucket}`), dueDate: r.dueDate || r.date })), total: { label: t('table.total'), balance: Object.values(totals).reduce((a, b) => a + b, 0) },
+          columns: [{ header: t('receivables.colInvoice'), key: 'label' }, { header: t('common.date'), key: 'date' }, { header: t('receivables.colBuyer'), key: 'clientName' }, { header: t('receivables.colDue'), key: 'dueDate' }, { header: t('receivables.colOverdue'), key: 'daysOverdue' }, { header: t('receivables.excelBucket'), key: 'bucket' }, { header: t('receivables.colBalance'), key: 'balance', money: true }, { header: t('receivables.colReminded'), key: 'reminders' }] }]} />
       </div>
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {BUCKETS.map(key => <div key={key} className="rounded-xl border border-slate-800 bg-slate-900 p-4"><div className="text-xs text-slate-400">{t(`receivables.bucket${key}`)}</div><div className="font-mono text-lg mt-1">{formatMoney(lang, totals[key])}</div></div>)}

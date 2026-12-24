@@ -20,7 +20,7 @@ remote.setDocumentR2({
 const newKey = () => `inbound/2026/11/${crypto.randomUUID()}.eml`;
 function mail({ from = 'tiekejas@example.com', headers = [], attachment = true, messageId = crypto.randomUUID() + '@example.com' } = {}) {
   const b = 'B' + crypto.randomUUID().slice(0, 8);
-  const lines = [`From: Tiekejas <${from}>`, 'To: saskaitos@apskaita.bugzag.lt', 'Subject: Saskaita', `Message-ID: <${messageId}>`, 'MIME-Version: 1.0', ...headers, `Content-Type: multipart/mixed; boundary="${b}"`, '', `--${b}`, 'Content-Type: text/plain', '', 'Sveiki.'];
+  const lines = [`From: Tiekejas <${from}>`, 'To: saskaitos@apskaita.example.com', 'Subject: Saskaita', `Message-ID: <${messageId}>`, 'MIME-Version: 1.0', ...headers, `Content-Type: multipart/mixed; boundary="${b}"`, '', `--${b}`, 'Content-Type: text/plain', '', 'Sveiki.'];
   if (attachment) lines.push(`--${b}`, 'Content-Type: application/pdf; name="s.pdf"', 'Content-Transfer-Encoding: base64', 'Content-Disposition: attachment; filename="s.pdf"', '', pdf().toString('base64'));
   lines.push(`--${b}--`, '');
   return Buffer.from(lines.join('\r\n'));
@@ -47,7 +47,7 @@ test('a message from an allowed sender is processed like an IMAP one, logged as 
   inbox.saveInboxSettings(1, { enabled: false, host: '', port: 993, secure: true, username: '', folder: 'INBOX', allowedSenders: 'tiekejas@example.com' });
   const key = newKey();
   store.set(key, mail());
-  const res = await call({ companyId: 1, r2Key: key, envelopeFrom: 'tiekejas@example.com', to: 'saskaitos@apskaita.bugzag.lt', receivedAt: new Date().toISOString() });
+  const res = await call({ companyId: 1, r2Key: key, envelopeFrom: 'tiekejas@example.com', to: 'saskaitos@apskaita.example.com', receivedAt: new Date().toISOString() });
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { status: 'PROCESSED', outcome: 'IMPORTED' });
   const rows = logOf(1);
@@ -112,8 +112,8 @@ test('bad requests are refused: key outside inbound/, unknown company, wrong bod
 });
 
 test('the inbound address of a company comes from INBOUND_ADDRESSES', () => {
-  process.env.INBOUND_ADDRESSES = '{"Saskaitos@Apskaita.bugzag.lt": 1, "bad": "x"}';
-  assert.equal(inbox.inboundAddressFor(1), 'saskaitos@apskaita.bugzag.lt');
+  process.env.INBOUND_ADDRESSES = '{"Saskaitos@Apskaita.example.com": 1, "bad": "x"}';
+  assert.equal(inbox.inboundAddressFor(1), 'saskaitos@apskaita.example.com');
   assert.equal(inbox.inboundAddressFor(2), null);
   assert.ok(inbox.lastInboundAt(1));
   assert.equal(inbox.lastInboundAt(2), null);
@@ -124,7 +124,7 @@ test('the inbound address of a company comes from INBOUND_ADDRESSES', () => {
 
 function mailWith(messageId, count) {
   const b = 'B' + crypto.randomUUID().slice(0, 8);
-  const lines = ['From: Tiekejas <tiekejas@example.com>', 'To: saskaitos@apskaita.bugzag.lt', 'Subject: Kvitai', `Message-ID: <${messageId}>`, 'MIME-Version: 1.0', `Content-Type: multipart/mixed; boundary="${b}"`, '', `--${b}`, 'Content-Type: text/plain', '', 'Sveiki.'];
+  const lines = ['From: Tiekejas <tiekejas@example.com>', 'To: saskaitos@apskaita.example.com', 'Subject: Kvitai', `Message-ID: <${messageId}>`, 'MIME-Version: 1.0', `Content-Type: multipart/mixed; boundary="${b}"`, '', `--${b}`, 'Content-Type: text/plain', '', 'Sveiki.'];
   for (let i = 0; i < count; i++) lines.push(`--${b}`, `Content-Type: application/pdf; name="k${i}.pdf"`, 'Content-Transfer-Encoding: base64', `Content-Disposition: attachment; filename="k${i}.pdf"`, '', pdf().toString('base64'));
   lines.push(`--${b}--`, '');
   return Buffer.from(lines.join('\r\n'));

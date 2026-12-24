@@ -53,7 +53,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   // Recent 8 Sales for this company
   const recentSales = db.prepare(`
-    SELECT id, series, number, saleDate, clientName, clientCode, sumWithVat, statusName, warehouseName, docType
+    SELECT id, series, number, saleDate, clientName, clientCode, sumWithVat, statusName, warehouseName, docType, originalSaleId
     FROM Sale
     WHERE companyId = ?
     ORDER BY saleDate DESC, id DESC
@@ -62,7 +62,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 
   // The stored flag is only a hint: the same rule as in the invoice list (paid when nothing is left to collect).
   const openIds = new Set(openDocuments(db, companyId).filter(d => d.kind === 'SALE').map(d => d.id));
-  for (const s of recentSales) if (s.docType !== 'KS') s.statusName = openIds.has(s.id) ? 'Neapmokėta' : 'Apmokėta';
+  for (const s of recentSales) if (s.docType !== 'KS' && s.originalSaleId == null) s.statusName = openIds.has(s.id) ? 'Neapmokėta' : 'Apmokėta';
 
   // Top Clients for this company
   const topClients = db.prepare(`
@@ -112,7 +112,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     ORDER BY balance DESC
   `).all(companyId) as { bank: string; balance: number; ops: number }[];
 
-  const statusLabel = (name: string) => name === 'Apmokėta' ? t('dashboard.statusPaid') : name === 'Neapmokėta' ? t('dashboard.statusUnpaid') : name;
+  const statusLabel = (name: string) => name === 'Apmokėta' ? t('dashboard.statusPaid') : name === 'Neapmokėta' ? t('dashboard.statusUnpaid') : name === 'Debetinė' ? t('invoices.debitBadge') : name;
   // Freshness of the legislation rules registry (lib/rules): as-of date, overdue reviews, provisional entries.
   const taxRules = rulesFreshness(todayVilnius());
   const formatEur = (v: number) => v.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });

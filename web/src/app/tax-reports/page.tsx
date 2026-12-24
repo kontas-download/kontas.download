@@ -36,6 +36,7 @@ export default async function TaxReportsPage() {
 
   return (
     <TaxReportsClient
+      companyId={companyId}
       companyName={company?.name || 'UAB Įmonė'}
       companyCode={company?.code || ''}
       companyVatCode={company?.vatCode || ''}

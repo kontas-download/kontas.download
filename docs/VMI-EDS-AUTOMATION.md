@@ -4,7 +4,7 @@
 
 Patikrinta 2026 m. spalio 26 d. pagal oficialius viešus šaltinius ir tuometinį kodą. Tai projekto tyrimas: toliau aprašytos naujos deklaracijos ir integracijos dar neįgyvendintos. Į įmonės asmeninę paskyrą nebuvo jungiamasi, o faktinių įmonės mokestinių pareigų pagal VMI registracijos duomenis nepatvirtinome.
 
-**Kas čia faktas, o kas planas.** Skyriai „Atliktas ... etapas“ ir „Papildymas“ aprašo tai, kas jau yra programoje. Visa kita (reikalavimai, deklaracijų lentelė, projektuojamas procesas, P0–P2 eilė, prijungimas prie EDS ir i.MAS) yra pastabos ir planai, o ne programos galimybės. Šiuo metu programa **nieko nesiunčia į VMI**: ji paruošia i.SAF XML failą ir FR0600 juodraštį, kuriuos pateikti reikia rankiniu būdu. Katalogo `docs/vmi/` failai (oficialūs PDF ir XSD) saugomi privačioje saugykloje ir į viešą pateikimą neįtraukiami.
+**Kas čia faktas, o kas planas.** Skyriai „Atliktas ... etapas“ ir „Papildymas“ aprašo tai, kas jau yra programoje. Visa kita (reikalavimai, deklaracijų lentelė, projektuojamas procesas, P0–P2 eilė, prijungimas prie EDS ir i.MAS) yra pastabos ir planai, o ne programos galimybės. Nuo 2026-12-24 paruoštą `.ffdata` failą galima mygtuku nusiųsti į VMI EDS ir „Sodros“ EDAS (žr. priešpaskutinį skyrių), o i.SAF registrus – pateikti į i.MAS (žr. paskutinį skyrių). Katalogo `docs/vmi/` failai (oficialūs PDF ir XSD) saugomi privačioje saugykloje ir į viešą pateikimą neįtraukiami.
 
 ## Įmonės mokestinis profilis
 
@@ -133,3 +133,18 @@ Tai dar ne visos automatizavimo programos pabaiga. Banko susiejimas, išduotų P
 
 - Sumų ženklo taisyklė patvirtinta VMI dokumentu „Sąskaitų faktūrų duomenų importo i.SAF…“ (`docs/vmi/isaf_importo_aprasymas.pdf`, 2022): neigiama apmokestinamoji vertė leidžiama tik kreditinėje ar debetinėje sąskaitoje; jei nurodyta taisoma sąskaita, tipas turi būti KS/DS/VK/VD; taisoma sąskaita turi egzistuoti registre; PVM turi atitikti vertę ir tarifą. Pardavimų KS eksportuojamos su neigiamomis sumomis ir nuoroda į pradinę sąskaitą. Debetiniai dokumentai ir pirkimų KS neįgyvendinti.
 - Banko išrašas priimamas ISO 20022 camt.053 standartu su likučių ir IBAN patikra. Vėliau pridėtas ir MT940 bei CSV importas (šioje pastaboje jos rašymo metu MT940 dar nebuvo palaikomas).
+
+## Siuntimas į EDS ir EDAS (2026-12-24)
+
+- **VMI EDS:** metodai `SubmitFile` ir `CheckFileState` pagal oficialią specifikaciją. Failas EDS lieka nepatvirtintas: jį per 3 dienas patvirtina žmogus, kitaip jis ištrinamas.
+- **Sodra EDAS:** `DataService` metodai `uploadEdasDraft`, `getDocumentStatus`, `getDocumentLink` ir `getPossibleDocuments`. Failas tampa ruošiniu: jį EDAS pasirašo ir pateikia žmogus.
+- **Apsauga:** siunčiama tik įjungus siuntimą ir tik mygtuku; failas su klaidomis nesiunčiamas; kartoti siuntimą reikia patvirtinti; nutrūkus ryšiui rezultatas žymimas „neaišku“.
+- **Patikrinta:** abiejų tarnybų atsakymai į užklausas be tikrų prisijungimo duomenų. Tikros deklaracijos išsiųsti nebandyta.
+
+## i.SAF teikimas į i.MAS (2026-12-24)
+
+- **Eiga:** `Upload` (MTOM) → `CheckState` → `GetRegistryNumbersByTaxPayer` → `GetRegistryStatus` → žmogaus patvirtinimas → `SubmitRegistry`. Pateikiami tik žmogui parodyti registrai.
+- **Sertifikatas:** programa sukuria raktą ir CSR, sertifikatą išduoda i.MAS portalas (`docs/vmi/iMAS_sertifikato_generavimo_instrukcija.pdf`). Raktas saugomas užšifruotas.
+- **Vardų erdvė:** specifikacijoje jos nėra, o WSDL atiduodamas tik turinčiam sertifikatą, todėl programa ją kaskart perskaito iš WSDL.
+- **Apsauga:** pasikeitus dokumentams po įkėlimo pateikti neleidžiama; nutrūkus ryšiui būsenos klausiama pagal programos suteiktą `requestNumber`; bandomosios aplinkos istorija atskira.
+- **Patikrinta:** su vietiniu HTTPS serveriu, reikalaujančiu kliento sertifikato (`web/tests/imas.cjs`). Su tikra ar DEMO i.MAS nebandyta: tam reikia įmonės sertifikato.

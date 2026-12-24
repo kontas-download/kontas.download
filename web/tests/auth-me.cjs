@@ -37,7 +37,7 @@ test('the sidebar profile endpoint returns the signed-in user only', async () =>
     db.prepare("INSERT INTO User(id,email,name,passwordHash,role,createdAt) VALUES(1,'accountant@example.test','Chief Accountant','unused','admin',datetime('now'))").run();
     jar.set('auth_session', auth.createSessionToken({ id: 1 }));
     const response = await me.GET(); assert.equal(response.status, 200);
-    assert.deepEqual(await response.json(), { name: 'Chief Accountant', email: 'accountant@example.test', role: 'admin' });
+    assert.deepEqual(await response.json(), { name: 'Chief Accountant', email: 'accountant@example.test', role: 'admin', companies: 0 });
     assert.equal(response.headers.get('cache-control'), 'no-store');
     jar.set('auth_session', 'f'.repeat(64)); assert.equal((await me.GET()).status, 401);
   } finally { db.close(); fs.rmSync(temp, { recursive: true, force: true }); }

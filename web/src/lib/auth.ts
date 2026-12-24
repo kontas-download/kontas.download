@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import type Database from 'better-sqlite3';
 import { getDb } from './db';
 // Current parameters (OWASP minimum for scrypt). Hashes made with the weaker, briefly used SHORT_SCRYPT are still accepted and upgraded on login.
 const STRONG_SCRYPT = { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
@@ -38,6 +39,16 @@ export async function verifyPasswordDetail(password: string, stored: string): Pr
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const { valid } = await verifyPasswordDetail(password, stored);
   return valid;
+}
+/** Counts one try for the key (an e-mail, or a key no e-mail can be). False when the limit of the period is used up; success deletes the row. */
+export function countAttempt(db: Database.Database, key: string, limit = 10, period = 15 * 60 * 1000, now = Date.now()): boolean {
+  return db.transaction(() => {
+    db.prepare('DELETE FROM LoginAttempt WHERE resetAt <= ?').run(now);
+    const attempt = db.prepare('SELECT attempts FROM LoginAttempt WHERE email = ?').get(key) as { attempts: number } | undefined;
+    if (attempt && attempt.attempts >= limit) return false;
+    db.prepare('INSERT INTO LoginAttempt (email, attempts, resetAt) VALUES (?, 1, ?) ON CONFLICT(email) DO UPDATE SET attempts = attempts + 1').run(key, now + period);
+    return true;
+  }).immediate();
 }
 function digest(token: string) { return crypto.createHash('sha256').update(token).digest('hex'); }
 export function createSessionToken(user: { id: number }): string {

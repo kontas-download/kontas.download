@@ -1,3 +1,4 @@
+import { todayVilnius } from '@/lib/dates';
 import { NextResponse } from 'next/server';
 import { requireApiAccess } from '@/lib/access';
 import { getDb } from '@/lib/db';
@@ -24,7 +25,7 @@ export async function GET(request: Request, context: Context) {
       if (!Number.isSafeInteger(companyId) || !db.prepare('SELECT id FROM Company WHERE id=?').get(companyId)) throw new HttpError(404, 'Įmonė nerasta');
     }
     const rows = sectionRows(db, section, companyId, format === 'json');
-    const date = new Date().toISOString().slice(0, 10);
+    const date = todayVilnius();
     if (format === 'csv') return new NextResponse(toCsv(SECTIONS[section].columns, rows), { headers: csvResponseHeaders(`${section}-${companyId}-${date}.csv`) });
     return new NextResponse(JSON.stringify({ section, companyId, exportedAt: new Date().toISOString(), rows }), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': `attachment; filename="${section}-${companyId}-${date}.json"`, 'Cache-Control': 'no-store' } });
   } catch (error) { return apiError(error); }

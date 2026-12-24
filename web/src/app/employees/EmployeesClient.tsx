@@ -1,4 +1,5 @@
 'use client';
+import { ExcelButton } from '@/components/ExcelButton';
 
 import { formatMoney } from '@/lib/i18n/translate';
 import { useMemo, useState } from 'react';
@@ -38,6 +39,8 @@ export function EmployeesClient({ employees }: { employees: EmployeeListItem[] }
           <Search className="w-4 h-4 text-slate-500" aria-hidden />
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder={t('employees.search')} aria-label={t('employees.search')} className="w-full bg-transparent text-slate-100 placeholder:text-slate-500 focus:outline-none" />
         </label>
+        <ExcelButton file="darbuotojai" disabled={!shown.length} className="sm:order-last sm:self-center" sheets={() => [{ name: t('employees.title'), rows: shown.map(e => ({ ...e, status: t(e.active ? 'employees.active' : 'employees.inactive') })),
+          columns: [{ header: t('employees.colName'), key: 'name' }, { header: t('employees.personalCode'), key: 'personalCode' }, { header: t('employees.colPosition'), key: 'position' }, { header: t('employees.colSalary'), key: 'baseSalary', money: true }, { header: t('employees.colStart'), key: 'startDate' }, { header: t('employees.endDate'), key: 'endDate' }, { header: t('employees.colStatus'), key: 'status' }] }]} />
         <div className="flex gap-1" role="radiogroup">
           {filters.map(([key, label]) => (
             <button key={key} type="button" role="radio" aria-checked={filter === key} onClick={() => setFilter(key)} className={`rounded-lg px-3 py-2 text-xs font-semibold ${filter === key ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-600' : 'border border-slate-700 text-slate-300 hover:bg-slate-800'}`}>{label}</button>

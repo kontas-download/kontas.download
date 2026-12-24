@@ -88,7 +88,7 @@ export function parseUblInvoice(xml: string): UblResult {
     if (qty === null || !(qty > 0)) issues.push(`${label}: neteisingas kiekis`);
     if (net === null) issues.push(`${label}: neteisinga eilutės suma`);
     if (kind === 'credit' && net !== null && net < 0) issues.push(`${label}: neigiama eilutės suma kreditiniame dokumente`);
-    if (rate === null) issues.push(`${label}: nenurodytas PVM tarifas`);
+    if (rate === null && category !== 'O') issues.push(`${label}: nenurodytas PVM tarifas`);
     if (!SUPPORTED_CATEGORIES.has(category)) issues.push(`${label}: PVM kategorija ${category} (pvz., atvirkštinis apmokestinimas) įvedama rankiniu būdu`);
     if (arr(l.AllowanceCharge).length) issues.push(`${label}: eilutės lygio nuolaidos ir antkainiai nepalaikomi`);
     const quantity = qty ?? 0;

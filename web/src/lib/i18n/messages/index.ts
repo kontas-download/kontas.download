@@ -37,8 +37,22 @@ import inventory from './inventory';
 import settings from './settings';
 import docs from './docs';
 import api from './api';
+import yearClose from './yearClose';
+import opening from './opening';
+import costObjects from './costObjects';
+import vacations from './vacations';
+import trips from './trips';
+import vehicles from './vehicles';
+import sodra from './sodra';
+import offers from './offers';
+import annual from './annual';
+import imas from './imas';
+import twoFactor from './twoFactor';
+import approvals from './approvals';
+import bureau from './bureau';
+import bulk from './bulk';
 // Each page or feature owns one namespace file; register it here.
-export const namespaces: Record<string, Namespace> = { cash, docs, api, settings, assets, inventory, common, nav, docLang, invoices, recurring, receivables, creditNote, delivery, purchases, clients, stock, bank, reconciliation, payroll, employees, mail, automation, tax, ledger, trialBalance, statements, accounts, companies, login, dashboard, table, help, dataTransfer, users, demo, rules };
+export const namespaces: Record<string, Namespace> = { yearClose, annual, imas, twoFactor, approvals, bureau, bulk, opening, costObjects, vacations, trips, vehicles, sodra, offers, cash, docs, api, settings, assets, inventory, common, nav, docLang, invoices, recurring, receivables, creditNote, delivery, purchases, clients, stock, bank, reconciliation, payroll, employees, mail, automation, tax, ledger, trialBalance, statements, accounts, companies, login, dashboard, table, help, dataTransfer, users, demo, rules };
 
 function flatten(lang: Lang): Record<string, string> {
   const out: Record<string, string> = {};

@@ -12,7 +12,7 @@ import {
   RotateCcw
 } from '@/components/icons';
 import { useT } from '@/lib/i18n/client';
-import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadCsv } from '@/components/TableSort';
+import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadTable } from '@/components/TableSort';
 import { askConfirm } from '@/components/ConfirmHost';
 
 export function AccountsClient({ initialAccounts }: { initialAccounts: any[] }) {
@@ -300,7 +300,7 @@ export function AccountsClient({ initialAccounts }: { initialAccounts: any[] }) 
           pageSize={pageSize}
           totalItems={filteredAndSorted.length}
           onPageChange={setCurrentPage}
-          onExport={() => downloadCsv('saskaitu_planas', [{header:t('accounts.csvCode'),key:'code'},{header:t('accounts.csvName'),key:'name'}], filteredAndSorted)}
+          onExport={format => downloadTable(format, 'saskaitu_planas', [{header:t('accounts.csvCode'),key:'code'},{header:t('accounts.csvName'),key:'name'}], filteredAndSorted)}
           onPageSizeChange={(newSize) => { setPageSize(newSize); setCurrentPage(1); }}
         />
       </div>

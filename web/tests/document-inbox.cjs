@@ -324,3 +324,12 @@ test('the migration is recorded and the tables exist; the company export package
   const pkg = fs.readFileSync(path.join(__dirname, '../src/lib/company-package.ts'), 'utf8');
   assert.ok(!/table: 'CompanyDocumentInbox'/.test(pkg) && !/table: 'CompanyMailSettings'/.test(pkg));
 });
+
+test('a letter with hostile HTML is read quickly and keeps its attachment', async () => {
+  const { readMail } = require('../src/lib/document-inbox.ts');
+  const mail = ['From: a@example.test', 'Subject: x', 'MIME-Version: 1.0', 'Content-Type: multipart/mixed; boundary=b', '', '--b', 'Content-Type: text/html', '', '<div>'.repeat(200000), '--b', 'Content-Type: application/pdf; name=s.pdf', 'Content-Disposition: attachment; filename=s.pdf', '', '%PDF-1.4', '--b--', ''].join('\r\n');
+  const started = Date.now(), parsed = await readMail(Buffer.from(mail));
+  assert.ok(Date.now() - started < 3000, 'took ' + (Date.now() - started) + ' ms');
+  assert.deepEqual(parsed.attachments.map(a => a.filename), ['s.pdf']);
+  assert.equal(parsed.text, undefined);
+});

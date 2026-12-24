@@ -6,9 +6,11 @@ import { HttpError } from './errors';
 // Purchase.personAccount = NULL keeps the earlier posting (the debt stays on 4430).
 const words = (v: string | null | undefined) => (v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 const r2 = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
+// SQL condition: the purchase `alias` has at least one payment proof (an attachment marked paymentProof).
+export const hasProofSql = (alias: string) => `EXISTS(SELECT 1 FROM PurchaseDocument d WHERE d.companyId=${alias}.companyId AND d.purchaseId=${alias}.id AND d.paymentProof=1)`;
 const PERSON_TITLE = /^\s*atskaitingas asmuo\s+/i;
 
-const personAccounts = (db: Database.Database) => db.prepare("SELECT code,name FROM ChartOfAccount WHERE code GLOB '2445*' OR code GLOB '448*' OR code GLOB '449*' ORDER BY code").all() as { code: string; name: string }[];
+export const personAccounts = (db: Database.Database) => db.prepare("SELECT code,name FROM ChartOfAccount WHERE code GLOB '2445*' OR code GLOB '448*' OR code GLOB '449*' ORDER BY code").all() as { code: string; name: string }[];
 
 /** The person's account: the one used for them last, else the only 2445x account that carries their name. */
 export function personAccountFor(db: Database.Database, companyId: number, person: string | null, exceptPurchase = 0): string | null {
@@ -32,16 +34,16 @@ export function syncPersonAccount(db: Database.Database, companyId: number, purc
   if (!p.reimbursedAt) db.prepare('UPDATE Purchase SET reimbursedTransactionId=NULL WHERE id=? AND companyId=? AND reimbursedTransactionId IS NOT NULL').run(purchaseId, companyId);
 }
 
-export interface FundPurchase { id: number; series: string | null; number: string; purchaseDate: string; clientName: string | null; paidByName: string; sumWithVat: number; personAccount: string | null; bankDate: string | null; bankName: string | null }
+export interface FundPurchase { id: number; series: string | null; number: string; purchaseDate: string; clientName: string | null; paidByName: string; sumWithVat: number; personAccount: string | null; bankDate: string | null; bankName: string | null; hasProof: boolean }
 
 /** What the company owes each person, the account it accumulates on and the purchases behind it. */
 export function personFunds(db: Database.Database, companyId: number) {
   // A company bank payment of the same amount around the purchase date means the company card may have paid it: then nothing is owed.
-  const purchases = (db.prepare("SELECT id, series, number, purchaseDate, clientName, paidByName, sumWithVat, personAccount FROM Purchase WHERE companyId=? AND paidBy='PERSON' AND reimbursedAt IS NULL ORDER BY purchaseDate, id").all(companyId) as Omit<FundPurchase, 'bankDate' | 'bankName'>[]).map((p): FundPurchase => {
+  const purchases = (db.prepare(`SELECT id, series, number, purchaseDate, clientName, paidByName, sumWithVat, personAccount, ${hasProofSql('Purchase')} AS proof FROM Purchase WHERE companyId=? AND paidBy='PERSON' AND reimbursedAt IS NULL ORDER BY purchaseDate, id`).all(companyId) as (Omit<FundPurchase, 'bankDate' | 'bankName' | 'hasProof'> & { proof: number })[]).map(({ proof, ...p }): FundPurchase => {
     const bank = db.prepare(`SELECT date, clientName FROM BankTransaction t WHERE companyId=? AND sum<0 AND ROUND(ABS(sum)*100)=ROUND(?*100) AND date(date) BETWEEN date(?,'-3 days') AND date(?,'+10 days')
       AND COALESCE(NULLIF(counterAccount,''),'4430')='4430' AND NOT EXISTS(SELECT 1 FROM PaymentAllocation WHERE bankTransactionId=t.id) ORDER BY date LIMIT 1`).get(companyId, p.sumWithVat, p.purchaseDate, p.purchaseDate) as { date: string; clientName: string | null } | undefined;
     const toPerson = bank && words(p.paidByName).every(w => words(bank.clientName).includes(w));
-    return { ...p, bankDate: bank && !toPerson ? bank.date : null, bankName: bank && !toPerson ? bank.clientName : null };
+    return { ...p, bankDate: bank && !toPerson ? bank.date : null, bankName: bank && !toPerson ? bank.clientName : null, hasProof: proof === 1 };
   });
   const people = [...new Set(purchases.map(p => p.paidByName))].map(name => {
     const own = purchases.filter(p => p.paidByName === name), account = personAccountFor(db, companyId, name);

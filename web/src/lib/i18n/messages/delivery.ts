@@ -2,6 +2,12 @@ import type { Namespace } from './types';
 
 const delivery: Namespace = {
   lt: {
+    peppol: 'e. sąskaita (Peppol XML)',
+    peppolHint: 'Peppol BIS Billing 3.0 failas pirkėjams, priimantiems e. sąskaitas (pvz., perkančiosioms organizacijoms per SABIS)',
+    peppolRef: 'Pirkėjo nuoroda (sutarties ar užsakymo Nr.)',
+    peppolDownload: 'Atsisiųsti XML',
+    peppolNote: 'Failas parengtas pagal Peppol BIS Billing 3.0 (EN 16931). Pirkėjo nuoroda privaloma: įrašykite pirkėjo nurodytą sutarties, užsakymo ar kitą nuorodą. Failą pateikite pirkėjo nurodytu būdu (SABIS ar Peppol paslaugų teikėjas).',
+    peppolFailed: 'Nepavyko parengti Peppol failo',
     noInvoices: 'Klientas neturi sąskaitų siuntimui.',
     pdfFailed: 'Nepavyko sugeneruoti PDF',
     sendFailed: 'Siuntimo klaida',
@@ -26,6 +32,12 @@ const delivery: Namespace = {
     send: 'Siųsti laišką su PDF',
   },
   ru: {
+    peppol: 'e-счёт (Peppol XML)',
+    peppolHint: 'Файл Peppol BIS Billing 3.0 для покупателей, принимающих e-счета (например, закупающих организаций через SABIS)',
+    peppolRef: 'Ссылка покупателя (номер договора или заказа)',
+    peppolDownload: 'Скачать XML',
+    peppolNote: 'Файл подготовлен по Peppol BIS Billing 3.0 (EN 16931). Ссылка покупателя обязательна: укажите номер договора, заказа или другую ссылку покупателя. Передайте файл способом, указанным покупателем (SABIS или провайдер Peppol).',
+    peppolFailed: 'Не удалось подготовить файл Peppol',
     noInvoices: 'У клиента нет счетов для отправки.',
     pdfFailed: 'Не удалось сформировать PDF',
     sendFailed: 'Ошибка отправки',
@@ -50,6 +62,12 @@ const delivery: Namespace = {
     send: 'Отправить письмо с PDF',
   },
   en: {
+    peppol: 'e-invoice (Peppol XML)',
+    peppolHint: 'Peppol BIS Billing 3.0 file for buyers that receive e-invoices (e.g. contracting authorities through SABIS)',
+    peppolRef: 'Buyer reference (contract or order no.)',
+    peppolDownload: 'Download XML',
+    peppolNote: 'The file is prepared to Peppol BIS Billing 3.0 (EN 16931). The buyer reference is mandatory: enter the contract, order or other reference given by the buyer. Deliver the file the way the buyer asks (SABIS or a Peppol service provider).',
+    peppolFailed: 'Could not prepare the Peppol file',
     noInvoices: 'The client has no invoices to send.',
     pdfFailed: 'Failed to generate the PDF',
     sendFailed: 'Sending error',

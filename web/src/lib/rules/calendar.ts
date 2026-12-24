@@ -20,6 +20,12 @@ export const calendarRules: RuleEntry[] = [
     example: 'gpm313: filing deadline is the 15th of the next month',
   }),
   deadline({
+    id: 'calendar.sam.dueDay', unit: 'dayOfMonth', value: 15,
+    title: { lt: 'SAM pranešimo Sodrai pateikimo diena (kitas mėnuo)', ru: 'День подачи уведомления SAM в Sodra (следующий месяц)', en: 'SAM notice to Sodra due day (next month)' },
+    basis: { actTitle: '„Sodros“ skelbiamos SAM pranešimo pateikimo ir pildymo taisyklės', article: '52 punktas: iki kito kalendorinio mėnesio 15 d.', sourceId: 'sodra-notices' },
+    example: 'SAM is due on the 15th of the next month',
+  }),
+  deadline({
     id: 'calendar.gpm312.due', unit: 'nextYearDate', value: '02-15',
     title: { lt: 'GPM312 metinės pajamų deklaracijos pateikimo data (kiti metai)', ru: 'Дата подачи годовой декларации GPM312 (следующий год)', en: 'GPM312 annual income declaration due date (next year)' },
     basis: { actTitle: 'VMI viršininko 2018-02-06 įsakymas Nr. VA-9 (GPM312 užpildymo ir pateikimo taisyklės), redakcija 2026-03-26 įsakymu Nr. VA-24; GPMĮ 24 str. 2 d., 33 str. 2 d.', article: '57 punktas: iki kito mokestinio laikotarpio vasario 15 d.', sourceId: 'vmi-gpm312-rules' },

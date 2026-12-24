@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, Download, KeyRound, LogOut } from '@/components/icons';
+import { TwoFactorSection } from '@/components/TwoFactorSection';
 import { ChangePasswordDialog } from '@/components/ChangePasswordDialog';
 import { LANGS, LANG_NAMES, type Lang } from '@/lib/i18n/config';
 import { storeLang } from '@/lib/i18n/cookie';
@@ -62,6 +63,7 @@ export function SettingsClient({ theme: initialTheme, name, email, role, admin }
           <button type="button" onClick={() => setChangingPassword(true)} className={secondary}><KeyRound size={16} aria-hidden />{t('settings.changePassword')}</button>
           <button type="button" onClick={logout} className={secondary}><LogOut size={16} aria-hidden />{t('settings.logout')}</button>
         </div>
+        <TwoFactorSection />
       </section>
 
       <section aria-labelledby="data" className={card}>

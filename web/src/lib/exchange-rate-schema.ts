@@ -28,4 +28,10 @@ export function migrateExchangeRates(db: Database.Database) {
         gross REAL NOT NULL);`);
     db.prepare("INSERT INTO AppMigration VALUES(?,datetime('now'))").run('2026-11-exchange-rates-v1');
   })();
+  // Revaluation entries of a purchase (sourceType 'FX_REVAL', see fx-revaluation.ts) go away with the purchase.
+  db.transaction(() => {
+    if (db.prepare('SELECT version FROM AppMigration WHERE version=?').get('2026-12-fx-revaluation-v1')) return;
+    db.exec(`CREATE TRIGGER IF NOT EXISTS ledger_Purchase_FX_DELETE AFTER DELETE ON Purchase BEGIN DELETE FROM GeneralEntry WHERE companyId=OLD.companyId AND sourceType='FX_REVAL' AND sourceId=OLD.id; END;`);
+    db.prepare("INSERT INTO AppMigration VALUES(?,datetime('now'))").run('2026-12-fx-revaluation-v1');
+  })();
 }

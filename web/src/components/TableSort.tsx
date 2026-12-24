@@ -1,5 +1,6 @@
 'use client';
 
+import { todayVilnius } from '@/lib/dates';
 import React, { useState, useEffect, useCallback } from 'react';
 import { 
   ArrowUp, 
@@ -12,19 +13,16 @@ import {
   Download
 } from '@/components/icons';
 import { useT } from '@/lib/i18n/client';
+import { downloadXlsx } from '@/components/ExcelButton';
+import type { XlsxColumn } from '@/lib/xlsx';
 
 export type SortDirection = 'asc' | 'desc';
-
-export interface CsvColumn {
-  header: string;
-  key: string;
-}
 
 /**
  * Exports rows as CSV (UTF-8 with BOM, ';' separator) so Excel opens
  * Lithuanian characters and decimal numbers correctly.
  */
-export function downloadCsv(filename: string, columns: CsvColumn[], rows: any[]) {
+export function downloadCsv(filename: string, columns: XlsxColumn[], rows: any[]) {
   const escape = (value: any) => {
     if (value === null || value === undefined) return '';
     const text = typeof value === 'number' ? String(value).replace('.', ',') : String(value);
@@ -40,11 +38,18 @@ export function downloadCsv(filename: string, columns: CsvColumn[], rows: any[])
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${filename}_${new Date().toISOString().split('T')[0]}.csv`;
+  link.download = `${filename}_${todayVilnius()}.csv`;
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
   URL.revokeObjectURL(url);
+}
+
+export type TableFormat = 'xlsx' | 'csv';
+/** The filtered rows of a list as Excel or CSV, with the same columns. */
+export function downloadTable(format: TableFormat, filename: string, columns: XlsxColumn[], rows: any[]) {
+  if (format === 'csv') downloadCsv(filename, columns, rows);
+  else downloadXlsx(filename, [{ name: filename, columns, rows }]).catch(err => console.error('Excel export failed:', err));
 }
 
 /**
@@ -155,7 +160,7 @@ interface TablePaginationProps {
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
   pageSizeOptions?: number[];
-  onExport?: () => void;
+  onExport?: (format: TableFormat) => void;
 }
 
 function getPageNumbers(currentPage: number, totalPages: number): (number | string)[] {
@@ -232,16 +237,17 @@ export function TablePagination({
           </select>
         </div>
 
-        {onExport && (
+        {onExport && (['xlsx', 'csv'] as const).map(format => (
           <button
-            onClick={onExport}
+            key={format}
+            onClick={() => onExport(format)}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-semibold transition-colors"
-            title={t('table.exportCsv')}
+            title={t(format === 'xlsx' ? 'table.exportExcel' : 'table.exportCsv')}
           >
             <Download className="w-3.5 h-3.5 text-emerald-400" />
-            <span>CSV</span>
+            <span>{format === 'xlsx' ? 'Excel' : 'CSV'}</span>
           </button>
-        )}
+        ))}
       </div>
 
       {/* Center/Right: Interactive Page Number Buttons */}

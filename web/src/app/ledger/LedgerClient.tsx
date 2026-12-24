@@ -1,5 +1,6 @@
 'use client';
 
+import { todayVilnius } from '@/lib/dates';
 import { formatMoney } from '@/lib/i18n/translate';
 import React, { useState, useMemo } from 'react';
 import { SuggestionLists } from '@/components/SuggestionLists';
@@ -19,17 +20,15 @@ import {
 import { useI18n } from '@/lib/i18n/client';
 import { LOCALES } from '@/lib/i18n/config';
 import { getNextDocumentNumber } from '@/lib/numbering';
-import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadCsv } from '@/components/TableSort';
+import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadTable } from '@/components/TableSort';
 import { askConfirm } from '@/components/ConfirmHost';
 
 export function LedgerClient({ 
   initialEntries, 
-  totalCount,
   accountsList,
   suggest = {}
 }: { 
   initialEntries: any[]; 
-  totalCount: number;
   accountsList: any[];
   suggest?: Suggestions;
 }) {
@@ -61,7 +60,7 @@ export function LedgerClient({
   const [errorMsg, setErrorMsg] = useState('');
 
   const [formData, setFormData] = useState({
-    date: new Date().toISOString().split('T')[0],
+    date: todayVilnius(),
     docNumber: '',
     debitAccount: '2410',
     creditAccount: '5001',
@@ -152,7 +151,7 @@ export function LedgerClient({
   const openCreateModal = () => {
     setEditingEntry(null);
     setFormData({
-      date: new Date().toISOString().split('T')[0],
+      date: todayVilnius(),
       docNumber: getNextDocumentNumber(entries, 'docNumber', { prefix: `BŽ-${new Date().getFullYear()}-`, defaultWidth: 4 }),
       debitAccount: '2410',
       creditAccount: '5001',
@@ -498,7 +497,7 @@ export function LedgerClient({
           pageSize={pageSize}
           totalItems={filteredAndSorted.length}
           onPageChange={setCurrentPage}
-          onExport={() => downloadCsv('dziugioji_knyga', [{header:t('common.date'),key:'date'},{header:t('ledger.docNo'),key:'docNumber'},{header:t('ledger.csvDebit'),key:'debitAccount'},{header:t('ledger.csvCredit'),key:'creditAccount'},{header:t('ledger.csvAmount'),key:'amount'},{header:t('ledger.counterparty'),key:'clientName'},{header:t('ledger.csvDescription'),key:'description'},{header:t('ledger.source'),key:'sourceType'}], filteredAndSorted)}
+          onExport={format => downloadTable(format, 'didzioji_knyga', [{header:t('common.date'),key:'date'},{header:t('ledger.docNo'),key:'docNumber'},{header:t('ledger.csvDebit'),key:'debitAccount'},{header:t('ledger.csvCredit'),key:'creditAccount'},{header:t('ledger.csvAmount'),key:'amount',money:true},{header:t('ledger.counterparty'),key:'clientName'},{header:t('ledger.csvDescription'),key:'description'},{header:t('ledger.source'),key:'sourceType'}], filteredAndSorted)}
           onPageSizeChange={(newSize) => { setPageSize(newSize); setCurrentPage(1); }}
         />
       </div>

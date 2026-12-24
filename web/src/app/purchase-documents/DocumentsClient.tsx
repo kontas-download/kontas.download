@@ -1,4 +1,6 @@
 'use client';
+import { ExcelButton } from '@/components/ExcelButton';
+import { todayVilnius } from '@/lib/dates';
 import { FileCheck2 } from '@/components/icons';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -39,7 +41,7 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
   const [refused, setRefused] = useState<RefusedRow[]>([]);
   const [allowedNote, setAllowedNote] = useState('');
   const [checkingMail, setCheckingMail] = useState(false);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayVilnius();
   const [archiveFrom, setArchiveFrom] = useState(`${today.slice(0, 4)}-01-01`);
   const [archiveTo, setArchiveTo] = useState(today);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -230,6 +232,8 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
 
       <div className="flex flex-wrap gap-2" role="tablist">
         {FILTERS.map(f => <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)} className={`rounded-lg px-3 py-1.5 text-xs font-bold ${filter === f ? 'bg-emerald-600 text-white' : 'border border-slate-700 text-slate-300 hover:bg-slate-800'}`}>{t(`docs.filter_${f}`)}</button>)}
+        <ExcelButton file="gauti_dokumentai" disabled={!visible.length} className="ml-auto" sheets={() => [{ name: t('docs.navTitle'), rows: visible.map(r => ({ ...r, status: t(`docs.status_${r.status}`), received: todayVilnius(new Date(r.receivedAt)), source: t(r.source === 'EMAIL' ? 'docs.sourceEmail' : 'docs.sourceUpload'), supplier: r.summary?.supplier, number: r.summary?.number, issueDate: r.summary?.issueDate, gross: r.summary?.gross, currency: r.summary ? r.summary.currency || 'EUR' : '' })),
+          columns: [{ header: t('docs.colStatus'), key: 'status' }, { header: t('docs.colReceived'), key: 'received' }, { header: t('docs.colSource'), key: 'source' }, { header: t('docs.excelSender'), key: 'sender' }, { header: t('docs.colFile'), key: 'fileName' }, { header: t('docs.colSupplier'), key: 'supplier' }, { header: t('ledger.docNo'), key: 'number' }, { header: t('common.date'), key: 'issueDate' }, { header: t('docs.colTotal'), key: 'gross', money: true }, { header: t('docs.excelCurrency'), key: 'currency' }] }]} />
       </div>
 
       <div className="overflow-x-auto rounded-xl border border-slate-800 bg-slate-900">

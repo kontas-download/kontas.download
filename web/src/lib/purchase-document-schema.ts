@@ -171,4 +171,11 @@ export function migratePurchaseDocuments(db: Database.Database) {
     if (!have.has('pairRole')) db.exec("ALTER TABLE PurchaseDocument ADD COLUMN pairRole TEXT CHECK(pairRole IN ('PAYMENT_RECEIPT','ATTACHMENT'))");
     db.prepare("INSERT INTO AppMigration VALUES(?,datetime('now'))").run('2026-12-purchase-documents-v13');
   })();
+  // An attachment that proves the payment of a purchase paid from a person's own funds (a statement of the personal account or card). NULL = no.
+  db.transaction(() => {
+    if (db.prepare('SELECT version FROM AppMigration WHERE version=?').get('2026-12-purchase-documents-v14')) return;
+    const have = new Set((db.prepare('PRAGMA table_info(PurchaseDocument)').all() as { name: string }[]).map(c => c.name));
+    if (!have.has('paymentProof')) db.exec('ALTER TABLE PurchaseDocument ADD COLUMN paymentProof INTEGER');
+    db.prepare("INSERT INTO AppMigration VALUES(?,datetime('now'))").run('2026-12-purchase-documents-v14');
+  })();
 }

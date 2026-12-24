@@ -20,7 +20,8 @@ export interface IsafDocument {
   headerNet?: number;
   headerGross?: number;
   // Sales credit note (KS): negative amounts are allowed only here (VMI check TAXABLE_VALUE_NEGATIVE) and the corrected invoice must be referenced.
-  docType?: 'KS' | null;
+  // Sales debit note (DS, see lib/debit-notes.ts): positive amounts, the corrected invoice referenced the same way.
+  docType?: 'KS' | 'DS' | null;
   original?: { number: string; date: string } | null;
   // Codes of the accountant dropped by an edit of the document (lines replaced); the document needs review before export.
   codesDropped?: string | null;
@@ -189,10 +190,11 @@ export function buildIsaf(input: IsafInput): IsafResult {
     if (mismatch) issues.push(`${label}: dokumento suma nelygi eilučių sumai, patikrinkite dokumentą`);
     issues.push(...lineIssues);
     const dt = mismatch ? '' : totals('sales', label, issues, doc, classified.groups);
-    const credit = doc.docType === 'KS';
+    const credit = doc.docType === 'KS', debit = doc.docType === 'DS';
     if (credit && !doc.original) issues.push(`${label}: kreditiniam dokumentui nenurodyta nuoroda į pradinę sąskaitą`);
-    const references = credit && doc.original ? `<References><Reference>${tag('ReferenceNo', cut(doc.original.number, 70))}${tag('ReferenceDate', doc.original.date)}</Reference></References>` : '<References/>';
-    return `<Invoice>${tag('InvoiceNo', cut(doc.number, 70))}<CustomerInfo>${partyXml(p, 'CustomerID', false)}</CustomerInfo>${tag('InvoiceDate', doc.date)}${tag('InvoiceType', credit ? 'KS' : 'SF')}${tag('SpecialTaxation', '')}${references}${nil('VATPointDate')}<DocumentTotals>${dt}</DocumentTotals></Invoice>`;
+    if (debit && !doc.original) issues.push(`${label}: debetiniam dokumentui nenurodyta nuoroda į pradinę sąskaitą`);
+    const references = (credit || debit) && doc.original ? `<References><Reference>${tag('ReferenceNo', cut(doc.original.number, 70))}${tag('ReferenceDate', doc.original.date)}</Reference></References>` : '<References/>';
+    return `<Invoice>${tag('InvoiceNo', cut(doc.number, 70))}<CustomerInfo>${partyXml(p, 'CustomerID', false)}</CustomerInfo>${tag('InvoiceDate', doc.date)}${tag('InvoiceType', credit ? 'KS' : debit ? 'DS' : 'SF')}${tag('SpecialTaxation', '')}${references}${nil('VATPointDate')}<DocumentTotals>${dt}</DocumentTotals></Invoice>`;
   }).join('');
   const purchasesXml = purchases.map(doc => {
     const label = `Pirkimas ${doc.number || '#' + doc.id}`;

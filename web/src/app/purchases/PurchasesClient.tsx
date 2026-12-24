@@ -1,5 +1,6 @@
 'use client';
 
+import { todayVilnius } from '@/lib/dates';
 import { formatMoney } from '@/lib/i18n/translate';
 import React, { useEffect, useState, useMemo } from 'react';
 import { SuggestionLists } from '@/components/SuggestionLists';
@@ -16,15 +17,20 @@ import {
   AlertCircle,
   Filter,
   RotateCcw,
-  Paperclip
+  Paperclip,
+  ChatText
 } from '@/components/icons';
 import { getNextDocumentNumber } from '@/lib/numbering';
 import { useI18n } from '@/lib/i18n/client';
 import { LOCALES } from '@/lib/i18n/config';
-import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadCsv } from '@/components/TableSort';
+import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadTable } from '@/components/TableSort';
 import { askConfirm } from '@/components/ConfirmHost';
+import { BulkBar, bulkButton, PickPage, usePicked } from '@/components/Bulk';
+import { BulkCostObject } from '@/components/BulkCostObject';
+import { DocumentTalk, stateTone } from '@/components/DocumentTalk';
 import { PurchaseBankMatches } from '@/components/PurchaseBankMatches';
 import Link from 'next/link';
+import { PaymentProofButton } from '@/components/PaymentProofButton';
 import { useRouter } from 'next/navigation';
 import { PeriodBar } from '@/components/PeriodBar';
 import type { ListPeriod } from '@/lib/list-period';
@@ -65,6 +71,8 @@ export function PurchasesClient({
   catalog?: PurchaseCatalogItem[];
 }) {
   const { t, lang } = useI18n();
+  const [talkOpenId, setTalkOpenId] = useState<number | null>(null);
+  const [approvalFilter, setApprovalFilter] = useState('ALL');
   const [bankOpenId, setBankOpenId] = useState<number | null>(null);
   const num = (n: number) => n.toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const [purchases, setPurchases] = useState(initialPurchases);
@@ -84,6 +92,11 @@ export function PurchasesClient({
     const bankPaid = Math.round(linked.reduce((sum, l) => sum + Number(l.amount), 0) * 100) / 100;
     const bankDate = linked.reduce<string | null>((max, l) => (!max || l.date > max ? l.date : max), null);
     setPurchases(list => list.map(x => (x.id === id ? { ...x, bankPaid, bankDate } : x)));
+  }
+  const [proofError, setProofError] = useState('');
+  // A proof of payment was uploaded for the row: its count of originals and the mark change without a reload.
+  function markProof(id: number) {
+    setPurchases(list => list.map(x => (x.id === id ? { ...x, hasPaymentProof: true, originalsCount: (x.originalsCount ?? 0) + 1 } : x)));
   }
   const [itemsMap,setItemsMap]=useState(itemsByPurchaseId);
   const [creditPurchase, setCreditPurchase] = useState<any | null>(null);
@@ -115,7 +128,7 @@ export function PurchasesClient({
   const [formData, setFormData] = useState({
     series: 'SF',
     number: '',
-    purchaseDate: new Date().toISOString().split('T')[0],
+    purchaseDate: todayVilnius(),
     clientName: '',
     clientCode: '',
     notes: '',
@@ -156,6 +169,7 @@ export function PurchasesClient({
     setMinSum('');
     setMaxSum('');
     setOnlyWithReceipt(false);
+    setApprovalFilter('ALL');
     setCurrentPage(1);
   };
 
@@ -166,7 +180,8 @@ export function PurchasesClient({
     toDate !== '',
     minSum !== '',
     maxSum !== '',
-    onlyWithReceipt
+    onlyWithReceipt,
+    approvalFilter !== 'ALL'
   ].filter(Boolean).length;
 
   const filteredAndSorted = useMemo(() => {
@@ -177,6 +192,7 @@ export function PurchasesClient({
       if (minSum && Number(p.sumWithVat) < Number(minSum)) return false;
       if (maxSum && Number(p.sumWithVat) > Number(maxSum)) return false;
       if (onlyWithReceipt && !p.hasPaymentReceipt) return false;
+      if (approvalFilter !== 'ALL' && p.approvalState !== approvalFilter) return false;
 
       if (!search.trim()) return true;
       const q = search.toLowerCase();
@@ -203,7 +219,7 @@ export function PurchasesClient({
 
       return compareValues(valA, valB, sortDirection);
     });
-  }, [purchases, search, selectedSeries, fromDate, toDate, minSum, maxSum, onlyWithReceipt, sortField, sortDirection]);
+  }, [purchases, search, selectedSeries, fromDate, toDate, minSum, maxSum, onlyWithReceipt, approvalFilter, sortField, sortDirection]);
 
   const totals = useMemo(() => {
     return filteredAndSorted.reduce((acc, p) => ({
@@ -223,7 +239,7 @@ export function PurchasesClient({
     setFormData({
       series: 'SF',
       number: getNextDocumentNumber(purchases, 'number', { seriesKey: 'series', series: 'SF', defaultWidth: 5 }),
-      purchaseDate: new Date().toISOString().split('T')[0],
+      purchaseDate: todayVilnius(),
       clientName: '',
       clientCode: '',
       notes: '',
@@ -244,7 +260,7 @@ export function PurchasesClient({
     setFormData({
       series: p.series || '',
       number: p.number || '',
-      purchaseDate: p.purchaseDate || new Date().toISOString().split('T')[0],
+      purchaseDate: p.purchaseDate || todayVilnius(),
       clientName: p.clientName || '',
       clientCode: p.clientCode || '',
       notes: p.notes || '',
@@ -263,7 +279,7 @@ export function PurchasesClient({
   useEffect(() => {
     const id = Number(new URLSearchParams(window.location.search).get('open'));
     const purchase = id > 0 && initialPurchases.find((p: any) => p.id === id);
-    if (purchase) openEditModal(purchase);
+    if (purchase) void Promise.resolve().then(() => openEditModal(purchase));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when the page is opened
   }, []);
 
@@ -347,6 +363,10 @@ export function PurchasesClient({
   const formSubtotal = formData.items.reduce((acc, it) => acc + (Number(it.quantity || 1) * Number(it.price || 0)), 0);
   const formVat = formData.items.reduce((acc, it) => acc + (Number(it.quantity || 1) * Number(it.price || 0) * (Number(it.vatRate || 0) / 100)), 0);
   const formTotal = formSubtotal + formVat;
+
+  const exportColumns = [{header:t('purchases.series'),key:'series'},{header:t('purchases.csvNumber'),key:'number'},{header:t('purchases.date'),key:'purchaseDate'},{header:t('purchases.supplier'),key:'clientName'},{header:t('purchases.companyCode'),key:'clientCode'},{header:t('purchases.exVatCol'),key:'sumWithoutVat',money:true},{header:t('purchases.vatCol'),key:'vat',money:true},{header:t('purchases.incVatCol'),key:'sumWithVat',money:true}];
+  const pick = usePicked<any>(filteredAndSorted);
+  const [bulkCost, setBulkCost] = useState(false);
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
@@ -493,6 +513,12 @@ export function PurchasesClient({
               <input type="checkbox" checked={onlyWithReceipt} onChange={(e) => { setOnlyWithReceipt(e.target.checked); setCurrentPage(1); }} className="accent-emerald-500" />
               {t('purchases.onlyWithReceipt')}
             </label>
+            <label className="block font-medium text-slate-400">{t('approvals.filter')}
+              <select value={approvalFilter} onChange={(e) => { setApprovalFilter(e.target.value); setCurrentPage(1); }} className="mt-1 w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+                <option value="ALL">{t('approvals.filterAll')}</option>
+                {['PENDING', 'APPROVED', 'REJECTED'].map(s => <option key={s} value={s}>{t(`approvals.state_${s}`)}</option>)}
+              </select>
+            </label>
           </div>
         )}
 
@@ -509,6 +535,7 @@ export function PurchasesClient({
         </div>
       </div>
 
+      {proofError && <p role="alert" className="rounded-xl border border-rose-800 bg-rose-950/40 p-3 text-sm text-rose-200">{proofError}</p>}
       <PurchaseBankMatches onChange={() => router.refresh()} />
 
       {/* Table */}
@@ -517,6 +544,7 @@ export function PurchasesClient({
           <table className="cards w-full text-left text-xs">
             <thead className="text-xs bg-slate-950/80 text-slate-400 border-b border-slate-800">
               <tr>
+                <th className="w-8 py-2.5 px-2 text-center"><PickPage rows={paginatedPurchases} pick={pick} /></th>
                 <SortableTh field="document" currentField={sortField} currentDirection={sortDirection} onSort={handleSort}>
                   {t('purchases.document')}
                 </SortableTh>
@@ -542,6 +570,7 @@ export function PurchasesClient({
               {paginatedPurchases.map((p) => (
                 <React.Fragment key={p.id}>
                 <tr className="hover:bg-slate-800/40 transition-colors">
+                  <td className="py-2.5 px-2 text-center"><input type="checkbox" checked={pick.has(p.id)} onChange={() => pick.toggle(p.id)} aria-label={t('bulk.pickRow', { doc: `${p.series ?? ''} ${p.number}`.trim() })} className="h-4 w-4 cursor-pointer accent-emerald-500" /></td>
                   <td className="py-2.5 px-3 font-semibold text-white">
                     <span className="text-slate-400 mr-1">{p.series}</span>
                     <span>{p.number}</span>
@@ -559,6 +588,8 @@ export function PurchasesClient({
                       <div className="text-xs text-slate-400 font-mono">{t('purchases.codeLabel', { code: p.clientCode })}</div>
                     )}
                     {p.paidBy === 'PERSON' && <div className={`text-xs font-sans ${p.reimbursedAt ? 'text-emerald-400' : 'text-amber-300'}`}>{p.reimbursedAt ? t('docs.reimbursedOn', { name: p.paidByName, date: p.reimbursedAt }) : t('docs.paidByPersonOwed', { name: p.paidByName })}</div>}
+                    {p.paidBy === 'PERSON' && <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs font-sans">{p.hasPaymentProof ? <span className="text-emerald-400">✓ {t('docs.proofPresent')}</span> : <><span className="text-amber-300">⚠ {t('docs.proofMissing')}</span><PaymentProofButton purchaseId={p.id} companyId={companyId} onDone={() => markProof(p.id)} onError={setProofError} className="rounded border border-slate-600 px-1.5 py-0.5 font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-50" /></>}</div>}
+                    {p.approvalState && <div className={`text-xs font-sans font-semibold ${stateTone(p.approvalState)}`}>{t(`approvals.state_${p.approvalState}`)}</div>}
                     {p.evidenceType === 'RECEIPT' && <div className="text-xs text-slate-400 font-sans">{t('docs.evidenceReceipt')}</div>}
                   </td>
                   <td className="py-2.5 px-3 text-right text-slate-300">
@@ -600,6 +631,14 @@ export function PurchasesClient({
                         </button>
                       )}
                       <button
+                        onClick={() => setTalkOpenId(talkOpenId === p.id ? null : p.id)}
+                        aria-expanded={talkOpenId === p.id}
+                        className={`inline-flex items-center gap-0.5 p-1 hover:bg-slate-800 rounded font-sans text-xs font-bold hover:text-emerald-400 transition-colors ${p.commentCount ? 'text-emerald-300' : 'text-slate-400'}`}
+                        title={t('approvals.rowTitle')}
+                      >
+                        <ChatText className="w-3.5 h-3.5" />{p.commentCount > 0 && p.commentCount}
+                      </button>
+                      <button
                         onClick={() => openEditModal(p)}
                         className="p-1 hover:bg-slate-800 rounded text-slate-400 hover:text-emerald-400 transition-colors"
                         title={t('purchases.edit')}
@@ -616,12 +655,13 @@ export function PurchasesClient({
                     </div>
                   </td>
                 </tr>
-                {bankOpenId === p.id && <tr><td colSpan={7} className="px-3 py-2"><PurchaseBankMatches purchaseId={p.id} onChange={() => refreshBankPaid(p.id)} /></td></tr>}
+                {bankOpenId === p.id && <tr><td colSpan={8} className="px-3 py-2"><PurchaseBankMatches purchaseId={p.id} onChange={() => refreshBankPaid(p.id)} /></td></tr>}
+                {talkOpenId === p.id && <tr><td colSpan={8} className="px-3 py-3"><DocumentTalk companyId={companyId} type="PURCHASE" id={p.id} sum={Number(p.sumWithVat)} onChange={talk => setPurchases(list => list.map(x => x.id === p.id ? { ...x, approvalState: talk.state, commentCount: talk.comments.filter(c => c.kind === 'COMMENT').length } : x))} /></td></tr>}
                 </React.Fragment>
               ))}
               {paginatedPurchases.length === 0 && (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400 font-sans">
+                  <td colSpan={8} className="py-12 text-center text-slate-400 font-sans">
                     {t('purchases.noneFound')}
                   </td>
                 </tr>
@@ -636,10 +676,16 @@ export function PurchasesClient({
           pageSize={pageSize}
           totalItems={filteredAndSorted.length}
           onPageChange={setCurrentPage}
-          onExport={() => downloadCsv('pirkimai', [{header:t('purchases.series'),key:'series'},{header:t('purchases.csvNumber'),key:'number'},{header:t('purchases.date'),key:'purchaseDate'},{header:t('purchases.supplier'),key:'clientName'},{header:t('purchases.companyCode'),key:'clientCode'},{header:t('purchases.exVatCol'),key:'sumWithoutVat'},{header:t('purchases.vatCol'),key:'vat'},{header:t('purchases.incVatCol'),key:'sumWithVat'}], filteredAndSorted)}
+          onExport={format => downloadTable(format, 'pirkimai', exportColumns, filteredAndSorted)}
           onPageSizeChange={(newSize) => { setPageSize(newSize); setCurrentPage(1); }}
         />
       </div>
+
+      <BulkBar rows={filteredAndSorted} pick={pick} sum={formatMoney(lang, pick.picked.reduce((a, p) => a + (Number(p.sumWithVat) || 0), 0))}>
+        <button type="button" onClick={() => downloadTable('xlsx', 'pirkimai', exportColumns, pick.picked)} className={bulkButton}>Excel</button>
+        <button type="button" onClick={() => setBulkCost(true)} className={bulkButton}>{t('bulk.cost')}</button>
+      </BulkBar>
+      {bulkCost && <BulkCostObject companyId={companyId} type="PURCHASE" items={pick.picked.map(p => ({ id: p.id, label: `${p.series ?? ''} ${p.number}`.trim() }))} onClose={() => setBulkCost(false)} />}
 
       {/* Modal: Create / Edit Purchase */}
       {isModalOpen && (

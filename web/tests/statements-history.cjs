@@ -34,7 +34,8 @@ test('balance sheet classifies 33 and 440-442 and never drops a balance', () => 
   const b = computeBalance(net, nameOf);
   assert.equal(b.reserves.sum, 50);
   assert.equal(b.otherShortTerm.sum, 15);
-  assert.equal(b.unclassified.sum, 10); assert.deepEqual(b.unclassified.list.map(l => l.code).sort(), ['3901', '7001']);
+  assert.equal(b.retainedEarningsPrev.sum, 7); // the summary account holds a result not moved yet
+  assert.equal(b.unclassified.sum, 3); assert.deepEqual(b.unclassified.list.map(l => l.code), ['7001']);
   assert.equal(b.totalAssets, 75); assert.equal(b.totalEquityAndLiabilities, 75); assert.equal(b.isBalanced, true);
 });
 

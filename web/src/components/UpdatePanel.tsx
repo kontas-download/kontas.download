@@ -22,7 +22,7 @@ export function UpdatePanel() {
     setStatus(await loadStatus(force));
     setChecking(false);
   };
-  useEffect(() => { void check(false); }, []);
+  useEffect(() => { void Promise.resolve().then(() => check(false)); }, []);
 
   return (
     <section id="updates" aria-labelledby="updates-title" className="rounded-xl border border-slate-800 bg-slate-900 p-6">

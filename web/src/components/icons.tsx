@@ -22,6 +22,7 @@ import {
   CaretLeft as PCaretLeft,
   CaretRight as PCaretRight,
   CaretUpDown as PCaretUpDown,
+  ChatText as PChatText,
   Check as PCheck,
   CheckCircle as PCheckCircle,
   Copy as PCopy,
@@ -92,6 +93,7 @@ export const BookOpen = wrap(PBookOpen);
 export const BookOpenCheck = wrap(PBookOpenText);
 export const Building2 = wrap(PBuildings);
 export const Calendar = wrap(PCalendarBlank);
+export const ChatText = wrap(PChatText);
 export const Check = wrap(PCheck);
 export const CheckCircle2 = wrap(PCheckCircle);
 export const ChevronDown = wrap(PCaretDown);

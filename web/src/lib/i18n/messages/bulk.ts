@@ -1,0 +1,47 @@
+import type { Namespace } from './types';
+
+const rows: [string, string, string, string][] = [
+  ['region', 'Veiksmai su pažymėtomis eilutėmis', 'Действия с отмеченными строками', 'Actions for the ticked rows'],
+  ['pickPage', 'Pažymėti visas puslapio eilutes', 'Отметить все строки страницы', 'Tick all rows on this page'],
+  ['pickRow', 'Pažymėti {doc}', 'Отметить {doc}', 'Tick {doc}'],
+  ['picked', 'Pažymėta: {count}', 'Отмечено: {count}', 'Ticked: {count}'],
+  ['pickAll', 'Pažymėti visas rastas ({count})', 'Отметить все найденные ({count})', 'Tick all found ({count})'],
+  ['clear', 'Atžymėti', 'Снять отметки', 'Untick'],
+  ['skipped', 'Praleidžiama: {count}.', 'Пропускается: {count}.', 'Skipped: {count}.'],
+  ['progress', 'Atlikta {done} iš {total}', 'Выполнено {done} из {total}', '{done} of {total} done'],
+  ['result', 'Pavyko: {ok}. Nepavyko: {failed}.', 'Получилось: {ok}. Не получилось: {failed}.', 'Succeeded: {ok}. Failed: {failed}.'],
+  ['left', 'Sustabdyta. Nepradėta: {count}.', 'Остановлено. Не начато: {count}.', 'Stopped. Not started: {count}.'],
+  ['stop', 'Stabdyti', 'Остановить', 'Stop'],
+  ['email', 'Išsiųsti sąskaitas el. paštu', 'Отправить счета по эл. почте', 'Email the invoices'],
+  ['emailDo', 'Siųsti', 'Отправить', 'Send'],
+  ['emailHint', 'Kiekvienas pirkėjas gaus atskirą laišką su savo sąskaitos PDF. Jau siųstos sąskaitos nepažymėtos: pažymėkite, jei norite siųsti dar kartą.', 'Каждый покупатель получит отдельное письмо с PDF своего счёта. Уже отправленные счета не отмечены: отметьте, если хотите отправить ещё раз.', 'Each buyer gets a separate letter with the PDF of their invoice. Invoices already sent are not ticked: tick them to send again.'],
+  ['emailNoSmtp', 'Įmonės el. paštas nenustatytas, todėl siųsti negalima.', 'Почта компании не настроена, поэтому отправить нельзя.', 'The company email is not set up, so nothing can be sent.'],
+  ['emailTo', '{doc}: gavėjo el. paštas', '{doc}: эл. почта получателя', '{doc}: recipient email'],
+  ['emailMissing', 'El. paštas nenurodytas', 'Эл. почта не указана', 'No email address'],
+  ['emailSent', 'Jau siųsta {date}, {to}', 'Уже отправлено {date}, {to}', 'Already sent {date}, {to}'],
+  ['emailUncertain', 'Siųsta {date}, {to}, bet pašto serveris nepatvirtino. Prieš siųsdami dar kartą patikrinkite paštą.', 'Отправлялось {date}, {to}, но почтовый сервер не подтвердил. Проверьте почту, прежде чем отправлять снова.', 'Sent {date}, {to}, but the mail server did not confirm it. Check the mailbox before sending again.'],
+  ['emailPreview', 'Laiško pavyzdys ({doc})', 'Пример письма ({doc})', 'Sample letter ({doc})'],
+  ['pdf', 'PDF viename ZIP', 'PDF одним ZIP', 'PDFs in one ZIP'],
+  ['pdfBusy', 'Ruošiama…', 'Готовится…', 'Preparing…'],
+  ['paid', 'Apmokėta grynaisiais', 'Оплачено наличными', 'Paid in cash'],
+  ['paidDo', 'Pažymėti apmokėtomis', 'Отметить оплаченными', 'Mark as paid'],
+  ['paidDate', 'Pinigų gavimo data', 'Дата получения денег', 'Date the money was received'],
+  ['paidHint', 'Visas kiekvienos sąskaitos likutis bus įrašytas kaip gautas GRYNAISIAIS į kasą. Jei klientas mokėjo pavedimu, nežymėkite: susiekite mokėjimą puslapyje „Bankas“.', 'Весь остаток каждого счёта будет записан как полученный НАЛИЧНЫМИ в кассу. Если клиент платил переводом, не отмечайте: свяжите платёж на странице «Банк».', 'The whole balance of each invoice will be recorded as CASH received at the till. If the customer paid by transfer, do not mark it: link the payment on the Bank page.'],
+  ['paidSkipped', 'Jos jau apmokėtos arba yra kreditiniai ar debetiniai dokumentai.', 'Они уже оплачены или это кредитовые либо дебетовые документы.', 'They are already paid, or they are credit or debit notes.'],
+  ['unpaid', 'Atšaukti apmokėjimą', 'Отменить оплату', 'Undo payment'],
+  ['unpaidHint', 'Ranka įvesti atsiskaitymai ir jų įrašai didžiojoje knygoje bus pašalinti, sąskaitos vėl taps neapmokėtos.', 'Введённые вручную расчёты и их записи в главной книге будут удалены, счета снова станут неоплаченными.', 'Settlements entered by hand and their ledger entries will be removed, and the invoices become unpaid again.'],
+  ['unpaidSkipped', 'Jos neturi ranka įvesto atsiskaitymo arba apmokėtos per banką: banko mokėjimas atsiejamas puslapyje „Bankas“.', 'У них нет введённого вручную расчёта или они оплачены через банк: банковский платёж отвязывается на странице «Банк».', 'They have no settlement entered by hand, or were paid through the bank: a bank payment is unlinked on the Bank page.'],
+  ['cost', 'Priskirti kaštų objektą', 'Назначить объект затрат', 'Assign a cost object'],
+  ['costDo', 'Priskirti', 'Назначить', 'Assign'],
+  ['costPick', 'Projektas, padalinys ar kitas objektas', 'Проект, отдел или другой объект', 'Project, department or other object'],
+  ['costClear', 'Be objekto (pašalinti priskyrimą)', 'Без объекта (убрать назначение)', 'No object (remove the assignment)'],
+  ['costHint', 'Jei dokumentas jau priskirtas kitam objektui, priskyrimas bus pakeistas.', 'Если документ уже назначен другому объекту, назначение будет заменено.', 'If a document already belongs to another object, it will be moved.'],
+  ['costNone', 'Kaštų objektų dar nėra. Sukurkite juos puslapyje:', 'Объектов затрат пока нет. Создайте их на странице:', 'There are no cost objects yet. Create them on the page:'],
+  ['approve', 'Patvirtinti pažymėtus', 'Согласовать отмеченные', 'Approve ticked'],
+  ['approveDo', 'Patvirtinti', 'Согласовать', 'Approve'],
+  ['approveHint', 'Patikrinkite sąrašą: kiekvienas dokumentas bus patvirtintas jūsų vardu. Atmesti galima tik po vieną, nes reikia nurodyti priežastį.', 'Проверьте список: каждый документ будет согласован от вашего имени. Отклонить можно только по одному, потому что нужна причина.', 'Check the list: each document will be approved in your name. Rejecting is done one at a time, because a reason is needed.'],
+];
+
+const build = (i: 1 | 2 | 3) => Object.fromEntries(rows.map(r => [r[0], r[i]]));
+const bulk: Namespace = { lt: build(1), ru: build(2), en: build(3) };
+export default bulk;

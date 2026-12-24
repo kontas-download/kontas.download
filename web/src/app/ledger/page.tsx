@@ -13,20 +13,18 @@ export default async function LedgerPage() {
   const db = getDb();
   const companyId = await getActiveCompanyId();
 
+  // All entries: search, totals and exports of the page work over the whole ledger, and a part of it would give wrong sums.
   const entries = db.prepare(`
-    SELECT * FROM GeneralEntry
+    SELECT id, date, docNumber, debitAccount, creditAccount, amount, clientName, description, sourceType, sourceId FROM GeneralEntry
     WHERE companyId = ?
     ORDER BY date DESC, id DESC
-    LIMIT 1000
   `).all(companyId) as any[];
 
-  const totalCount = db.prepare('SELECT COUNT(*) as cnt FROM GeneralEntry WHERE companyId = ?').get(companyId) as { cnt: number };
   const accounts = db.prepare('SELECT id, code, name FROM ChartOfAccount ORDER BY code ASC').all() as any[];
 
   return (
     <LedgerClient 
       initialEntries={entries} 
-      totalCount={totalCount?.cnt || 0}
       accountsList={accounts}
       suggest={suggestions(db, companyId, ['clients', 'entryDescriptions'])}
     />

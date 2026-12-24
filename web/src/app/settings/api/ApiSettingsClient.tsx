@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { RecognitionSettingsSection } from '@/components/RecognitionSettingsSection';
 import { BankSyncSettingsSection } from '@/components/BankSyncSettingsSection';
+import { ImasSettingsSection } from '@/components/ImasSettingsSection';
 import { RECOGNITION_VENDOR } from '@/lib/recognition/models';
 
 interface Credential { provider: string; username: string; hasSecret: boolean; environment: 'TEST' | 'PRODUCTION'; status: 'NOT_CONNECTED' | 'CONFIGURED' | 'CONNECTED'; lastCheckedAt: string | null; lastError: string | null }
@@ -20,6 +21,17 @@ function CredentialCard({ provider, titleKey, introKey, userKey, initial }: { pr
   const [environment, setEnvironment] = useState(initial.environment);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+
+  async function check() {
+    setBusy(true); setMessage(null);
+    try {
+      const res = await fetch(`/api/settings/api/${provider}/check`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || t('common.error'));
+      setCred(data);
+      setMessage(data.lastError ? { kind: 'error', text: t('api.checkFailed', { error: data.lastError }) } : { kind: 'ok', text: t('api.checkOk') });
+    } catch (error) { setMessage({ kind: 'error', text: error instanceof Error ? error.message : t('common.error') }); } finally { setBusy(false); }
+  }
 
   async function send(method: 'PUT' | 'DELETE', body?: object, done?: string) {
     setBusy(true); setMessage(null);
@@ -55,10 +67,11 @@ function CredentialCard({ provider, titleKey, introKey, userKey, initial }: { pr
           </select>
         </label>
       </fieldset>
-      {cred.lastCheckedAt && <p className="text-xs text-slate-500">{t('api.lastChecked', { at: cred.lastCheckedAt })}</p>}
+      {cred.lastCheckedAt && <p className="text-xs text-slate-500">{t('api.lastChecked', { at: cred.lastCheckedAt.slice(0, 16).replace('T', ' ') + ' UTC' })}</p>}
       {cred.lastError && <p className="text-xs text-rose-300">{t('api.lastError', { error: cred.lastError })}</p>}
       <div className="flex flex-wrap gap-3">
         <button disabled={busy} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{busy ? t('api.saving') : t('api.save')}</button>
+        {cred.hasSecret && cred.environment === 'PRODUCTION' && <button type="button" disabled={busy} onClick={() => void check()} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 disabled:opacity-50 transition-colors">{t('api.check')}</button>}
         {(cred.username || cred.hasSecret) && <button type="button" disabled={busy} onClick={() => void send('DELETE', undefined, t('api.removed'))} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-rose-300 hover:bg-slate-800 disabled:opacity-40 transition-colors">{t('api.remove')}</button>}
       </div>
     </form>
@@ -125,6 +138,7 @@ export function ApiSettingsClient() {
       <RecognitionSettingsSection hideTitle />
     </section>
     <CredentialCard provider="VMI_EDS" titleKey="api.vmiTitle" introKey="api.vmiIntro" userKey="api.vmiUsername" initial={cred('VMI_EDS')} />
+    <section className={card} aria-label={t('imas.title')}><ImasSettingsSection /></section>
     <CredentialCard provider="SODRA_EDAS" titleKey="api.sodraTitle" introKey="api.sodraIntro" userKey="api.sodraUsername" initial={cred('SODRA_EDAS')} />
     <Placeholder titleKey="api.rcTitle" bodyKey="api.rcBody" />
     <section className={card} aria-label={t('api.bankTitle')}>

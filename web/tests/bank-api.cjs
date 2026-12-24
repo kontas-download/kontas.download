@@ -250,11 +250,11 @@ const names = require('../src/lib/bank-sync/counterparty.ts');
 const CARD = 'PIRKINYS 535550******0000 2026.11.16 59.98 EUR (449286) ';
 test('counterparty from card and fee details', () => {
   const of = (d, sum = -1) => names.counterpartyFromDetails(d, sum, 'Swedbank');
-  for (const [rest, want] of [['IKEA STORE 02182 VILNIUS', 'IKEA STORE'], ['viada.lt 14302 Vilnius', 'viada.lt'], ['UAB KESKO SENUKAI LITH 06231 VILNIUS', 'UAB KESKO SENUKAI LITH'], ['KESKO SENUKAI LITHUANI 000 VILNIUS', 'KESKO SENUKAI LITHUANI'],
-    ['GOOGLE*WORKSPACE BUGZA D02 R296 CC GOOGLE.COM', 'GOOGLE*WORKSPACE BUGZA'], ['GOOGLE*YOUTUBE D02R296 DUBLIN', 'GOOGLE*YOUTUBE'], ['GOOGLE *CLOUD BVPDLR D02 R296 8888888888', 'GOOGLE *CLOUD BVPDLR'], ['Google CLOUD TNzK93 2 Dublin', 'Google CLOUD TNzK93'],
-    ['Google Play 94043 Mountain View', 'Google Play'], ['DEEPSEERWEA 0000000000 18658850911', 'DEEPSEERWEA'], ['REGISTRUCENTRAS.LT/SAV 08106 VILNIUS', 'REGISTRUCENTRAS.LT/SAV'], ['RIMI 24 02182 VILNIUS', 'RIMI 24'], ['SHOP', 'SHOP']]) assert.equal(of(CARD + rest), want);
-  assert.equal(of('PIRKINYS 535550******0000 2026.09.22 12.89 USD VALIUTOS KURSAS 1.146797, VALIUTOS KEITIMO MOK 0.28 EUR (468015) POLLINATIONS 10145 TALLINN'), 'POLLINATIONS');
-  assert.equal(of('GRĄŽINIMAS 535550******0000 2026.09.24 25.00 EUR (357953) Google CLOUD TNzK93 2 Dublin', 25), 'Google CLOUD TNzK93');
+  for (const [rest, want] of [['NAMAI STORE 02182 VILNIUS', 'NAMAI STORE'], ['degalai.lt 14302 Vilnius', 'degalai.lt'], ['UAB STATYBOS PREKES LITH 06231 VILNIUS', 'UAB STATYBOS PREKES LITH'], ['STATYBOS PREKES LITHUANI 000 VILNIUS', 'STATYBOS PREKES LITHUANI'],
+    ['TIEKEJAS*WORKSPACE PAVYZ D02 R296 CC TIEKEJAS.COM', 'TIEKEJAS*WORKSPACE PAVYZ'], ['TIEKEJAS*VIDEO D02R296 DUBLIN', 'TIEKEJAS*VIDEO'], ['TIEKEJAS *CLOUD ABCDEF D02 R296 8888888888', 'TIEKEJAS *CLOUD ABCDEF'], ['Tiekejas CLOUD ABcD12 2 Dublin', 'Tiekejas CLOUD ABcD12'],
+    ['Tiekejas Play 94043 Mountain View', 'Tiekejas Play'], ['PASLAUGERWEA 0000000000 18658850911', 'PASLAUGERWEA'], ['REGISTRAS.LT/SAV 08106 VILNIUS', 'REGISTRAS.LT/SAV'], ['RIMI 24 02182 VILNIUS', 'RIMI 24'], ['SHOP', 'SHOP']]) assert.equal(of(CARD + rest), want);
+  assert.equal(of('PIRKINYS 535550******0000 2026.09.22 12.89 USD VALIUTOS KURSAS 1.146797, VALIUTOS KEITIMO MOK 0.28 EUR (468015) PAVYZDYS 10145 TALLINN'), 'PAVYZDYS');
+  assert.equal(of('GRĄŽINIMAS 535550******0000 2026.09.24 25.00 EUR (357953) Tiekejas CLOUD ABcD12 2 Dublin', 25), 'Tiekejas CLOUD ABcD12');
   for (const fee of ['Minimalus kasdienių paslaugų mokestis 2026.11', 'Kortelės mėnesinis administravimo mokestis 535550******0000', '3 SIBV grupinio mokėjimo mokestis jurid. 2026-09-21', 'Įkainis už VMP banko viduje']) assert.equal(of(fee), 'Swedbank');
   assert.equal(of('Mėnesinis mokestis už paslaugas', 160), '', 'incoming money is never a bank fee');
   assert.equal(of('Grynieji pinigai'), '');
@@ -263,16 +263,16 @@ test('counterparty from card and fee details', () => {
 test('sync fills missing names only, and the one-time repair changes nothing but the name', async () => {
   reset();
   const id = await connect(1, mockFetch());
-  const pages = () => mockFetch({ txPages: [{ transactions: [tx({ ref: 'n1', amount: '59.98', dir: 'DBIT', date: '2026-11-18', info: [CARD + 'IKEA STORE 02182 VILNIUS'] }), tx({ ref: 'n2', amount: '7.00', dir: 'DBIT', date: '2026-11-18', creditor: 'UAB Tikra', info: ['Mokestis 5'] })], continuation_key: null }] });
+  const pages = () => mockFetch({ txPages: [{ transactions: [tx({ ref: 'n1', amount: '59.98', dir: 'DBIT', date: '2026-11-18', info: [CARD + 'NAMAI STORE 02182 VILNIUS'] }), tx({ ref: 'n2', amount: '7.00', dir: 'DBIT', date: '2026-11-18', creditor: 'UAB Tikra', info: ['Mokestis 5'] })], continuation_key: null }] });
   await bankApi.syncAccount(db, 1, id, { fetch: pages(), now: NOW });
   const list = () => db.prepare('SELECT clientName FROM BankTransaction ORDER BY id').all().map(r => r.clientName);
-  assert.deepEqual(list(), ['IKEA STORE', 'UAB Tikra']);
+  assert.deepEqual(list(), ['NAMAI STORE', 'UAB Tikra']);
   const snapshot = () => JSON.stringify([db.prepare('SELECT id,date,sum,number,notes,importHash FROM BankTransaction ORDER BY id').all(), db.prepare("SELECT date,debitAccount,creditAccount,amount,sourceId FROM GeneralEntry WHERE sourceType='BANK' ORDER BY sourceId").all()]);
   const before = snapshot();
   db.prepare("UPDATE BankTransaction SET clientName=NULL WHERE notes LIKE 'PIRKINYS%'").run();
   db.prepare("DELETE FROM AppMigration WHERE version='2026-12-bank-sync-names'").run();
   names.migrateBankSyncNames(db);
-  assert.deepEqual(list(), ['IKEA STORE', 'UAB Tikra']);
+  assert.deepEqual(list(), ['NAMAI STORE', 'UAB Tikra']);
   assert.equal(snapshot(), before);
   assert.equal((await bankApi.syncAccount(db, 1, id, { fetch: pages(), now: NOW })).inserted, 0);
 });

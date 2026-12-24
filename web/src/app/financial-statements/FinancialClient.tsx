@@ -1,5 +1,7 @@
 'use client';
+import { ExcelButton } from '@/components/ExcelButton';
 
+import Link from 'next/link';
 import { formatMoney } from '@/lib/i18n/translate';
 import React, { useState, useMemo } from 'react';
 import { 
@@ -16,6 +18,8 @@ import {
 import { useI18n } from '@/lib/i18n/client';
 import { LOCALES } from '@/lib/i18n/config';
 import { computePnl, computeBalance, balanceNet } from '@/lib/financial-statements-calc';
+import { balanceRows, pnlRows } from '@/lib/statement-rows';
+import { isClosingEntry, isResultTransfer } from '@/lib/year-close-sql';
 
 interface Entry {
   id: number;
@@ -24,6 +28,7 @@ interface Entry {
   creditAccount: string;
   amount: number;
   description: string | null;
+  sourceType?: string | null;
 }
 
 interface AccountInfo {
@@ -80,9 +85,13 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
 
   const nameOf = (code: string) => accountMap.get(code) || t('statements.accountFallback', { code });
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const pnlData = useMemo(() => computePnl(filteredEntries, nameOf, selectedYear), [filteredEntries, selectedYear, accountMap, t]);
+  // The year-end closing entries move income and expenses to the result: the income statement shows the year without them.
+  const pnlData = useMemo(() => computePnl(filteredEntries.filter(e => !isClosingEntry(e.sourceType) && !isResultTransfer(e.debitAccount, e.creditAccount)), nameOf, selectedYear), [filteredEntries, selectedYear, accountMap, t]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const balanceData = useMemo(() => computeBalance(balanceNet(cumulativeEntries), nameOf), [cumulativeEntries, accountMap, t]);
+
+  // Retained earnings: the result accounts of class 34 and the income and expenses not closed yet.
+  const retained = balanceData.retainedEarningsPrev.sum + balanceData.cumulativeNetProfit;
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto space-y-6">
@@ -94,10 +103,13 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
             <span>{t('statements.title')}</span>
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            {t('statements.subtitle')}
+            {t('statements.subtitle')} <Link href="/annual-statements" className="text-emerald-400 hover:underline">{t('annual.title')}</Link>
           </p>
         </div>
 
+        <ExcelButton file="finansines_ataskaitos" disabled={!entries.length} className="sm:ml-auto" sheets={() => ([['reportPnl', pnlRows(pnlData, t)], ['reportBalance', balanceRows(balanceData, t)]] as const).map(([name, rows]) => ({ name: t(`statements.${name}`), rows,
+          title: [t(`statements.${name}`), `${companyName} (${companyCode})`, selectedYear === 'ALL' ? t('statements.wholePeriod') : t('statements.asOf', { date: `${selectedYear}-12-31` })],
+          columns: [{ header: t('statements.colNo'), key: 'no' }, { header: t('statements.colItems'), key: 'item' }, { header: t('statements.colAccounts'), key: 'account' }, { header: t('statements.colAmount'), key: 'amount', money: true }] }))} />
         <button
           onClick={() => window.print()}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-semibold no-print self-start transition-colors"
@@ -205,6 +217,17 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                   </tr>
                 ))}
 
+                {pnlData.otherRevenue.list.length > 0 && (
+                  <tr className="text-slate-300">
+                    <td></td>
+                    <td className="py-2 px-3">{t('statements.pnlOtherIncome')}</td>
+                    <td className="py-2 px-3 text-center font-mono text-xs text-slate-400 no-print">{pnlData.otherRevenue.list.map(i => i.code).join(', ')}</td>
+                    <td className="py-2 px-4 text-right font-mono text-emerald-400">
+                      {pnlData.otherRevenue.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </td>
+                  </tr>
+                )}
+
                 {/* II. Pardavimo savikaina */}
                 <tr className="hover:bg-slate-800/30 transition-colors font-medium">
                   <td className="py-2 px-3 text-center text-slate-400">II.</td>
@@ -284,6 +307,16 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                         ({pnlData.payrollExpenses.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
                       </td>
                     </tr>
+                    {([['pnlSelling', pnlData.sellingExpenses], ['pnlOtherExpenses', pnlData.otherExpenses]] as const).filter(([, group]) => group.list.length > 0).map(([key, group]) => (
+                      <tr key={key} className="bg-slate-950/40 text-xs text-slate-300">
+                        <td></td>
+                        <td className="py-1 px-6 font-semibold">{t(`statements.${key}`)}</td>
+                        <td className="py-1 px-3 text-center font-mono no-print">{group.list.map(i => i.code).join(', ')}</td>
+                        <td className="py-1 px-4 text-right font-mono text-rose-300">
+                          ({group.sum.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
+                        </td>
+                      </tr>
+                    ))}
                   </>
                 )}
 
@@ -321,10 +354,10 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                 <tr className="hover:bg-slate-800/30 transition-colors">
                   <td className="py-2 px-3 text-center text-slate-400">VIII.</td>
                   <td className="py-2 px-3 text-slate-300">
-                    {t('statements.pnlTax', { rate: `${+(pnlData.taxRate * 100).toFixed(2)}%` })}
-                    <div className="text-xs text-amber-400/80 no-print">{t('statements.pnlTaxNote')}</div>
+                    {pnlData.taxPosted ? t('statements.pnlTaxPosted') : t('statements.pnlTax', { rate: `${+(pnlData.taxRate * 100).toFixed(2)}%` })}
+                    {!pnlData.taxPosted && <div className="text-xs text-amber-400/80 no-print">{t('statements.pnlTaxNote')}</div>}
                   </td>
-                  <td className="py-2 px-3 text-center font-mono text-xs text-slate-400 no-print">651</td>
+                  <td className="py-2 px-3 text-center font-mono text-xs text-slate-400 no-print">69x</td>
                   <td className="py-2 px-4 text-right font-mono text-rose-400">
                     ({pnlData.estimatedTax.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })})
                   </td>
@@ -500,8 +533,8 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
                     <td></td>
                     <td className="py-1.5 px-6 font-medium">{t('statements.bsRetained')}</td>
                     <td className="py-1.5 px-3 text-center font-mono text-xs text-slate-400 no-print">34, 5-6</td>
-                    <td className={`py-1.5 px-4 text-right font-mono font-bold ${balanceData.cumulativeNetProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                      {balanceData.cumulativeNetProfit.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    <td className={`py-1.5 px-4 text-right font-mono font-bold ${retained >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      {retained.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </td>
                   </tr>
 

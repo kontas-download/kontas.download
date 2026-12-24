@@ -56,7 +56,7 @@ export function MailClient({ clients, templates: initialTemplates, messages, smt
   const payload = () => ({ clientIds: [...selected], addresses, subject, body, templateId: templateId || null });
   const fail = (err: unknown) => setNotice({ ok: false, text: err instanceof Error ? err.message : t('mail.failed') });
 
-  const useTemplate = (id: string) => {
+  const applyTemplate = (id: string) => {
     setTemplateId(id);
     const tpl = templates.find(x => String(x.id) === id);
     if (tpl) { setSubject(tpl.subject); setBody(tpl.body); }
@@ -148,7 +148,7 @@ export function MailClient({ clients, templates: initialTemplates, messages, smt
           </section>
 
           <section className={`${card} space-y-3`} aria-label={t('mail.tabCompose')}>
-            <div><label className={label} htmlFor="m-template">{t('mail.template')}</label><select id="m-template" className={input} value={templateId} onChange={e => useTemplate(e.target.value)}><option value="">{t('mail.templateNone')}</option>{templates.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
+            <div><label className={label} htmlFor="m-template">{t('mail.template')}</label><select id="m-template" className={input} value={templateId} onChange={e => applyTemplate(e.target.value)}><option value="">{t('mail.templateNone')}</option>{templates.map(x => <option key={x.id} value={x.id}>{x.name}</option>)}</select></div>
             <div><label className={label} htmlFor="m-subject">{t('mail.subject')}</label><input id="m-subject" className={input} maxLength={200} value={subject} onChange={e => { setSubject(e.target.value); setPreview(null); }} /></div>
             <div><label className={label} htmlFor="m-body">{t('mail.body')}</label><textarea id="m-body" ref={bodyRef} rows={10} className={input} maxLength={20000} value={body} onChange={e => { setBody(e.target.value); setPreview(null); }} /></div>
             <div className="flex flex-wrap items-center gap-1.5 text-xs"><span className="text-slate-500">{t('mail.placeholders')}</span>{PLACEHOLDERS.map(p => <button key={p} type="button" onClick={() => insert(p)} title={`{${p}}`} className="rounded-full border border-slate-700 px-2 py-0.5 text-slate-300 hover:border-emerald-600 hover:text-emerald-300">{t(`mail.ph_${p}`)}</button>)}</div>
@@ -182,7 +182,7 @@ export function MailClient({ clients, templates: initialTemplates, messages, smt
                 <li key={x.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
                   <div className="min-w-0"><div className="font-semibold text-white">{x.name}</div><div className="text-sm text-slate-300">{x.subject}</div><div className="mt-1 line-clamp-2 whitespace-pre-wrap text-xs text-slate-500">{x.body}</div></div>
                   <div className="flex shrink-0 gap-2">
-                    <button type="button" className={secondary} onClick={() => { useTemplate(String(x.id)); setTab('compose'); }}><Mail className="w-4 h-4" aria-hidden />{t('mail.use')}</button>
+                    <button type="button" className={secondary} onClick={() => { applyTemplate(String(x.id)); setTab('compose'); }}><Mail className="w-4 h-4" aria-hidden />{t('mail.use')}</button>
                     <button type="button" className={secondary} onClick={() => setEditing({ id: x.id, name: x.name, subject: x.subject, body: x.body })} aria-label={t('mail.edit')}><Edit3 className="w-4 h-4" aria-hidden /></button>
                     <button type="button" className="inline-flex items-center rounded-lg border border-rose-800 px-3 py-2 text-rose-300 hover:bg-rose-950/40" onClick={() => removeTemplate(x)} aria-label={t('mail.delete')}><Trash2 className="w-4 h-4" aria-hidden /></button>
                   </div>

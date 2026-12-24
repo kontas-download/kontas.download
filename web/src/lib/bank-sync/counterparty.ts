@@ -1,7 +1,7 @@
 import type Database from 'better-sqlite3';
 
 // Banks send no counterparty for card payments and for their own fees; the name is then only in the payment details.
-// Card line:  PIRKINYS 535550******0000 2026.11.16 59.98 EUR (449286) IKEA STORE 02182 VILNIUS  ->  IKEA STORE
+// Card line:  PIRKINYS 535550******0000 2026.11.16 59.98 EUR (449286) NAMAI STORE 02182 VILNIUS  ->  NAMAI STORE
 const CARD = /^(?:PIRKINYS|GRĄŽINIMAS)\s.*?\(\d{4,8}\)\s+(.+)$/iu;
 // merchant, then a postcode (digits or the Irish "D02 R296") and the city or a phone number
 const PLACE = /^(.+)\s+(?:[A-Z]\d{2}\s?[A-Z]\d{3}|\d{1,10})\s+\S.*$/u;

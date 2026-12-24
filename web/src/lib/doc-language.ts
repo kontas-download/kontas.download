@@ -9,7 +9,7 @@ export const isDocLang = (value: unknown): value is DocLang => typeof value === 
 export const resolveDocLang = (...candidates: unknown[]): DocLang => candidates.find(isDocLang) ?? DEFAULT_DOC_LANG;
 
 export interface DocTexts {
-  creditPrefix: string; titleSvs: string; titleVat: string; titleNoVat: string;
+  creditPrefix: string; debitPrefix: string; titleSvs: string; titleVat: string; titleNoVat: string;
   number: string; issueDate: string; corrects: string; reason: string;
   seller: string; buyer: string; companyCode: string; vatCode: string; currency: string;
   colNo: string; colItem: string; colQty: string; colPriceNet: string; colPrice: string; colVatPct: string; colSumVat: string; colSum: string;
@@ -17,10 +17,12 @@ export interface DocTexts {
   dueDate: string; iban: string; bank: string; swift: string;
   invoiceWord: string; greeting: string; sendingInvoice: string; amount: string; payBy: string; regards: string;
   reminderSubject: string; reminderBody: string; reminderDue: string; reminderAttached: string;
+  titleQuote: string; titleOrder: string; titleProforma: string; validUntil: string; proformaNote: string; offerNote: string;
+  quoteWord: string; orderWord: string; proformaWord: string; sendingDoc: string;
 }
 
 const lt: DocTexts = {
-  creditPrefix: 'KREDITINĖ ', titleSvs: 'SUPAPRASTINTA PVM SĄSKAITA FAKTŪRA', titleVat: 'PVM SĄSKAITA FAKTŪRA', titleNoVat: 'SĄSKAITA FAKTŪRA',
+  creditPrefix: 'KREDITINĖ ', debitPrefix: 'DEBETINĖ ', titleSvs: 'SUPAPRASTINTA PVM SĄSKAITA FAKTŪRA', titleVat: 'PVM SĄSKAITA FAKTŪRA', titleNoVat: 'SĄSKAITA FAKTŪRA',
   number: 'Nr.', issueDate: 'Išrašymo data', corrects: 'Koreguojama sąskaita', reason: 'Priežastis',
   seller: 'PARDAVĖJAS', buyer: 'PIRKĖJAS', companyCode: 'Įmonės kodas', vatCode: 'PVM kodas', currency: 'Valiuta',
   colNo: 'Nr.', colItem: 'Prekė / Paslauga', colQty: 'Kiekis', colPriceNet: 'Kaina be PVM', colPrice: 'Kaina', colVatPct: 'PVM %', colSumVat: 'Suma su PVM', colSum: 'Suma',
@@ -30,9 +32,12 @@ const lt: DocTexts = {
   dueDate: 'Apmokėti iki', iban: 'IBAN', bank: 'Bankas', swift: 'SWIFT',
   invoiceWord: 'Sąskaita faktūra', greeting: 'Laba diena,', sendingInvoice: 'Siunčiame sąskaitą faktūrą {number}.', amount: 'Suma', payBy: 'Apmokėti iki', regards: 'Pagarbiai,',
   reminderSubject: 'Priminimas apie neapmokėtą sąskaitą {number}', reminderBody: 'primename, kad sąskaita faktūra {number} ({date}) nėra pilnai apmokėta. Neapmokėta suma: {balance} {currency}.', reminderDue: 'Apmokėjimo terminas buvo {date}.', reminderAttached: 'Sąskaitą pridedame. Jei apmokėjote, prašome šio laiško nepaisyti.',
+  titleQuote: 'KOMERCINIS PASIŪLYMAS', titleOrder: 'UŽSAKYMAS', titleProforma: 'IŠANKSTINĖ SĄSKAITA', validUntil: 'Galioja iki',
+  proformaNote: 'Išankstinė sąskaita nėra PVM sąskaita faktūra.', offerNote: 'Šis dokumentas nėra sąskaita faktūra.',
+  quoteWord: 'Komercinis pasiūlymas', orderWord: 'Užsakymas', proformaWord: 'Išankstinė sąskaita', sendingDoc: 'Siunčiame dokumentą: {title} {number}.',
 };
 const ru: DocTexts = {
-  creditPrefix: 'КРЕДИТОВЫЙ ', titleSvs: 'УПРОЩЁННЫЙ СЧЁТ-ФАКТУРА PVM', titleVat: 'СЧЁТ-ФАКТУРА PVM', titleNoVat: 'СЧЁТ-ФАКТУРА',
+  creditPrefix: 'КРЕДИТОВЫЙ ', debitPrefix: 'ДЕБЕТОВЫЙ ', titleSvs: 'УПРОЩЁННЫЙ СЧЁТ-ФАКТУРА PVM', titleVat: 'СЧЁТ-ФАКТУРА PVM', titleNoVat: 'СЧЁТ-ФАКТУРА',
   number: '№', issueDate: 'Дата выписки', corrects: 'Корректируемый счёт', reason: 'Причина',
   seller: 'ПРОДАВЕЦ', buyer: 'ПОКУПАТЕЛЬ', companyCode: 'Код компании', vatCode: 'Код PVM', currency: 'Валюта',
   colNo: '№', colItem: 'Товар / Услуга', colQty: 'Кол-во', colPriceNet: 'Цена без PVM', colPrice: 'Цена', colVatPct: 'PVM %', colSumVat: 'Сумма с PVM', colSum: 'Сумма',
@@ -42,9 +47,12 @@ const ru: DocTexts = {
   dueDate: 'Оплатить до', iban: 'IBAN', bank: 'Банк', swift: 'SWIFT',
   invoiceWord: 'Счёт-фактура', greeting: 'Добрый день,', sendingInvoice: 'Направляем счёт-фактуру {number}.', amount: 'Сумма', payBy: 'Оплатить до', regards: 'С уважением,',
   reminderSubject: 'Напоминание о неоплаченном счёте {number}', reminderBody: 'напоминаем, что счёт-фактура {number} ({date}) оплачена не полностью. Неоплаченная сумма: {balance} {currency}.', reminderDue: 'Срок оплаты был {date}.', reminderAttached: 'Счёт прилагаем. Если вы уже оплатили, просим не учитывать это письмо.',
+  titleQuote: 'КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ', titleOrder: 'ЗАКАЗ', titleProforma: 'СЧЁТ НА ПРЕДОПЛАТУ', validUntil: 'Действительно до',
+  proformaNote: 'Счёт на предоплату не является счётом-фактурой PVM.', offerNote: 'Этот документ не является счётом-фактурой.',
+  quoteWord: 'Коммерческое предложение', orderWord: 'Заказ', proformaWord: 'Счёт на предоплату', sendingDoc: 'Направляем документ: {title} {number}.',
 };
 const en: DocTexts = {
-  creditPrefix: 'CREDIT ', titleSvs: 'SIMPLIFIED VAT INVOICE', titleVat: 'VAT INVOICE', titleNoVat: 'INVOICE',
+  creditPrefix: 'CREDIT ', debitPrefix: 'DEBIT ', titleSvs: 'SIMPLIFIED VAT INVOICE', titleVat: 'VAT INVOICE', titleNoVat: 'INVOICE',
   number: 'No.', issueDate: 'Issue date', corrects: 'Corrected invoice', reason: 'Reason',
   seller: 'SELLER', buyer: 'BUYER', companyCode: 'Company code', vatCode: 'VAT code', currency: 'Currency',
   colNo: 'No.', colItem: 'Goods / Services', colQty: 'Qty', colPriceNet: 'Price excl. VAT', colPrice: 'Price', colVatPct: 'VAT %', colSumVat: 'Amount incl. VAT', colSum: 'Amount',
@@ -54,6 +62,9 @@ const en: DocTexts = {
   dueDate: 'Pay by', iban: 'IBAN', bank: 'Bank', swift: 'SWIFT',
   invoiceWord: 'Invoice', greeting: 'Hello,', sendingInvoice: 'Please find attached invoice {number}.', amount: 'Amount', payBy: 'Pay by', regards: 'Kind regards,',
   reminderSubject: 'Reminder: unpaid invoice {number}', reminderBody: 'this is a reminder that invoice {number} ({date}) has not been paid in full. Outstanding amount: {balance} {currency}.', reminderDue: 'The payment due date was {date}.', reminderAttached: 'The invoice is attached. If you have already paid, please disregard this message.',
+  titleQuote: 'QUOTATION', titleOrder: 'SALES ORDER', titleProforma: 'PRO FORMA INVOICE', validUntil: 'Valid until',
+  proformaNote: 'A pro forma invoice is not a VAT invoice.', offerNote: 'This document is not an invoice.',
+  quoteWord: 'Quotation', orderWord: 'Sales order', proformaWord: 'Pro forma invoice', sendingDoc: 'Please find attached: {title} {number}.',
 };
 const TEXTS: Record<DocLang, DocTexts> = { lt, ru, en };
 
@@ -70,6 +81,11 @@ const compact = (lines: string[]) => lines.filter((line, i, all) => line || (i >
 export function invoiceMailDraft(lang: DocLang, d: { number: string; total: number; currency: string; dueDate: string | null; seller: string }) {
   const x = docTexts(lang);
   return { subject: `${x.invoiceWord} ${d.number}`, text: compact([x.greeting, '', fill(x.sendingInvoice, { number: d.number }), `${x.amount}: ${d.total.toFixed(2)} ${d.currency}.`, d.dueDate ? `${x.payBy}: ${d.dueDate}.` : '', '', x.regards, d.seller]) };
+}
+export function offerMailDraft(lang: DocLang, d: { kind: 'QUOTE' | 'ORDER' | 'PROFORMA'; number: string; total: number; currency: string; dueDate: string | null; seller: string }) {
+  const x = docTexts(lang);
+  const word = d.kind === 'QUOTE' ? x.quoteWord : d.kind === 'ORDER' ? x.orderWord : x.proformaWord;
+  return { subject: `${word} ${d.number}`, text: compact([x.greeting, '', fill(x.sendingDoc, { title: word.toLowerCase(), number: d.number }), `${x.amount}: ${d.total.toFixed(2)} ${d.currency}.`, d.dueDate ? `${d.kind === 'PROFORMA' ? x.payBy : x.validUntil}: ${d.dueDate}.` : '', '', x.regards, d.seller]) };
 }
 export function reminderMailDraft(lang: DocLang, d: { number: string; date: string; dueDate: string | null; balance: number; currency: string; seller: string }) {
   const x = docTexts(lang);

@@ -4,10 +4,11 @@ import { calendarRules } from './calendar';
 import { citRules } from './cit';
 import { isafRules } from './isaf';
 import { payrollRules } from './payroll';
+import { statementRules } from './statements';
 import { REGISTRY_FROM, type RuleEntry, type RuleValue } from './types';
 import { vatRules } from './vat';
 
-const ALL: RuleEntry[] = [...vatRules, ...payrollRules, ...calendarRules, ...isafRules, ...assetRules, ...citRules];
+const ALL: RuleEntry[] = [...vatRules, ...payrollRules, ...calendarRules, ...isafRules, ...assetRules, ...citRules, ...statementRules];
 const BY_ID = new Map<string, RuleEntry[]>();
 for (const entry of ALL) BY_ID.set(entry.id, [...(BY_ID.get(entry.id) || []), entry]);
 for (const list of BY_ID.values()) list.sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom));

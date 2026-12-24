@@ -21,7 +21,7 @@ import Link from 'next/link';
 import { PayrollSlipDialog } from './PayrollSlipDialog';
 import { useI18n } from '@/lib/i18n/client';
 import { LOCALES } from '@/lib/i18n/config';
-import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadCsv } from '@/components/TableSort';
+import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadTable } from '@/components/TableSort';
 import { askConfirm } from '@/components/ConfirmHost';
 
 interface EmployeeLine {
@@ -547,7 +547,7 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
           pageSize={pageSize}
           totalItems={filteredAndSorted.length}
           onPageChange={setCurrentPage}
-          onExport={() => downloadCsv('darbo_uzmokestis', [{header:t('payroll.csvYear'),key:'year'},{header:t('payroll.csvMonth'),key:'month'},{header:t('payroll.csvEmployees'),key:'empCount'},{header:t('payroll.csvGross'),key:'totalGross'},{header:t('payroll.csvNet'),key:'totalNet'}], filteredAndSorted)}
+          onExport={format => downloadTable(format, 'darbo_uzmokestis', [{header:t('payroll.csvYear'),key:'year'},{header:t('payroll.csvMonth'),key:'month'},{header:t('payroll.csvEmployees'),key:'empCount'},{header:t('payroll.csvGross'),key:'totalGross',money:true},{header:t('payroll.csvNet'),key:'totalNet',money:true}], filteredAndSorted)}
           onPageSizeChange={(newSize) => { setPageSize(newSize); setCurrentPage(1); }}
         />
       </div>

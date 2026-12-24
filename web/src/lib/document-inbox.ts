@@ -1,4 +1,4 @@
-import { simpleParser, type ParsedMail } from 'mailparser';
+import { simpleParser, type ParsedMail, type Source } from 'mailparser';
 import { getDb } from './db';
 import { HttpError } from './errors';
 import { encryptSecret, decryptSecret, validEmail } from './company-mail';
@@ -14,6 +14,8 @@ import { bodyText, originalSenderFromText } from './document-inbox-forward';
 // becomes its visual original. Nothing is confirmed automatically: the documents wait in "Gauti dokumentai" like uploaded ones. The IMAP client is injected,
 // so tests use a fake and this module never imports the network library.
 
+/** Only the headers and attachments are used. The HTML body is not turned into text: a hostile letter with deep nesting could stop the server there. */
+export const readMail = (source: Source) => simpleParser(source, { skipHtmlToText: true, skipTextToHtml: true, skipImageLinks: true });
 export const MAX_ATTACHMENTS = 30;
 export const MIN_INLINE_IMAGE = 20 * 1024; // smaller inline images are signatures and logos
 export const MAX_MESSAGES_PER_RUN = 25;
@@ -243,7 +245,7 @@ async function processAttachments(companyId: number, parsed: ParsedMail, meta: M
     for (const a of list) {
       if (/^message\/rfc822$/i.test(a.contentType || '')) {
         if (depth >= 2) continue;
-        const nested = await simpleParser(a.content).catch(() => null);
+        const nested = await readMail(a.content).catch(() => null);
         if (!nested) continue;
         const from = nested.from?.value?.[0]?.address?.trim().toLowerCase() || null;
         const own = forwarded ? (from && !ctx.own.has(from) ? from : originalSenderFromText(bodyText(nested), ctx.own) ?? original) : null;
@@ -354,7 +356,7 @@ export async function pollInbox(companyId: number, deps: InboxDeps): Promise<Pol
       for (const uid of uids) {
         result.messages++;
         if (!db.prepare('SELECT 1 FROM DocumentInboxMessage WHERE companyId=? AND uidValidity=? AND uid=?').get(companyId, uidValidity, uid)) {
-          const outcome = await processMessage(companyId, await simpleParser(await session.fetchSource(uid)), { source: 'IMAP', uidValidity, uid, ctx, deps, recognizing });
+          const outcome = await processMessage(companyId, await readMail(await session.fetchSource(uid)), { source: 'IMAP', uidValidity, uid, ctx, deps, recognizing });
           if (outcome === 'BUSY') break; // read again by the next poll
           if (outcome === 'IMPORTED') result.imported++;
           if (outcome === 'SKIPPED') result.skipped++;
@@ -427,7 +429,7 @@ export async function ingestInbound(companyId: number, r2Key: string, raw: Inbou
   let outcome: InboundResult['outcome'];
   if (!db.prepare('SELECT 1 FROM DocumentInboxMessage WHERE companyId=? AND uidValidity=? AND uid=0').get(companyId, r2Key)) {
     const recognition = getRecognitionSettings(companyId);
-    const result = await processMessage(companyId, await simpleParser(source), { source: 'CLOUDFLARE', uidValidity: r2Key, uid: 0, ctx: senderContext(db, companyId), deps, recognizing: recognition.enabled && recognition.hasKey });
+    const result = await processMessage(companyId, await readMail(source), { source: 'CLOUDFLARE', uidValidity: r2Key, uid: 0, ctx: senderContext(db, companyId), deps, recognizing: recognition.enabled && recognition.hasKey });
     if (result === 'BUSY') return { status: 'BUSY' }; // the raw message stays pending and the cron tries again
     outcome = result;
   }

@@ -1,5 +1,6 @@
 import type Database from 'better-sqlite3';
 import { computePnl, type StatementEntry } from './financial-statements-calc';
+import { NOT_CLOSING_SQL, isResultTransfer } from './year-close-sql';
 import { ffWholeEuro } from './ffdata';
 import { rules } from './rules/registry';
 
@@ -74,11 +75,11 @@ export function pln204Draft(
 ): Pln204Draft {
   const periodStart = `${year}-01-01`;
   const periodEnd = `${year}-12-31`;
-  const entries = db
+  const entries = (db
     .prepare(
-      'SELECT date, debitAccount, creditAccount, amount FROM GeneralEntry WHERE companyId = ? AND date >= ? AND date <= ? ORDER BY date, id',
+      `SELECT date, debitAccount, creditAccount, amount FROM GeneralEntry WHERE companyId = ? AND date >= ? AND date <= ? AND ${NOT_CLOSING_SQL} ORDER BY date, id`,
     )
-    .all(companyId, periodStart, periodEnd) as StatementEntry[];
+    .all(companyId, periodStart, periodEnd) as StatementEntry[]).filter(e => !isResultTransfer(e.debitAccount, e.creditAccount));
   const empRow = db
     .prepare('SELECT COUNT(*) AS cnt FROM Employee WHERE companyId = ? AND active = 1')
     .get(companyId) as { cnt: number } | undefined;

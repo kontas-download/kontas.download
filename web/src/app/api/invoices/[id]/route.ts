@@ -45,9 +45,10 @@ export async function PUT(
 
     const companyId = await getActiveCompanyId();
     if (!getDb().prepare('SELECT id FROM Sale WHERE id = ? AND companyId = ?').get(id, companyId)) return NextResponse.json({ error: 'Įrašas nerastas' }, { status: 404 });
-    const locked = getDb().prepare("SELECT docType, EXISTS(SELECT 1 FROM Sale c WHERE c.originalSaleId=Sale.id) AS credited FROM Sale WHERE id=? AND companyId=?").get(id, companyId) as {docType:string|null;credited:number};
+    const locked = getDb().prepare("SELECT docType, originalSaleId, EXISTS(SELECT 1 FROM Sale c WHERE c.originalSaleId=Sale.id) AS credited FROM Sale WHERE id=? AND companyId=?").get(id, companyId) as {docType:string|null;originalSaleId:number|null;credited:number};
     if (locked.docType === 'KS') return NextResponse.json({ error: 'Kreditinis dokumentas nėra redaguojamas: ištrinkite jį ir sukurkite naują.' }, { status: 409 });
-    if (locked.credited) return NextResponse.json({ error: 'Sąskaita turi kreditinių dokumentų: pirmiausia juos ištrinkite.' }, { status: 409 });
+    if (locked.originalSaleId != null) return NextResponse.json({ error: 'Debetinis dokumentas nėra redaguojamas: ištrinkite jį ir sukurkite naują.' }, { status: 409 });
+    if (locked.credited) return NextResponse.json({ error: 'Sąskaita turi kreditinių ar debetinių dokumentų: pirmiausia ištrinkite juos.' }, { status: 409 });
     const body = await request.json();
     const snapshot = getDb().prepare('SELECT sellerVatMode,sellerIsVatPayer FROM Sale WHERE id=? AND companyId=?').get(id, companyId) as {sellerVatMode:string|null;sellerIsVatPayer:number};
     const mode=taxMode(snapshot.sellerVatMode,snapshot.sellerIsVatPayer);

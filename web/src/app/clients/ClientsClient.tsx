@@ -23,8 +23,9 @@ import {
   RotateCcw
 } from '@/components/icons';
 import { useI18n } from '@/lib/i18n/client';
+import { ViesCheckButton } from '@/components/ViesCheckButton';
 import { LOCALES } from '@/lib/i18n/config';
-import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadCsv } from '@/components/TableSort';
+import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadTable } from '@/components/TableSort';
 import { askConfirm } from '@/components/ConfirmHost';
 
 export function ClientsClient({ initialClients, suggest = {} }: { initialClients: any[]; suggest?: Suggestions }) {
@@ -430,7 +431,7 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
             pageSize={pageSize}
             totalItems={filteredAndSorted.length}
             onPageChange={setCurrentPage}
-          onExport={() => downloadCsv('kontrahentai', [{header:t('clients.csvName'),key:'name'},{header:t('clients.companyCode'),key:'code'},{header:t('clients.vatCode'),key:'vatCode'},{header:t('clients.address'),key:'address'},{header:t('clients.city'),key:'city'},{header:t('clients.email'),key:'email'},{header:t('clients.phone'),key:'phone'},{header:t('clients.turnover'),key:'totalSalesSum'}], filteredAndSorted)}
+          onExport={format => downloadTable(format, 'kontrahentai', [{header:t('clients.csvName'),key:'name'},{header:t('clients.companyCode'),key:'code'},{header:t('clients.vatCode'),key:'vatCode'},{header:t('clients.address'),key:'address'},{header:t('clients.city'),key:'city'},{header:t('clients.email'),key:'email'},{header:t('clients.phone'),key:'phone'},{header:t('clients.turnover'),key:'totalSalesSum',money:true}], filteredAndSorted)}
             onPageSizeChange={(newSize) => { setPageSize(newSize); setCurrentPage(1); }}
           />
         </div>
@@ -519,7 +520,7 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
               pageSize={pageSize}
               totalItems={filteredAndSorted.length}
               onPageChange={setCurrentPage}
-          onExport={() => downloadCsv('kontrahentai', [{header:t('clients.csvName'),key:'name'},{header:t('clients.companyCode'),key:'code'},{header:t('clients.vatCode'),key:'vatCode'},{header:t('clients.address'),key:'address'},{header:t('clients.city'),key:'city'},{header:t('clients.email'),key:'email'},{header:t('clients.phone'),key:'phone'},{header:t('clients.turnover'),key:'totalSalesSum'}], filteredAndSorted)}
+          onExport={format => downloadTable(format, 'kontrahentai', [{header:t('clients.csvName'),key:'name'},{header:t('clients.companyCode'),key:'code'},{header:t('clients.vatCode'),key:'vatCode'},{header:t('clients.address'),key:'address'},{header:t('clients.city'),key:'city'},{header:t('clients.email'),key:'email'},{header:t('clients.phone'),key:'phone'},{header:t('clients.turnover'),key:'totalSalesSum',money:true}], filteredAndSorted)}
               onPageSizeChange={(newSize) => { setPageSize(newSize); setCurrentPage(1); }}
             />
           </div>
@@ -591,6 +592,7 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
                     <input type="checkbox" className="h-4 w-4 accent-emerald-500" checked={formData.isVatPayer} onChange={e => setFormData({ ...formData, isVatPayer: e.target.checked })} />
                     {t('clients.vatPayer')}
                   </label>
+                  <ViesCheckButton vatCode={formData.vatCode} onFill={v => setFormData(d => ({ ...d, name: v.name || d.name, address: v.address?.replace(/\s*\n\s*/g, ', ') || d.address }))} />
                 </div>
               </div>
 

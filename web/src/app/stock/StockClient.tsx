@@ -18,7 +18,7 @@ import {
 import { useI18n } from '@/lib/i18n/client';
 import { InventoryPanel } from './InventoryPanel';
 import { LOCALES } from '@/lib/i18n/config';
-import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadCsv } from '@/components/TableSort';
+import { SortableTh, compareValues, TablePagination, SortDirection, usePageSize, downloadTable } from '@/components/TableSort';
 import { askConfirm } from '@/components/ConfirmHost';
 
 export function StockClient({ initialStock, suggest = {} }: { initialStock: any[]; suggest?: Suggestions }) {
@@ -471,7 +471,7 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
           pageSize={pageSize}
           totalItems={filteredAndSorted.length}
           onPageChange={setCurrentPage}
-          onExport={() => downloadCsv('sandelis', [{header:t('stock.csvName'),key:'name'},{header:t('stock.csvCode'),key:'code'},{header:t('stock.barcode'),key:'barcode'},{header:t('stock.warehouse'),key:'warehouseName'},{header:t('stock.remainder'),key:'remainder'},{header:t('stock.cost'),key:'cost'},{header:t('stock.price'),key:'price'},{header:t('stock.supplier'),key:'clientName'}], filteredAndSorted)}
+          onExport={format => downloadTable(format, 'sandelis', [{header:t('stock.csvName'),key:'name'},{header:t('stock.csvCode'),key:'code'},{header:t('stock.barcode'),key:'barcode'},{header:t('stock.warehouse'),key:'warehouseName'},{header:t('stock.remainder'),key:'remainder'},{header:t('stock.cost'),key:'cost'},{header:t('stock.price'),key:'price'},{header:t('stock.supplier'),key:'clientName'}], filteredAndSorted)}
           onPageSizeChange={(newSize) => { setPageSize(newSize); setCurrentPage(1); }}
         />
       </div>

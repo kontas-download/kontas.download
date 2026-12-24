@@ -31,7 +31,6 @@ export const FR0564_NOT_FILLED = [
   'FR0564R / FR0564T / FR0564TP priedai (prekių išvežimas pagal pareikalavimą, perkėlimas, grąžinimas) — programa nevaldo šių duomenų',
   '13 laukas: ne tik 0 % tiekimai pagal PVMĮ 49 str. 1 d., bet ir 4.2 punkto perkėlimai savo reikmėms bei 4.1.3 punkto atvejai — programa jų nepažįsta',
   '18 laukas: programa nežino, ar paslaugos teikimo vieta yra kita valstybė narė ir ar paslauga ten neapmokestinama; avansai (4.5 p.) ir ankstesnio mėnesio avanso atėmimas neskaičiuojami',
-  'Pirkėjo PVM kodo struktūros ir galiojimo (VIES) patikra',
   '1–3, 7, 8 laukai pildomi EDS pagal įmonės rekvizitus (3 laukas — PVM kodas be „LT“); didelių ataskaitų papildomi lapai (FR0564P) sudaromi EDS',
 ];
 

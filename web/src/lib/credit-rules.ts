@@ -32,7 +32,7 @@ export function assertQuantitiesWithinOriginal(db: Database.Database, companyId:
   type Row = { itemCode: string | null; itemName: string | null; quantity: number };
   const original = db.prepare(`SELECT itemCode,itemName,quantity FROM ${table} WHERE ${key}=?`).all(originalId) as Row[];
   if (!original.length) return;
-  const prior = db.prepare(`SELECT itemCode,itemName,quantity FROM ${table} WHERE ${key} IN (SELECT id FROM ${parent} WHERE ${link}=? AND companyId=?)`).all(originalId, companyId) as Row[];
+  const prior = db.prepare(`SELECT itemCode,itemName,quantity FROM ${table} WHERE ${key} IN (SELECT id FROM ${parent} WHERE ${link}=? AND companyId=? AND COALESCE(docType,'SF')='KS')`).all(originalId, companyId) as Row[];
   const left = new Map<string, number>();
   for (const r of original) { const k = lineKey(r.itemCode, r.itemName); left.set(k, (left.get(k) ?? 0) + Math.abs(Number(r.quantity) || 0)); }
   for (const r of prior) { const k = lineKey(r.itemCode, r.itemName); if (left.has(k)) left.set(k, left.get(k)! - Math.abs(Number(r.quantity) || 0)); }

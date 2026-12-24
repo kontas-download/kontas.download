@@ -1,4 +1,4 @@
-import { INITIAL_CHECK, type RuleEntry, type RuleUnit } from './types';
+import { INITIAL_CHECK, REGISTRY_FROM, type RuleEntry, type RuleUnit } from './types';
 
 // Payroll values. The first three entries are the rates of the approximate estimate on the manual payroll form (src/app/payrolls);
 // payroll.gpm.rate is also the first (basic) income tax rate of the payroll calculation (lib/payroll-calc.ts). The other entries are
@@ -17,6 +17,22 @@ const GOLDEN = 'payroll: golden examples 2026';
 const y2026 = (id: string, unit: RuleUnit, value: number, title: RuleEntry['title'], basis: RuleEntry['basis'], example = GOLDEN): RuleEntry => ({
   id, topic: 'payroll', unit, value, title, basis, effectiveFrom: '2026-01-01', effectiveTo: null, status: 'provisional', ...INITIAL_CHECK, example,
 });
+
+const TRIP_ACT = 'LR Vyriausybės 2004-04-29 nutarimas Nr. 526 „Dėl dienpinigių ir kitų komandiruočių išlaidų apmokėjimo“';
+const TRIP_CHECK = { status: 'provisional' as const, verifiedOn: '2026-12-23', verifiedBy: INITIAL_CHECK.verifiedBy, reviewBy: '2027-06-30', topic: 'payroll' as const, example: 'per diems: calendar days' };
+function tripRules(): RuleEntry[] {
+  return [
+    { id: 'payroll.trip.shortDayShare', unit: 'percent', value: 20, effectiveFrom: REGISTRY_FROM, effectiveTo: null, ...TRIP_CHECK,
+      title: { lt: 'Dienpinigiai už komandiruotės dieną, trumpesnę nei 4 valandos (dalis dydžio)', ru: 'Суточные за день командировки короче 4 часов (доля размера)', en: 'Per diem for a trip day shorter than 4 hours (share of the rate)' },
+      basis: { actTitle: TRIP_ACT, article: 'Dienpinigių mokėjimo tvarkos aprašas', sourceId: 'lt-per-diem-resolution' } },
+    { id: 'payroll.trip.domesticOneDay', unit: 'percent', value: 100, effectiveFrom: REGISTRY_FROM, effectiveTo: '2026-09-30', ...TRIP_CHECK,
+      title: { lt: 'Dienpinigiai už vienos dienos komandiruotę Lietuvoje (dalis dydžio)', ru: 'Суточные за однодневную командировку по Литве (доля размера)', en: 'Per diem for a one-day trip in Lithuania (share of the rate)' },
+      basis: { actTitle: TRIP_ACT, sourceId: 'lt-per-diem-resolution' } },
+    { id: 'payroll.trip.domesticOneDay', unit: 'percent', value: 0, effectiveFrom: '2026-10-01', effectiveTo: null, ...TRIP_CHECK,
+      title: { lt: 'Dienpinigiai už vienos dienos komandiruotę Lietuvoje (dalis dydžio)', ru: 'Суточные за однодневную командировку по Литве (доля размера)', en: 'Per diem for a one-day trip in Lithuania (share of the rate)' },
+      basis: { actTitle: TRIP_ACT, article: 'redakcija nuo 2026-10-01', sourceId: 'lt-per-diem-resolution' } },
+  ];
+}
 
 export const payrollRules: RuleEntry[] = [
   {
@@ -102,4 +118,10 @@ export const payrollRules: RuleEntry[] = [
   y2026('payroll.sodra.employer.longTerm', 'percent', 0.16,
     { lt: 'Ilgalaikio darbo išmokų fondo įmokos', ru: 'Взносы в Фонд выплат за долгосрочную работу', en: 'Long-term Employment Benefit Fund contributions' },
     { actTitle: 'Lietuvos Respublikos ilgalaikio darbo išmokų fondo įstatymas', sourceId: 'sodra', url: SODRA_2026 }),
+
+  // Per diems of business trips (lib/business-trips.ts). The company sets the daily amount itself (not above the maximum of the
+  // resolution); the registry keeps only the share of a short day and whether a one-day trip in Lithuania gets a per diem. The
+  // earlier history is not recorded: the entries start at REGISTRY_FROM. Source checked: e-seimas metadata of the resolution
+  // (consolidated edition 2026-10-01 – 2027-06-30) and the LRT summary of the new procedure (2026-09-19).
+  ...tripRules(),
 ];

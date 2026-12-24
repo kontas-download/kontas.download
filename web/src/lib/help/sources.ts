@@ -116,6 +116,60 @@ export const helpSources: HelpSource[] = [
     url: ETAR, issuer: 'Audito, apskaitos, turto vertinimo ir nemokumo valdymo tarnyba / Teisės aktų registras', portal: true, verifiedOn: VERIFIED,
   },
   {
+    id: 'lt-reporting-law',
+    title: {
+      lt: 'Įmonių ir įmonių grupių atskaitomybės įstatymas',
+      ru: 'Закон об отчётности компаний и групп компаний',
+      en: 'Law on Reporting by Undertakings and Groups of Undertakings',
+    },
+    url: 'https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/f06cb9b2338c11efb121d2fe3a0eff27/asr', issuer: 'Lietuvos Respublikos Seimas', portal: false, verifiedOn: '2026-12-24',
+  },
+  {
+    id: 'lt-mb-law',
+    title: {
+      lt: 'Mažųjų bendrijų įstatymas (23 str.: metinės ataskaitos)',
+      ru: 'Закон о малых товариществах MB (ст. 23: годовая отчётность)',
+      en: 'Law on Small Partnerships (art. 23: annual statements)',
+    },
+    url: 'https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.429530/asr', issuer: 'Lietuvos Respublikos Seimas', portal: false, verifiedOn: '2026-12-24',
+  },
+  {
+    id: 'lt-companies-law',
+    title: {
+      lt: 'Akcinių bendrovių įstatymas (58 str.: metinės ataskaitos)',
+      ru: 'Закон об акционерных обществах (ст. 58: годовая отчётность)',
+      en: 'Law on Companies (art. 58: annual statements)',
+    },
+    url: 'https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.106080/asr', issuer: 'Lietuvos Respublikos Seimas', portal: false, verifiedOn: '2026-12-24',
+  },
+  {
+    id: 'lt-civil-code',
+    title: {
+      lt: 'Civilinis kodeksas (2.66 str.: dokumentai Juridinių asmenų registrui)',
+      ru: 'Гражданский кодекс (ст. 2.66: документы для Регистра юридических лиц)',
+      en: 'Civil Code (art. 2.66: documents for the Register of Legal Entities)',
+    },
+    url: 'https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.107687/asr', issuer: 'Lietuvos Respublikos Seimas', portal: false, verifiedOn: '2026-12-24',
+  },
+  {
+    id: 'vas-38',
+    title: {
+      lt: '38-asis verslo apskaitos standartas (mažosios bendrijos, IĮ ir ūkinės bendrijos)',
+      ru: '38-й стандарт учёта (MB, IĮ и товарищества)',
+      en: 'Business Accounting Standard 38 (small partnerships and unlimited liability entities)',
+    },
+    url: 'https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.435172/asr', issuer: 'Audito, apskaitos, turto vertinimo ir nemokumo valdymo tarnyba', portal: false, verifiedOn: '2026-12-24',
+  },
+  {
+    id: 'avnt-statement-forms',
+    title: {
+      lt: 'AVNT: finansinių ataskaitų formos nuo 2016-01-01',
+      ru: 'AVNT: формы финансовой отчётности с 2016-01-01',
+      en: 'AVNT: financial statement forms from 2016-01-01',
+    },
+    url: 'https://avnt.lrv.lt/lt/veiklos-sritys/apskaita-1/verslo-apskaitos-standartai/finansiniu-ataskaitu-formos-nuo-2016-01-01/', issuer: 'Audito, apskaitos, turto vertinimo ir nemokumo valdymo tarnyba', portal: false, verifiedOn: '2026-12-24',
+  },
+  {
     id: 'vmi-eds',
     title: {
       lt: 'VMI Elektroninio deklaravimo sistema (EDS)',
@@ -170,6 +224,33 @@ export const helpSources: HelpSource[] = [
     url: 'https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32016R0679', issuer: 'EUR-Lex (European Union)', portal: false, verifiedOn: VERIFIED,
   },
   {
+    id: 'vmi-deductions-17',
+    title: {
+      lt: 'VMI: leidžiami atskaitymai (PMĮ 17 str.) – degalų sunaudojimo išlaidos',
+      ru: 'VMI: разрешённые вычеты (ст. 17 закона о налоге на прибыль) – расходы на топливо',
+      en: 'VMI: allowable deductions (art. 17 of the corporate income tax law) – fuel costs',
+    },
+    url: 'https://www.vmi.lt/evmi/leid%C5%BEiami-atskaitymai-17-str.-', issuer: 'Valstybinė mokesčių inspekcija', portal: false, verifiedOn: '2026-12-24',
+  },
+  {
+    id: 'ec-vies',
+    title: {
+      lt: 'Europos Komisija: PVM mokėtojo kodo patikra (VIES)',
+      ru: 'Европейская комиссия: проверка PVM-кода (VIES)',
+      en: 'European Commission: VAT number validation (VIES)',
+    },
+    url: 'https://ec.europa.eu/taxation_customs/vies/', issuer: 'Europos Komisija', portal: true, verifiedOn: '2026-12-24',
+  },
+  {
+    id: 'finmin-sabis',
+    title: {
+      lt: 'Finansų ministerija: Sąskaitų administravimo bendroji informacinė sistema (SABIS)',
+      ru: 'Министерство финансов: общая информационная система администрирования счетов (SABIS)',
+      en: 'Ministry of Finance: Common Invoice Administration Information System (SABIS)',
+    },
+    url: 'https://finmin.lrv.lt/lt/paslaugos/SABIS/', issuer: 'Lietuvos Respublikos finansų ministerija', portal: false, verifiedOn: '2026-12-23',
+  },
+  {
     id: 'peppol-bis-billing',
     title: {
       lt: 'Peppol BIS Billing 3.0 (EN 16931 pagrįsta e. sąskaitų specifikacija, UBL 2.1)',
@@ -177,6 +258,24 @@ export const helpSources: HelpSource[] = [
       en: 'Peppol BIS Billing 3.0 (EN 16931-based e-invoice specification, UBL 2.1)',
     },
     url: 'https://docs.peppol.eu/poacc/billing/3.0/', issuer: 'OpenPeppol', portal: false, verifiedOn: VERIFIED,
+  },
+  {
+    id: 'lt-per-diem-resolution',
+    title: {
+      lt: 'Lietuvos Respublikos Vyriausybės 2004-04-29 nutarimas Nr. 526 „Dėl dienpinigių ir kitų komandiruočių išlaidų apmokėjimo“',
+      ru: 'Постановление Правительства Литовской Республики от 2004-04-29 № 526 «Об оплате суточных и других командировочных расходов» (Dėl dienpinigių ir kitų komandiruočių išlaidų apmokėjimo)',
+      en: 'Resolution No. 526 of the Government of the Republic of Lithuania of 2004-04-29 on per diems and other business trip expenses (Dėl dienpinigių ir kitų komandiruočių išlaidų apmokėjimo)',
+    },
+    url: 'https://e-seimas.lrs.lt/portal/legalAct/lt/TAD/TAIS.232345/FkOGBqWaWy', issuer: 'Lietuvos Respublikos Vyriausybė', portal: false, verifiedOn: '2026-12-23',
+  },
+  {
+    id: 'sodra-notices',
+    title: {
+      lt: '„Sodra“: draudėjų pranešimai (SAM, 1-SD, 2-SD), jų formos ir pildymo taisyklės',
+      ru: 'Sodra: уведомления страхователей (SAM, 1-SD, 2-SD), их формы и правила заполнения',
+      en: 'Sodra: insurers’ notices (SAM, 1-SD, 2-SD), their forms and filling rules',
+    },
+    url: 'https://sodra.lt/sd-pranesimai', issuer: 'Sodra', portal: false, verifiedOn: '2026-12-24',
   },
   {
     id: 'sodra',

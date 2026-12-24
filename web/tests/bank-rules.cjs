@@ -76,8 +76,8 @@ const rulesRoute = require('../src/app/api/bank/rules/route.ts');
 const applyRoute = require('../src/app/api/bank/rules/apply/route.ts');
 const bankRoute = require('../src/app/api/bank/[id]/route.ts');
 const pay = require('../src/lib/payments.ts');
-const SODRA = 'VALSTYBINIO SOCIALINIO DRAUDIMO FONDO VALDYBA PRIE SOCIALINĖS APSAUGOS IR DARBO MINISTERIJOS';
-const VMI = 'VALSTYBINĖ MOKESČIŲ INSPEKCIJA PRIE LIETUVOS RESPUBLIKOS FINANSŲ MINISTERIJOS';
+const SODRA = 'VALSTYBINIO SOCIALINIO DRAUDIMO FONDO VALDYBA';
+const VMI = 'VALSTYBINĖ MOKESČIŲ INSPEKCIJA';
 const entry = id => { const e = db.prepare("SELECT debitAccount d,creditAccount c,amount a FROM GeneralEntry WHERE sourceType='BANK' AND sourceId=?").all(id); assert.equal(e.length, 1); return `${e[0].d}/${e[0].c} ${e[0].a}`; };
 const add = (sum, name, notes, batch = 'sync:enablebanking:x', date = '2026-11-16') => Number(db.prepare("INSERT INTO BankTransaction(companyId,date,sum,clientName,notes,correspondenceAccountCode,accountingBankInternalName,importBatch) VALUES(1,?,?,?,?,'2710',?,?)").run(date, sum, name, notes, IBAN, batch).lastInsertRowid);
 
@@ -107,7 +107,7 @@ test('standard rules', () => {
   assert.equal(of(-5, 'AB SEB bankas', 'Mokestis'), '6118');
   assert.equal(of(25, 'Shop', 'GRĄŽINIMAS 535550******0000'), '4430');
   assert.equal(of(160, 'UAB Pirkėjas', 'PARD000614'), null);
-  assert.equal(of(-59, 'IKEA STORE', 'PIRKINYS'), null);
+  assert.equal(of(-59, 'NAMAI STORE', 'PIRKINYS'), null);
   assert.equal(of(-100, 'Company A', 'Pervedimas'), '273', 'own company on the other side');
 });
 
@@ -123,7 +123,7 @@ test('sync posts to the right accounts; own transfers meet in 273', async () => 
 test('rows imported earlier change only after confirmation; linked, locked, hand-set and file rows stay', async () => {
   reset();
   await connect(1, mockFetch());
-  const wage = add(-40, 'V P', 'Atlyginimas'), shop = add(-59, 'IKEA', 'PIRKINYS'), file = add(-41, 'V P', 'Atlyginimas', null), locked = add(-42, 'V P', 'Atlyginimas', undefined, '2026-01-10'), hand = add(-43, 'V P', 'Atlyginimas');
+  const wage = add(-40, 'V P', 'Atlyginimas'), shop = add(-59, 'NAMAI', 'PIRKINYS'), file = add(-41, 'V P', 'Atlyginimas', null), locked = add(-42, 'V P', 'Atlyginimas', undefined, '2026-01-10'), hand = add(-43, 'V P', 'Atlyginimas');
   db.prepare("UPDATE BankTransaction SET counterAccount='4493' WHERE id=?").run(hand);
   const purchase = Number(db.prepare("INSERT INTO Purchase(companyId,number,purchaseDate,clientName,sumWithoutVat,vat,sumWithVat) VALUES(1,'P1','2026-11-16','V P',44,0,44)").run().lastInsertRowid);
   const linked = add(-44, 'V P', 'Atlyginimas');
@@ -153,11 +153,11 @@ test('rows imported earlier change only after confirmation; linked, locked, hand
 
 test('rules are saved per company as an ordered list and validated', async () => {
   const save = rules => rulesRoute.PUT(request('PUT', { rules }));
-  const rule = { direction: 'OUT', party: 'ikea', details: '', account: '6118', active: true };
+  const rule = { direction: 'OUT', party: 'namai', details: '', account: '6118', active: true };
   assert.equal((await save([{ ...rule, party: ' ; ' }])).status, 400, 'a rule that fits everything is refused');
   assert.equal((await save([{ ...rule, account: '9999' }])).status, 400);
   assert.equal((await save([rule, { ...rule, account: '4480' }])).status, 200);
-  const classify = company => R.bankClassifier(db, company)({ sum: -1, clientName: 'IKEA STORE', notes: '' });
+  const classify = company => R.bankClassifier(db, company)({ sum: -1, clientName: 'NAMAI STORE', notes: '' });
   assert.equal(classify(1), '6118'); assert.equal(classify(2), null);
   assert.equal((await save([{ ...rule, active: false }])).status, 200); assert.equal(classify(1), null);
   assert.equal((await save([])).status, 200); assert.equal(R.listBankRules(db, 1).length, 0, 'deleted standard rules do not return');
@@ -166,11 +166,11 @@ test('rules are saved per company as an ordered list and validated', async () =>
 
 test('a company package carries the rules and the second account', () => {
   const pkg = require('../src/lib/company-package.ts');
-  R.saveBankRules(db, 1, [{ direction: 'OUT', party: 'ikea', details: '', account: '6118', active: true }]);
+  R.saveBankRules(db, 1, [{ direction: 'OUT', party: 'namai', details: '', account: '6118', active: true }]);
   const row = add(-7, 'Z', 'n'); db.prepare("UPDATE BankTransaction SET counterAccount='4480' WHERE id=?").run(row);
   const res = pkg.importCompanyPackage(db, JSON.parse(JSON.stringify(pkg.exportCompany(db, 1))), { commit: true, name: 'Copy', allowDuplicateCode: true });
   assert.ok(res.committed, JSON.stringify(res.problems));
-  assert.deepEqual(R.listBankRules(db, res.companyId).map(r => [r.party, r.account]), [['ikea', '6118']]);
+  assert.deepEqual(R.listBankRules(db, res.companyId).map(r => [r.party, r.account]), [['namai', '6118']]);
   const copy = db.prepare("SELECT id FROM BankTransaction WHERE companyId=? AND sum=-7").get(res.companyId);
   assert.equal(entry(copy.id), '4480/2710 7');
 });
@@ -178,15 +178,15 @@ test('a company package carries the rules and the second account', () => {
 test('proof marks of bank rows', () => {
   const { bankProof } = require('../src/lib/bank-proof.ts');
   const of = (sum, clientName, extra = {}) => bankProof({ sum, clientName, ...extra });
-  assert.equal(of(-59.98, 'IKEA'), 'MISSING'); assert.equal(of(500, 'UAB P'), 'MISSING');
-  assert.equal(of(-59.98, 'IKEA', { allocated: 59.98 }), 'DOC'); assert.equal(of(-59.98, 'IKEA', { allocated: 20 }), 'PART');
+  assert.equal(of(-59.98, 'NAMAI'), 'MISSING'); assert.equal(of(500, 'UAB P'), 'MISSING');
+  assert.equal(of(-59.98, 'NAMAI', { allocated: 59.98 }), 'DOC'); assert.equal(of(-59.98, 'NAMAI', { allocated: 20 }), 'PART');
   assert.equal(of(-0.3, 'X', { allocated: 0.1 + 0.2 }), 'DOC');
   for (const counterAccount of ['4480', '4481', '4482', '44943', '273', '272']) assert.equal(of(-10, 'X', { counterAccount }), 'TYPE');
   assert.equal(of(25, 'Google', { counterAccount: '4430' }), 'TYPE', 'a returned card purchase');
   assert.equal(of(-2, 'Swedbank', { counterAccount: '6118' }), 'TYPE');
-  assert.equal(of(-2, 'IKEA', { counterAccount: '6118' }), 'MISSING', 'an expense account does not replace the receipt');
+  assert.equal(of(-2, 'NAMAI', { counterAccount: '6118' }), 'MISSING', 'an expense account does not replace the receipt');
   assert.equal(of(-2, 'Sebastijonas', { counterAccount: '6118' }), 'MISSING');
-  assert.equal(of(-2, 'IKEA', { counterAccount: '4430' }), 'MISSING');
+  assert.equal(of(-2, 'NAMAI', { counterAccount: '4430' }), 'MISSING');
   assert.equal(of(-2, 'X', { externalId: 5 }), 'OLD');
 });
 
@@ -320,8 +320,8 @@ test('a statement file is posted like synchronized rows and never doubles them',
   await connect(1, mockFetch());
   const route = require('../src/app/api/bank/import/route.ts');
   R.saveBankRules(db, 1, [{ direction: 'OUT', party: 'socialinio draudimo', details: '252', account: '4482', active: true }]);
-  const synced = add(-59, 'IKEA', 'PIRKINYS', undefined, '2026-09-15');
-  const csv = ['Data;Gavėjas;Paskirtis;Suma', '2026-01-12;' + SODRA + ';252;-18,08', '2026-01-13;UAB Pirkėjas;PARD000590;160,00', '2026-09-15;IKEA STORE;PIRKINYS;-59,00'].join('\n');
+  const synced = add(-59, 'NAMAI', 'PIRKINYS', undefined, '2026-09-15');
+  const csv = ['Data;Gavėjas;Paskirtis;Suma', '2026-01-12;' + SODRA + ';252;-18,08', '2026-01-13;UAB Pirkėjas;PARD000590;160,00', '2026-09-15;NAMAI STORE;PIRKINYS;-59,00'].join('\n');
   const post = async body => { const r = await route.POST(request('POST', { csv, account: IBAN, ...body })); return [r.status, await r.json()]; };
   const [, preview] = await post({}); assert.deepEqual([preview.new, preview.overlap], [3, 1]);
   const [status, done] = await post({ commit: true }); assert.deepEqual([status, done.inserted], [200, 2]);

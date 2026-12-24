@@ -16,7 +16,7 @@ import {
   AlertCircle,
   FileCode2
 } from '@/components/icons';
-import { TablePagination, usePageSize } from '@/components/TableSort';
+import { downloadTable, TablePagination, usePageSize } from '@/components/TableSort';
 
 interface InvoiceRow {
   id: number;
@@ -33,6 +33,7 @@ interface InvoiceRow {
 }
 
 interface Props {
+  companyId: number;
   companyName: string;
   companyCode: string;
   companyVatCode: string;
@@ -42,7 +43,8 @@ interface Props {
 
 import { Fr0600Panel } from '@/components/Fr0600Panel';
 import { TaxCodesPanel } from '@/components/TaxCodesPanel';
-export function TaxReportsClient({ companyName, companyCode, companyVatCode, sales, purchases }: Props) {
+import { ImasPanel } from '@/components/ImasPanel';
+export function TaxReportsClient({ companyId, companyName, companyCode, companyVatCode, sales, purchases }: Props) {
   const { t, lang } = useI18n();
   const currentYear = new Date().getFullYear().toString();
   const [selectedYear, setSelectedYear] = useState<string>(currentYear);
@@ -159,6 +161,8 @@ export function TaxReportsClient({ companyName, companyCode, companyVatCode, sal
           {isafError.issues.length > 30 && <p className="mt-2">{t('tax.rep.moreIssues', { count: isafError.issues.length - 30 })}</p>}
         </div>
       )}
+
+      {companyVatCode && <ImasPanel key={'imas' + startDate + endDate} companyId={companyId} start={startDate} end={endDate} />}
 
       {/* Filter Bar */}
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
@@ -291,7 +295,7 @@ export function TaxReportsClient({ companyName, companyCode, companyVatCode, sal
                 </tbody>
               </table>
             </div>
-            <TablePagination currentPage={currentPage} pageSize={pageSize} totalItems={filteredSales.length} onPageChange={setCurrentPage} onPageSizeChange={(s) => { setPageSize(s); setCurrentPage(1); }} />
+            <TablePagination currentPage={currentPage} pageSize={pageSize} totalItems={filteredSales.length} onExport={format => downloadTable(format, 'pvm_pardavimu_registras', [{ header: t('tax.rep.colDate'), key: 'date' }, { header: t('tax.rep.colDoc'), key: 'doc' }, { header: t('tax.rep.colCustomer'), key: 'partnerName' }, { header: t('clients.companyCode'), key: 'partnerCode' }, { header: t('clients.vatCode'), key: 'partnerVatCode' }, { header: t('tax.rep.colNet'), key: 'net', money: true }, { header: t('tax.rep.colVat'), key: 'vat', money: true }, { header: t('tax.rep.colGross'), key: 'gross', money: true }], filteredSales.map(r => ({ ...r, doc: `${r.series ? `${r.series}-` : ''}${r.number ?? ''}` })))} onPageChange={setCurrentPage} onPageSizeChange={(s) => { setPageSize(s); setCurrentPage(1); }} />
           </div>
         </div>
       )}
@@ -352,7 +356,7 @@ export function TaxReportsClient({ companyName, companyCode, companyVatCode, sal
                 </tbody>
               </table>
             </div>
-            <TablePagination currentPage={currentPage} pageSize={pageSize} totalItems={filteredPurchases.length} onPageChange={setCurrentPage} onPageSizeChange={(s) => { setPageSize(s); setCurrentPage(1); }} />
+            <TablePagination currentPage={currentPage} pageSize={pageSize} totalItems={filteredPurchases.length} onExport={format => downloadTable(format, 'pvm_pirkimu_registras', [{ header: t('tax.rep.colDate'), key: 'date' }, { header: t('tax.rep.colDoc'), key: 'doc' }, { header: t('tax.rep.colSupplier'), key: 'partnerName' }, { header: t('clients.companyCode'), key: 'partnerCode' }, { header: t('clients.vatCode'), key: 'partnerVatCode' }, { header: t('tax.rep.colNet'), key: 'net', money: true }, { header: t('tax.rep.colVat'), key: 'vat', money: true }, { header: t('tax.rep.colGross'), key: 'gross', money: true }], filteredPurchases.map(r => ({ ...r, doc: `${r.series ? `${r.series}-` : ''}${r.number ?? ''}` })))} onPageChange={setCurrentPage} onPageSizeChange={(s) => { setPageSize(s); setCurrentPage(1); }} />
           </div>
         </div>
       )}

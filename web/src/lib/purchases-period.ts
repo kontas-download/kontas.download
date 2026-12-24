@@ -1,4 +1,5 @@
 // Purchases use the shared list period (see list-period.ts); the old names stay as aliases.
+import { APPROVAL_STATE } from './approvals/schema';
 import { LIST_PERIODS, resolveListPeriod, dateRangeSql, type ListPeriod, type ListPeriodKey } from './list-period';
 export { isIsoDate, oneYearBefore, periodQuery } from './list-period';
 export const PURCHASE_PERIODS = LIST_PERIODS;
@@ -12,7 +13,8 @@ export function purchaseListQuery(companyId: number, from: string | null, to: st
   return {
     // bankPaid / bankDate: what the linked bank statement lines cover (PaymentAllocation); dueAmount includes credit notes, as for sales.
     // foreignCurrency / foreignGross: the total as printed on a document in another currency (the purchase itself is kept in EUR).
-    sql: `SELECT p.*, f.currency as foreignCurrency, f.gross as foreignGross, (SELECT COUNT(*) FROM PurchaseItem WHERE purchaseId = p.id) as itemCount,
+    // approvalState / commentCount: approval of the purchase and the comments on it (lib/approvals).
+    sql: `SELECT p.*, ${APPROVAL_STATE} as approvalState, (SELECT COUNT(*) FROM DocumentComment dc WHERE dc.sourceType='PURCHASE' AND dc.sourceId=p.id AND dc.kind='COMMENT') as commentCount, f.currency as foreignCurrency, f.gross as foreignGross, (SELECT COUNT(*) FROM PurchaseItem WHERE purchaseId = p.id) as itemCount,
         (SELECT ROUND(SUM(a.amount), 2) FROM PaymentAllocation a WHERE a.purchaseId = p.id) as bankPaid,
         (SELECT MAX(t.date) FROM PaymentAllocation a JOIN BankTransaction t ON t.id = a.bankTransactionId WHERE a.purchaseId = p.id) as bankDate,
         ROUND(p.sumWithVat + COALESCE((SELECT SUM(c.sumWithVat) FROM Purchase c WHERE c.originalPurchaseId = p.id), 0), 2) as dueAmount

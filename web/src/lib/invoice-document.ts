@@ -5,7 +5,9 @@ import { companyLogoDataUrl } from './company-logo';
 import { invoiceMailDraft, isDocLang, resolveDocLang, type DocLang } from './doc-language';
 export interface Party { name: string; code: string | null; vatCode: string | null; address: string | null; email: string | null; bankName?: string | null; bankIban?: string | null; bankSwift?: string | null; isVatPayer: number; }
 export interface DocumentItem { itemName: string; quantity: number; price: number; vatRate: number; sumWithoutVat: number; sumWithVat: number; }
-export interface InvoiceDocument { lang: DocLang; vatMode: TaxMode; companyId: number; id: number; number: string; date: string; dueDate: string | null; currency: string; isVatPayer: boolean; logo?: string; seller: Party; buyer: Party; mailTo?: string; items: DocumentItem[]; net: number; vat: number; total: number; correction?: { originalNumber: string; originalDate: string; reason: string }; reverseCharge?: 'EU' | 'LT_96'; }
+export interface InvoiceDocument { lang: DocLang; vatMode: TaxMode; companyId: number; id: number; number: string; date: string; dueDate: string | null; currency: string; isVatPayer: boolean; logo?: string; seller: Party; buyer: Party; mailTo?: string; items: DocumentItem[]; net: number; vat: number; total: number; correction?: { originalNumber: string; originalDate: string; reason: string; kind?: 'KS' | 'DS' }; reverseCharge?: 'EU' | 'LT_96'; offer?: { kind: OfferKind }; }
+// Quotes, sales orders and pro forma invoices (lib/sales-offers.ts) are printed with the invoice layout under their own title.
+export type OfferKind = 'QUOTE' | 'ORDER' | 'PROFORMA';
 interface SaleRow { id: number; companyId: number; clientId: number | null; clientName: string; clientCode: string | null; clientVatCode: string | null; series: string | null; number: string; saleDate: string; payUntil: string | null; currencyCode: string; sellerIsVatPayer: number | null; sellerVatMode: TaxMode | null; docType: string | null; originalSaleId: number | null; correctionReason: string | null; sumWithoutVat: number; vat: number; sumWithVat: number; }
 // `requestedLang` (chosen for this document) wins over the language stored on the customer; the default is Lithuanian.
 export function invoiceDocument(id: number, companyId: number, requestedLang?: unknown): InvoiceDocument {
@@ -27,10 +29,10 @@ export function invoiceDocument(id: number, companyId: number, requestedLang?: u
     const items = db.prepare('SELECT itemName,quantity,price,vatRate,sumWithoutVat,sumWithVat FROM SaleItem WHERE saleId=? ORDER BY id').all(id) as DocumentItem[];
     if (!items.length) throw new HttpError(409, 'Sąskaitoje nėra eilučių. Prieš siųsdami patikrinkite dokumentą.');
     let correction: InvoiceDocument['correction'];
-    if (sale.docType === 'KS') {
+    if (sale.docType === 'KS' || sale.originalSaleId) {
       const original = sale.originalSaleId ? db.prepare('SELECT series,number,saleDate FROM Sale WHERE id=? AND companyId=?').get(sale.originalSaleId,companyId) as {series:string|null;number:string;saleDate:string}|undefined : undefined;
       if (!original) throw new HttpError(409, 'Nerasta kreditinio dokumento pirminė sąskaita.');
-      correction = { originalNumber: [original.series,original.number].filter(Boolean).join(' '), originalDate: original.saleDate, reason: sale.correctionReason || '' };
+      correction = { originalNumber: [original.series,original.number].filter(Boolean).join(' '), originalDate: original.saleDate, reason: sale.correctionReason || '', kind: sale.docType === 'KS' ? 'KS' : 'DS' };
     }
     const vatMode=taxMode(sale.sellerVatMode,sale.sellerIsVatPayer ?? seller.isVatPayer);
     const isVatPayer=vatMode==='STANDARD_VAT';
@@ -49,7 +51,8 @@ export function invoiceDocument(id: number, companyId: number, requestedLang?: u
     return { mailTo, lang: resolveDocLang(requestedLang, client?.documentLang), ...(logo ? { logo } : {}), vatMode, companyId, id, number: [sale.series,sale.number].filter(Boolean).join(' '), date: sale.saleDate, dueDate: sale.payUntil, currency: sale.currencyCode || 'EUR', isVatPayer, seller, buyer, items: items.map(i=>({...i, price: i.price === 0 && i.quantity > 0 && i.sumWithoutVat !== 0 ? i.sumWithoutVat / i.quantity : i.price})), net: sale.sumWithoutVat, vat: sale.vat, total: sale.sumWithVat, ...(correction ? { correction } : {}), ...(reverseCharge ? { reverseCharge } : {}) };
   })();
 }
-export function invoiceFilename(doc: Pick<InvoiceDocument,'number'>) { return 'Invoice-' + doc.number.replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,80) + '.pdf'; }
+const FILE_PREFIX: Record<OfferKind, string> = { QUOTE: 'Quote-', ORDER: 'Order-', PROFORMA: 'Proforma-' };
+export function invoiceFilename(doc: Pick<InvoiceDocument,'number'|'offer'>) { return (doc.offer ? FILE_PREFIX[doc.offer.kind] : 'Invoice-') + doc.number.replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,80) + '.pdf'; }
 export function invoiceEmailDraft(doc: InvoiceDocument) {
   return { to: doc.mailTo || doc.buyer.email || '', lang: doc.lang, ...invoiceMailDraft(doc.lang, { number: doc.number, total: doc.total, currency: doc.currency, dueDate: doc.dueDate, seller: doc.seller.name }) };
 }

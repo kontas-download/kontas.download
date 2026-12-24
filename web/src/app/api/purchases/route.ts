@@ -1,4 +1,5 @@
 import { createPurchase } from '@/lib/purchases';
+import { approvalState } from '@/lib/approvals';
 import { withDocuments } from '@/lib/purchase-document-attach';
 import { requireApiAccess, checkOrigin, withCurrentActor } from '@/lib/access';
 import { apiError, assertFormCompany, HttpError } from '@/lib/errors';
@@ -38,7 +39,7 @@ export async function POST(request: Request) {
     const { companyId: formCompanyId, ...body } = await request.json();
     assertFormCompany(formCompanyId, companyId);
     const { purchase, items } = await withCurrentActor(() => createPurchase(companyId, body));
-    return NextResponse.json({ success: true, purchase, items });
+    return NextResponse.json({ success: true, purchase: { ...(purchase as object), approvalState: approvalState(getDb(), (purchase as { id: number }).id) }, items });
   } catch (err: any) {
     return apiError(err);
   }

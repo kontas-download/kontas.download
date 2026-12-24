@@ -1,3 +1,4 @@
+import { todayVilnius } from './dates';
 import { companyTaxMode } from './tax';
 import { requirePageAccess } from './access';
 import { cookies } from 'next/headers';
@@ -88,7 +89,7 @@ export async function getActiveCompany(): Promise<Company> {
   const db = getDb();
   const id = await getActiveCompanyId();
   const company = db.prepare('SELECT * FROM Company WHERE id = ?').get(id) as Company;
-  return {...company,taxPeriods:db.prepare('SELECT effectiveFrom,mode FROM CompanyTaxPeriod WHERE companyId=? ORDER BY effectiveFrom').all(id) as {effectiveFrom:string;mode:string}[],effectiveTaxMode:companyTaxMode(id,new Date().toISOString().slice(0,10))};
+  return {...company,taxPeriods:db.prepare('SELECT effectiveFrom,mode FROM CompanyTaxPeriod WHERE companyId=? ORDER BY effectiveFrom').all(id) as {effectiveFrom:string;mode:string}[],effectiveTaxMode:companyTaxMode(id,todayVilnius())};
 }
 
 /**

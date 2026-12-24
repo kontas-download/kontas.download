@@ -4,7 +4,7 @@
 
 Checked on 26 October 2026 against official public sources and the code of that time. This is a project study: the new returns and integrations described below are not implemented yet. No sign-in to the company's personal account was made, and the company's actual tax obligations were not confirmed from VMI registration data.
 
-**What is fact and what is plan.** The sections "Stage ... done" and "Update" describe what already exists in the program. Everything else (requirements, the table of returns, the designed process, the P0-P2 order, connecting to EDS and i.MAS) is notes and plans, not features of the program. At present the program **submits nothing to VMI**: it prepares an i.SAF XML file and an FR0600 draft for manual submission. The files in `docs/vmi/` (official PDFs and XSD) are kept in the private repository and are not part of the public distribution.
+**What is fact and what is plan.** The sections "Stage ... done" and "Update" describe what already exists in the program. Everything else (requirements, the table of returns, the designed process, the P0-P2 order, connecting to EDS and i.MAS) is notes and plans, not features of the program. Since 2026-12-24 a prepared `.ffdata` file can be sent to VMI EDS and Sodra EDAS with a button (see the section before the last), and the i.SAF registers can be filed with i.MAS (see the last section). The files in `docs/vmi/` (official PDFs and XSD) are kept in the private repository and are not part of the public distribution.
 
 ## The company's tax profile
 
@@ -133,3 +133,18 @@ Source: the official VMI table "Dažniausiai pasitaikančių sandorių deklaravi
 
 - The rule for the sign of amounts was confirmed by the VMI document "Sąskaitų faktūrų duomenų importo i.SAF..." (`docs/vmi/isaf_importo_aprasymas.pdf`, 2022): a negative taxable value is allowed only in a credit or debit invoice; if the corrected invoice is given, the type must be KS/DS/VK/VD; the corrected invoice must exist in the register; PVM must match the value and the rate. Sales KS are exported with negative amounts and a reference to the original invoice. Debit documents and purchase KS are not implemented.
 - A bank statement is accepted in the ISO 20022 camt.053 standard with a check of balances and IBAN. Import of MT940 and CSV was added later (when this note was written MT940 was not yet supported).
+
+## Sending to EDS and EDAS (2026-12-24)
+
+- **VMI EDS:** the methods `SubmitFile` and `CheckFileState` per the official specification. The file stays unconfirmed in EDS: a person confirms it within 3 days, otherwise it is deleted.
+- **Sodra EDAS:** the `DataService` methods `uploadEdasDraft`, `getDocumentStatus`, `getDocumentLink` and `getPossibleDocuments`. The file becomes a draft: a person signs and submits it in EDAS.
+- **Safeguards:** files go out only with sending switched on and only on a button press; a file with errors is not sent; sending again has to be confirmed; after a broken connection the result is marked "unclear".
+- **Checked:** the answers of both services to requests without real access data. Sending a real declaration was not tried.
+
+## Filing i.SAF with i.MAS (2026-12-24)
+
+- **Steps:** `Upload` (MTOM) → `CheckState` → `GetRegistryNumbersByTaxPayer` → `GetRegistryStatus` → confirmation by a person → `SubmitRegistry`. Only the registers shown to the person are filed.
+- **Certificate:** the program makes the key and the CSR, the i.MAS portal issues the certificate (`docs/vmi/iMAS_sertifikato_generavimo_instrukcija.pdf`). The key is stored encrypted.
+- **Namespace:** the specification does not give it and the WSDL is served only to a certificate holder, so the program reads it from the WSDL every time.
+- **Safety:** nothing can be filed when the documents changed after the upload; after a broken connection the state is asked by the `requestNumber` of the program; the demo environment has its own history.
+- **Tested:** against a local HTTPS server that demands a client certificate (`web/tests/imas.cjs`). Not tried with the real or the DEMO i.MAS: that needs a certificate of the company.

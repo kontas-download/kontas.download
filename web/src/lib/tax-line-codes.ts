@@ -156,7 +156,7 @@ export function restoreLineCodes(db: Database.Database, companyId: number, kind:
 // name, when there are such) are taken; when they share one code, the credit line gets it. Lines whose code cannot be told
 // (different codes, mixed coded and automatic lines) are returned so the user is told to assign them. Already coded lines are
 // left as they are, so calling it again only reports what is still missing.
-export function inheritCreditCodes(db: Database.Database, companyId: number, kind: TaxKind, originalId: number, creditId: number): string[] {
+export function inheritCreditCodes(db: Database.Database, companyId: number, kind: TaxKind, originalId: number, creditId: number, note: 'KS' | 'DS' = 'KS'): string[] {
   const original = lineRows(db, kind, originalId);
   if (!original.some(l => l.taxCode)) return [];
   const insert = db.prepare('INSERT INTO TaxLineCode(companyId,kind,itemId,taxCode,note,updatedAt) VALUES(?,?,?,?,?,?)');
@@ -167,7 +167,7 @@ export function inheritCreditCodes(db: Database.Database, companyId: number, kin
     const byName = sameRate.filter(o => o.itemName.trim() === line.itemName.trim());
     const pool = byName.length ? byName : sameRate;
     const codes = new Set(pool.map(o => o.taxCode ?? ''));
-    if (pool.length && codes.size === 1) { const code = [...codes][0]; if (code) insert.run(companyId, kind, line.id, code, 'KS', Date.now()); }
+    if (pool.length && codes.size === 1) { const code = [...codes][0]; if (code) insert.run(companyId, kind, line.id, code, note, Date.now()); }
     else missing.push(line.itemName);
   }
   return missing;

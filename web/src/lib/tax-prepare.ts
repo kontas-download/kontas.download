@@ -1,15 +1,18 @@
 import type Database from 'better-sqlite3';
+import { viesNotes } from './vies';
 import { HttpError } from './errors';
 import { buildFr0564Ffdata, buildFr0600Ffdata, buildGpm312Ffdata, buildGpm313Ffdata, buildPln204Ffdata } from './ffdata';
 import { fr0564Draft } from './fr0564';
 import { fr0600Draft } from './fr0600';
 import { gpm312Draft } from './gpm312';
 import { gpm313Draft } from './gpm313';
-import { buildIsaf } from './isaf';
+import { companyIsaf } from './isaf-file';
 import { pln204Draft } from './pln204';
 import { loadTaxDocuments, standardVatIssues } from './tax-documents';
 import { calendarEvents, type ObligationCode } from './tax-calendar';
 import { todayVilnius } from './dates';
+import { annualDraft, checkText } from './annual-statements';
+import { issueText, samDraft } from './sodra';
 
 // Prepares the file of a tax calendar entry for its period from the existing generators and runs their checks. Nothing is sent anywhere:
 // the person downloads the file and submits it in the system named in `submit`.
@@ -17,13 +20,12 @@ export interface PreparedFile { name: string; mime: string; content: string }
 export interface PrepareIssue { level: 'error' | 'warning'; text: string }
 export interface PreparedObligation {
   code: ObligationCode; title: string; periodStart: string; periodEnd: string; dueNominal: string;
-  files: PreparedFile[]; issues: PrepareIssue[]; submit: { system: 'EDS' | 'EDAS'; url: string };
+  files: PreparedFile[]; issues: PrepareIssue[]; submit: { system: 'EDS' | 'EDAS' | 'RC'; url: string };
   done: boolean; submittedDate: string | null; registrationNo: string | null; note: string | null;
 }
 
-export const SUBMIT_SYSTEMS = { EDS: 'https://deklaravimas.vmi.lt', EDAS: 'https://draudejai.sodra.lt' } as const;
-// Every form the program generates goes to VMI EDS. No Sodra (EDAS) form is generated yet.
-const SYSTEM_OF: Record<ObligationCode, keyof typeof SUBMIT_SYSTEMS> = { FR0600: 'EDS', FR0564: 'EDS', GPM313: 'EDS', GPM312: 'EDS', PLN204: 'EDS' };
+export const SUBMIT_SYSTEMS = { EDS: 'https://deklaravimas.vmi.lt', EDAS: 'https://draudejai.sodra.lt', RC: 'https://www.registrucentras.lt' } as const;
+const SYSTEM_OF: Record<ObligationCode, keyof typeof SUBMIT_SYSTEMS> = { FR0600: 'EDS', FR0564: 'EDS', GPM313: 'EDS', GPM312: 'EDS', PLN204: 'EDS', SAM: 'EDAS', FS: 'RC' };
 export const submitTarget = (code: ObligationCode) => ({ system: SYSTEM_OF[code], url: SUBMIT_SYSTEMS[SYSTEM_OF[code]] });
 
 const addDays = (date: string, n: number) => new Date(Date.parse(date + 'T00:00:00Z') + n * 86_400_000).toISOString().slice(0, 10);
@@ -55,11 +57,12 @@ export function prepareObligation(db: Database.Database, companyId: number, code
         warn(draft.manual); warn(draft.unreviewed); warn(draft.notes);
         files.push({ name: `${stem}.ffdata`, mime: XML, content: buildFr0600Ffdata({ header: vatHeader, period: { start: periodStart, end: periodEnd }, fields: draft.fields, extended: draft.extended, createdOn: today }) });
         // The i.SAF register is submitted together with FR0600.
-        const isaf = buildIsaf({ company: { name: company.name, code: company.code, vatCode: company.vatCode }, period: { start: periodStart, end: periodEnd }, sales, purchases, software: { company: 'kontas.download', name: 'kontas.download', version: '0.2.2' } });
+        const isaf = companyIsaf(db, companyId, periodStart, periodEnd);
         if (isaf.xml) files.push({ name: `iSAF_${periodStart}_${periodEnd}.xml`, mime: XML, content: isaf.xml });
         else { issues.push({ level: 'error', text: 'i.SAF nesudarytas: reikalingas rankinis dokumentų patikrinimas' }); fail(isaf.issues); }
       } else {
         const draft = fr0564Draft(sales);
+        draft.notes.push(...viesNotes(db, companyId, draft.rows, periodStart));
         if (!draft.complete) issues.push({ level: 'warning', text: 'FR0564 juodraštis neišsamus: patikrinkite eilutes EDS' });
         warn(draft.manual); warn(draft.notes); warn(draft.notFilled);
         files.push({ name: `${stem}.ffdata`, mime: XML, content: buildFr0564Ffdata({ header: { ...vatHeader, year, month }, rows: draft.rows, totals: draft.totals, createdOn: today }) });
@@ -69,6 +72,15 @@ export function prepareObligation(db: Database.Database, companyId: number, code
     const draft = gpm313Draft(db, companyId, year, month);
     warn(draft.notes); warn(draft.notFilled);
     files.push({ name: `${stem}.ffdata`, mime: XML, content: buildGpm313Ffdata({ header: { ...header, year, month }, f5: draft.totals.f5, f6: draft.f6, f7: draft.f7, createdOn: today }) });
+  } else if (code === 'SAM') {
+    const draft = samDraft(db, companyId, year, month, today);
+    for (const issue of draft.issues) issues.push({ level: issue.level, text: issueText(issue) });
+    if (draft.file) files.push({ ...draft.file, mime: XML });
+  } else if (code === 'FS') {
+    // The set is a PDF made on its own page; here only its checks are shown.
+    const draft = annualDraft(db, companyId, year, today);
+    for (const check of draft.checks) issues.push({ level: check.level, text: checkText(check) });
+    if (!draft.approvedOn) issues.push({ level: 'warning', text: 'Ataskaitos dar nepažymėtos patvirtintomis' });
   } else if (code === 'GPM312') {
     const draft = gpm312Draft(db, companyId, year);
     warn(draft.notes); warn(draft.notFilled);

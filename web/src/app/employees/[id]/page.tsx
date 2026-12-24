@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { requirePageAccess } from '@/lib/access';
 import { getDb } from '@/lib/db';
+import { HttpError } from '@/lib/errors';
 import { getActiveCompanyId } from '@/lib/company';
 import { getEmployeeCard } from '@/lib/payroll-runs';
 import { pageTitle } from '@/lib/i18n/page-title';
@@ -19,9 +20,10 @@ export default async function EmployeeCardPage({ params }: { params: Promise<{ i
   if (raw === 'new') return <EmployeeCardClient card={null} positions={positions} clients={clients} />;
   const id = Number(raw);
   if (!Number.isSafeInteger(id) || id <= 0) notFound();
-  try {
-    return <EmployeeCardClient card={getEmployeeCard(db, companyId, id)} positions={positions} clients={clients} />;
-  } catch {
-    notFound();
+  let card;
+  try { card = getEmployeeCard(db, companyId, id); } catch (err) {
+    if (err instanceof HttpError && err.status === 404) notFound();
+    throw err;
   }
+  return <EmployeeCardClient card={card} positions={positions} clients={clients} />;
 }

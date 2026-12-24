@@ -190,7 +190,8 @@ test('freshness: as-of date, overdue reviews and provisional count with injected
   assert.ok(now.provisional > 0);
   const late = rulesFreshness('2027-01-01');
   assert.equal(late.daysOld, 66);
-  assert.equal(late.overdue.length, rules.list().filter(e => e.effectiveTo === null || e.effectiveTo >= '2027-01-01').length);
+  assert.equal(late.overdue.length, rules.list().filter(e => (e.effectiveTo === null || e.effectiveTo >= '2027-01-01') && e.reviewBy < '2027-01-01').length);
+  assert.ok(late.overdue.length > 0);
   const base = { topic: 'vat', title: { lt: 'x', ru: 'x', en: 'x' }, unit: 'percent', value: 1, basis: { actTitle: 'x' }, verifiedBy: 'x', example: 'x' };
   const injected = [
     { ...base, id: 'a.one', effectiveFrom: '2020-01-01', effectiveTo: null, status: 'verified', verifiedOn: '2024-01-01', reviewBy: '2025-06-01' },

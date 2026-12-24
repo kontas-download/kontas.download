@@ -25,5 +25,14 @@ test('card labels follow the columns, also under spanning heads', () => {
 });
 
 test('the overview and the invoice list decide "paid" by the same rule', () => {
-  for (const page of ['app/page.tsx', 'app/invoices/page.tsx']) assert.match(fs.readFileSync(path.join(src, page), 'utf8'), /openIds\.has\(s\.id\) \? 'Neapmokėta' : 'Apmokėta'/);
+  for (const page of ['app/page.tsx', 'app/invoices/page.tsx']) assert.match(fs.readFileSync(path.join(src, page), 'utf8'), /openDocuments\(db, companyId\)[\s\S]*(?:openIds|open)\.has\(s\.id\) \? 'Neapmokėta' : 'Apmokėta'/);
+});
+
+test('today is the date in Lithuania: after midnight the UTC date is still yesterday', () => {
+  const m = { exports: {} };
+  new Function('module', 'exports', ts.transpileModule(fs.readFileSync(path.join(src, 'lib/dates.ts'), 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(m, m.exports);
+  const { todayVilnius } = m.exports;
+  assert.equal(todayVilnius(new Date('2026-12-31T22:30:00Z')), '2027-01-01');
+  const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(path.join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(dir, e.name)] : []);
+  assert.deepEqual(walk(src).filter(f => /new Date\(\)\.toISOString\(\)\.(slice\(0, ?10\)|split\('T'\))/.test(fs.readFileSync(f, 'utf8'))).map(f => path.relative(src, f)), []);
 });

@@ -5,7 +5,7 @@ import { getActiveCompanyId } from '@/lib/company';
 import { salePayments, setSalePaymentStatus } from '@/lib/payments';
 import { NextResponse } from 'next/server';
 
-// Marks a sales invoice as paid (settled like cash) or unpaid (manual settlements removed).
+// Marks a sales invoice as paid (settled like cash, on `date` or today) or unpaid (manual settlements removed).
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const denied = await requireApiAccess();
@@ -16,7 +16,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     if (!Number.isSafeInteger(id) || id <= 0) throw new HttpError(400, 'Neteisingas ID');
     const body = await request.json().catch(() => ({}));
     const companyId = await getActiveCompanyId();
-    const sale = await withCurrentActor(() => setSalePaymentStatus(getDb(), companyId, id, body?.status));
+    const sale = await withCurrentActor(() => setSalePaymentStatus(getDb(), companyId, id, body?.status, typeof body?.date === 'string' ? body.date : undefined));
     return NextResponse.json({ success: true, sale, payments: salePayments(getDb(), companyId, id).get(id) ?? [] });
   } catch (err) {
     return apiError(err);

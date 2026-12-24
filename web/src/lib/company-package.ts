@@ -3,11 +3,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import type Database from 'better-sqlite3';
 import { codesFor } from './tax-codes';
+import { TRIP_SOURCE, tripDoc } from './business-trips';
 import { documentsRootFor } from './document-files';
 import { ensureLocalFile, remotePut } from './document-remote';
 
 // Company export package: one JSON file with everything that belongs to one company, so it can be restored as a NEW company.
-// Deliberately excluded: SMTP settings (CompanyMailSettings, encrypted passwords), state system access data (CompanyApiCredential, same rule), the bank API connection (BankApiSettings, BankApiAuthState, BankApiSession, BankApiAccount: encrypted key and bank sessions, same rule), the filing attempt log (FilingAttempt), the document mailbox settings (CompanyDocumentInbox, same rule), users, sessions, login attempts,
+// Deliberately excluded: SMTP settings (CompanyMailSettings, encrypted passwords), state system access data (CompanyApiCredential, ImasCertificate, same rule), the bank API connection (BankApiSettings, BankApiAuthState, BankApiSession, BankApiAccount: encrypted key and bank sessions, same rule), the filing logs (FilingAttempt, IsafTransfer), the approval route and open approval steps (ApprovalRoute, ApprovalStep, PurchaseApproval: they name users), the document mailbox settings (CompanyDocumentInbox, same rule), users, sessions, login attempts,
 // the PDF invoice archive and supplier XML originals (evidence stays in the source database and its backups).
 // Included: the purchase document originals (PurchaseDocument rows and the files themselves, base64 under data.documentFiles).
 export const PACKAGE_FORMAT = 'kontas-company';
@@ -34,7 +35,7 @@ export const TABLES: Record<string, Spec & { table: string; where: string; order
   saleItems: { table: 'SaleItem', where: 'saleId IN (SELECT id FROM Sale WHERE companyId=?)', order: 'id', columns: t('id:i,saleId:i,itemName,itemCode,quantity:n,price:n,priceWithVat:n,vatRate:n,sumWithoutVat:n,sumWithVat:n,warehouseName') },
   purchases: { table: 'Purchase', where: 'companyId=?', order: 'id', columns: t('id:i,externalId:i,series,number,purchaseDate,clientId:i,clientName,clientCode,sumWithoutVat:n,vat:n,sumWithVat:n,currencyCode,notes,createdAt,buyerVatMode,deductionPercent:n,deductibleVat:n,debitAccount,warehouseName,docType,originalPurchaseId:i,correctionReason,paidBy,paidByName,reimbursedAt,evidenceType,paymentMethod,cardLast4,cashRegisterNo,receiptNo,documentTime,personAccount') },
   // Originals of purchase documents (the files travel in data.documentFiles); confirmedBy is not exported (users are not in the package).
-  purchaseDocuments: { table: 'PurchaseDocument', where: 'companyId=?', order: 'id', columns: t('purchaseId:i,fileName,mimeType,size:i,sha256,storagePath,source,sender,receivedAt,status,extractedJson,error,model,createdAt,confirmedAt,visualName,visualSha256,originalSender,role') },
+  purchaseDocuments: { table: 'PurchaseDocument', where: 'companyId=?', order: 'id', columns: t('purchaseId:i,fileName,mimeType,size:i,sha256,storagePath,source,sender,receivedAt,status,extractedJson,error,model,createdAt,confirmedAt,visualName,visualSha256,originalSender,role,paymentProof:i') },
   purchaseItems: { table: 'PurchaseItem', where: 'purchaseId IN (SELECT id FROM Purchase WHERE companyId=?)', order: 'id', columns: t('id:i,purchaseId:i,itemName,itemCode,quantity:n,price:n,sumWithoutVat:n,sumWithVat:n,vatRate:n') },
   bankTransactions: { table: 'BankTransaction', where: 'companyId=?', order: 'id', columns: t('id:i,externalId:i,date,number,clientName,clientCode,sum:n,correspondenceAccountCode,accountingBankInternalName,notes,importHash,importBatch,counterAccount') },
   bankRules: { table: 'BankRule', where: 'companyId=?', order: 'position,id', columns: t('position:i,direction,party,details,account,active:i') },
@@ -48,7 +49,7 @@ export const TABLES: Record<string, Spec & { table: string; where: string; order
   payrollCodes: { table: 'PayrollCode', where: 'companyId=?', order: 'kind,code', columns: t('kind,code,name,printName,category,sortOrder:i') },
   workShifts: { table: 'WorkShift', where: 'companyId=?', order: 'name', columns: t('name,weekJson') },
   // Employees, monthly payroll runs (draft and posted), their lines and the append-only change log. All keys are optional on import.
-  employees: { table: 'Employee', where: 'companyId=?', order: 'id', columns: t('id:i,name,personalCode,position,baseSalary:n,contractType,applyNpd:i,pensionAccumulation:i,accidentRate:n,startDate,endDate,active:i,createdAt,updatedAt,agreementNumber,agreementDate,email,phone,bankAccount,address,notes,employmentKind,clientId:i') },
+  employees: { table: 'Employee', where: 'companyId=?', order: 'id', columns: t('id:i,name,personalCode,position,baseSalary:n,contractType,applyNpd:i,pensionAccumulation:i,accidentRate:n,startDate,endDate,active:i,createdAt,updatedAt,agreementNumber,agreementDate,email,phone,bankAccount,address,notes,employmentKind,clientId:i,vacationDaysPerYear:n,vacationBalanceDays:n,vacationBalanceDate') },
   // Letters module: templates and the log of sent letters (recipient address and text only, no credentials).
   // Automation switches (the run log stays in the source database; template links are restored, the rest is per company).
   automationSettings: { table: 'AutomationSettings', where: 'companyId=?', order: 'companyId', columns: t('recurringEnabled:i,remindersEnabled:i,reminderDays,reminderTemplateId:i,bankMatchEnabled:i,digestEnabled:i,digestWeekday:i,taxEnabled:i,taxDaysBefore:i,notifyEmail,updatedAt') },
@@ -78,6 +79,31 @@ export const TABLES: Record<string, Spec & { table: string; where: string; order
   fixedAssets: { table: 'FixedAsset', where: 'companyId=?', order: 'id', columns: t('id:i,code,name,category,acquisitionDate,commissioningDate,cost:n,residualValue:n,usefulLifeMonths:i,method,decliningFactor:n,assetAccount,accumulatedAccount,expenseAccount,disposalAccount,disposedAt,disposalProceeds:n,disposalReason,notes,createdAt,updatedAt,updatedBy:i') },
   fixedAssetPostings: { table: 'FixedAssetPosting', where: 'companyId=?', order: 'id', columns: t('id:i,assetId:i,period,date,kind,method,amount:n,bookValueAfter:n,debitAccount,creditAccount,docNumber,description,actorId:i,createdAt') },
   fixedAssetChanges: { table: 'FixedAssetChange', where: 'companyId=?', order: 'id', columns: t('id:i,assetId:i,field,oldValue,newValue,reason,actorId:i,createdAt') },
+  // Amounts of foreign currency purchases as printed on the document (the basis of the currency revaluation).
+  purchaseForeignAmounts: { table: 'PurchaseForeignAmount', where: 'companyId=?', order: 'purchaseId', columns: t('purchaseId:i,currency,rate:n,rateDate,rateSource,net:n,vat:n,gross:n') },
+  // Vehicles: norms, trip log, fuel fills and measured tank balances.
+  vehicles: { table: 'Vehicle', where: 'companyId=?', order: 'id', columns: t('id:i,plate,name,fuel,startDate,startOdometer:i,startTank:n,active:i,createdAt') },
+  vehicleNorms: { table: 'VehicleNorm', where: 'companyId=?', order: 'vehicleId,validFrom', columns: t('vehicleId:i,validFrom,norm:n,orderNo') },
+  vehicleTrips: { table: 'VehicleTrip', where: 'companyId=?', order: 'id', columns: t('vehicleId:i,date,driver,route,purpose,odometerFrom:i,odometerTo:i,private:i') },
+  vehicleFuel: { table: 'VehicleFuel', where: 'companyId=?', order: 'id', columns: t('vehicleId:i,date,quantity:n,amount:n,purchaseId:i,note') },
+  // Sodra notices: the insurer's details and the employees' notice data.
+  annualStatements: { table: 'AnnualStatement', where: 'companyId=?', order: 'year', columns: t('year:i,formSet,precision,details,moves,approvedOn,approvalDocument,snapshot,updatedAt') },
+  sodraSettings: { table: 'SodraSettings', where: 'companyId=?', order: 'companyId', columns: t('insurerCode,managerName,preparer') },
+  employeeSodra: { table: 'EmployeeSodra', where: 'companyId=?', order: 'employeeId', columns: t('employeeId:i,firstName,lastName,insuranceSeries,insuranceNumber,foreigner:i,birthDate,foreignCode,professionCode,contractCode,endLaw,endLawName,endArticle,endPart,endPoint,endMonths:n') },
+  vehicleTanks: { table: 'VehicleTank', where: 'companyId=?', order: 'vehicleId,month', columns: t('vehicleId:i,month,tankEnd:n') },
+  // Answers of VIES about counterparties' VAT codes (evidence for 0 % supplies).
+  viesChecks: { table: 'ViesCheck', where: 'companyId=?', order: 'id', columns: t('vatCode,valid:i,name,address,consultationNumber,requesterVatCode,checkedAt') },
+  // Cost objects with the documents assigned to them, the leave register, business trips, and quotes / orders / pro forma invoices.
+  costObjects: { table: 'CostObject', where: 'companyId=?', order: 'id', columns: t('id:i,code,name,kind,active:i,createdAt') },
+  costAssignments: { table: 'CostAssignment', where: 'companyId=?', order: 'sourceType,sourceId', columns: t('sourceType,sourceId:i,costObjectId:i') },
+  // Comments and approval decisions as written; the author stays as a name, because users are not in the package.
+  documentComments: { table: 'DocumentComment', where: 'companyId=?', order: 'id', columns: t('sourceType,sourceId:i,kind,authorName,text,createdAt') },
+  employeeVacations: { table: 'EmployeeVacation', where: 'companyId=?', order: 'id', columns: t('employeeId:i,dateFrom,dateTo,kind,workDays:n,dailyAverage:n,pay:n,note,createdAt') },
+  businessTrips: { table: 'BusinessTrip', where: 'companyId=?', order: 'id', columns: t('id:i,employeeId:i,personName,personAccount,country,destination,purpose,orderNo,dateFrom,dateTo,dailyRate:n,shortDays:i,perDiem:n,perDiemManual:i,expenseAccount,reportDate,note,createdAt') },
+  businessTripLinks: { table: 'BusinessTripLink', where: 'companyId=?', order: 'sourceType,sourceId', columns: t('tripId:i,sourceType,sourceId:i') },
+  salesOffers: { table: 'SalesOffer', where: 'companyId=?', order: 'id', columns: t('id:i,kind,series,number,date,dueDate,clientId:i,clientName,clientCode,clientVatCode,currencyCode,sellerVatMode,sumWithoutVat:n,vat:n,sumWithVat:n,notes,status,sourceOfferId:i,saleId:i,createdAt,updatedAt') },
+  salesOfferItems: { table: 'SalesOfferItem', where: 'offerId IN (SELECT id FROM SalesOffer WHERE companyId=?)', order: 'id', columns: t('offerId:i,itemName,itemCode,quantity:n,price:n,vatRate:n,taxCode,sumWithoutVat:n,sumWithVat:n') },
+  salesOfferDeliveries: { table: 'SalesOfferDelivery', where: 'companyId=?', order: 'createdAt,requestId', columns: t('offerId:i,requestId,recipient,status,messageId,createdAt:i') },
   auditHistory: { table: 'AccountingAudit', where: 'companyId=?', order: 'id', columns: t('id:i,entity,recordId:i,action,beforeJson,afterJson,actorId:i,createdAt') },
 };
 
@@ -208,7 +234,7 @@ export function importCompanyPackage(db: Database.Database, input: unknown, opti
   unique('saleItems'); unique('purchaseItems'); unique('payrollEmployees'); unique('payrollDetails'); unique('generalEntries'); unique('paymentAllocations'); unique('manualSettlements'); unique('stockItems'); const stockIds = ids('stockItems'), movementIds = unique('inventoryMovements'), assetIds = unique('fixedAssets'); unique('inventoryLayers'); unique('fixedAssetPostings'); unique('fixedAssetChanges'); const employeeIds = unique('employees'), runIds = unique('payrollRuns'); unique('payrollRunLines'); unique('payrollLogs');
   const saleById = new Map(rows.sales.map(s => [s.id, s])), purchaseById = new Map(rows.purchases.map(p => [p.id, p]));
   const broken = (table: string, index: number, field: string) => problems.push(problem('brokenLink', `${table}[${index}].${field}: nuoroda į neegzistuojantį įrašą`, { table, index, field }));
-  rows.sales.forEach((s, i) => { if (s.originalSaleId != null && (!saleById.has(s.originalSaleId) || (saleById.get(s.originalSaleId)!.docType ?? 'SF') !== 'SF' || s.docType !== 'KS')) broken('sales', i, 'originalSaleId'); });
+  rows.sales.forEach((s, i) => { if (s.originalSaleId != null && (!saleById.has(s.originalSaleId) || (saleById.get(s.originalSaleId)!.docType ?? 'SF') !== 'SF' || saleById.get(s.originalSaleId)!.originalSaleId != null || ((s.docType ?? 'SF') !== 'KS' && (s.docType ?? 'SF') !== 'SF'))) broken('sales', i, 'originalSaleId'); }); // KS = credit note, SF with an original = debit note
   rows.purchases.forEach((p, i) => { if (p.originalPurchaseId != null && (!purchaseById.has(p.originalPurchaseId) || (purchaseById.get(p.originalPurchaseId)!.docType ?? 'SF') !== 'SF' || p.docType !== 'KS')) broken('purchases', i, 'originalPurchaseId'); });
   rows.inventoryMovements.forEach((r, i) => {
     if (!stockIds.has(r.stockItemId as number)) broken('inventoryMovements', i, 'stockItemId');
@@ -249,10 +275,25 @@ export function importCompanyPackage(db: Database.Database, input: unknown, opti
     if (codeKeys.has(key)) problems.push(problem('duplicateTaxCode', `taxLineCodes[${i}]: eilutė pakete jau turi kodą`, { table: 'taxLineCodes', index: i, field: 'itemId' }));
     codeKeys.add(key);
   });
+  const objectIds = unique('costObjects'), tripIds = unique('businessTrips'), offerIds = unique('salesOffers');
+  const manualEntryIds = new Set(rows.generalEntries.filter(r => r.sourceType === 'MANUAL').map(r => r.id));
+  const linkable: Record<string, Set<unknown>> = { SALE: saleIds, PURCHASE: purchaseIds, BANK: bankIds, ENTRY: manualEntryIds };
+  rows.purchaseForeignAmounts.forEach((r, i) => { if (!purchaseIds.has(r.purchaseId as number)) broken('purchaseForeignAmounts', i, 'purchaseId'); });
+  rows.costAssignments.forEach((r, i) => { if (!objectIds.has(r.costObjectId as number)) broken('costAssignments', i, 'costObjectId'); if (!linkable[String(r.sourceType)]?.has(r.sourceId)) broken('costAssignments', i, 'sourceId'); });
+  rows.documentComments.forEach((r, i) => { if (!['SALE', 'PURCHASE'].includes(String(r.sourceType)) || !linkable[String(r.sourceType)].has(r.sourceId)) broken('documentComments', i, 'sourceId'); });
+  rows.employeeSodra.forEach((r, i) => { if (!employeeIds.has(r.employeeId as number)) broken('employeeSodra', i, 'employeeId'); });
+  const vehicleIds = unique('vehicles');
+  for (const key of ['vehicleNorms', 'vehicleTrips', 'vehicleFuel', 'vehicleTanks']) rows[key].forEach((r, i) => { if (!vehicleIds.has(r.vehicleId as number)) broken(key, i, 'vehicleId'); });
+  rows.vehicleFuel.forEach((r, i) => { if (r.purchaseId != null && !purchaseIds.has(r.purchaseId as number)) broken('vehicleFuel', i, 'purchaseId'); });
+  rows.employeeVacations.forEach((r, i) => { if (!employeeIds.has(r.employeeId as number)) broken('employeeVacations', i, 'employeeId'); });
+  rows.businessTrips.forEach((r, i) => { if (r.employeeId != null && !employeeIds.has(r.employeeId as number)) broken('businessTrips', i, 'employeeId'); });
+  rows.businessTripLinks.forEach((r, i) => { if (!tripIds.has(r.tripId as number)) broken('businessTripLinks', i, 'tripId'); if (r.sourceType === 'ENTRY' || !linkable[String(r.sourceType)]?.has(r.sourceId)) broken('businessTripLinks', i, 'sourceId'); });
+  rows.salesOffers.forEach((r, i) => { if (r.sourceOfferId != null && !offerIds.has(r.sourceOfferId as number)) broken('salesOffers', i, 'sourceOfferId'); if (r.saleId != null && !saleIds.has(r.saleId as number)) broken('salesOffers', i, 'saleId'); });
+  for (const key of ['salesOfferItems', 'salesOfferDeliveries']) rows[key].forEach((r, i) => { if (!offerIds.has(r.offerId as number)) broken(key, i, 'offerId'); });
   rows.taxCodeReviews.forEach((r, i) => { if ((r.kind === 'SALE' ? saleIds : r.kind === 'PURCHASE' ? purchaseIds : new Set()).has(r.docId as number) === false) broken('taxCodeReviews', i, 'docId'); });
   rows.recurringInvoices.forEach((r, i) => { if (!clientIds.has(r.clientId as number)) broken('recurringInvoices', i, 'clientId'); });
   rows.recurringRuns.forEach((r, i) => { if (!recurringIds.has(r.recurringId as number) || !saleIds.has(r.saleId as number)) broken('recurringRuns', i, 'saleId'); });
-  for (const key of ['sales', 'purchases', 'generalEntries']) {
+  for (const key of ['sales', 'purchases', 'generalEntries', 'salesOffers']) {
     const dangling = rows[key].filter(r => r.clientId != null && !clientIds.has(r.clientId as number)).length;
     if (dangling) warnings.push(problem('clientDropped', `${key}: ${dangling} nuorodų į paketo neįtrauktus kontrahentus bus išvalyta (dokumento rekvizitai išsaugomi)`, { table: key, count: dangling }));
   }
@@ -296,7 +337,9 @@ export function importCompanyPackage(db: Database.Database, input: unknown, opti
       for (const r of rows.clients) map.client.set(r.id, insert('Client', { ...pick(r, ['id']), externalId: null, companyId }));
       for (const r of rows.stockItems) map.stock.set(r.id, insert('StockItem', { ...pick(r, ['id']), externalId: null, companyId }));
       const isCredit = (r: Row) => r.docType === 'KS';
-      for (const r of rows.sales.filter(r => !isCredit(r))) map.sale.set(r.id, insert('Sale', { ...pick(r, ['id']), externalId: null, clientId: client(r.clientId), companyId }));
+      // Originals first, then debit notes (they raise the payment cap of their original, so they precede the payments).
+      for (const r of rows.sales.filter(r => !isCredit(r) && r.originalSaleId == null)) map.sale.set(r.id, insert('Sale', { ...pick(r, ['id']), externalId: null, clientId: client(r.clientId), companyId }));
+      for (const r of rows.sales.filter(r => !isCredit(r) && r.originalSaleId != null)) map.sale.set(r.id, insert('Sale', { ...pick(r, ['id']), externalId: null, clientId: client(r.clientId), originalSaleId: map.sale.get(r.originalSaleId), companyId }));
       for (const r of rows.purchases.filter(r => !isCredit(r))) map.purchase.set(r.id, insert('Purchase', { ...pick(r, ['id']), externalId: null, clientId: client(r.clientId), companyId }));
       for (const r of rows.bankTransactions) map.bank.set(r.id, insert('BankTransaction', { ...pick(r, ['id']), externalId: null, companyId }));
       for (const r of rows.payrolls) map.payroll.set(r.id, insert('Payroll', { ...pick(r, ['id']), externalId: null, companyId }));
@@ -361,6 +404,23 @@ export function importCompanyPackage(db: Database.Database, input: unknown, opti
       for (const r of rows.taxCodeReviews) insert('TaxCodeReview', { ...r, companyId, docId: (r.kind === 'SALE' ? map.sale : map.purchase).get(r.docId) });
       for (const r of rows.recurringInvoices) map.recurring.set(r.id, insert('RecurringInvoice', { ...pick(r, ['id']), clientId: map.client.get(r.clientId), companyId }));
       for (const r of rows.recurringRuns) insert('RecurringRun', { ...r, recurringId: map.recurring.get(r.recurringId), saleId: map.sale.get(r.saleId) });
+      for (const r of rows.purchaseForeignAmounts) insert('PurchaseForeignAmount', { ...r, companyId, purchaseId: map.purchase.get(r.purchaseId) });
+      for (const r of rows.annualStatements) insert('AnnualStatement', { ...r, companyId });
+      for (const r of rows.sodraSettings) insert('SodraSettings', { ...r, companyId });
+      for (const r of rows.employeeSodra) insert('EmployeeSodra', { ...r, companyId, employeeId: map.employee.get(r.employeeId) });
+      const vehicleMap = new Map<unknown, number>();
+      for (const r of rows.vehicles) vehicleMap.set(r.id, insert('Vehicle', { ...pick(r, ['id']), companyId }));
+      for (const key of ['vehicleNorms', 'vehicleTrips', 'vehicleTanks'] as const) for (const r of rows[key]) insert(TABLES[key].table, { ...r, companyId, vehicleId: vehicleMap.get(r.vehicleId) });
+      for (const r of rows.vehicleFuel) insert('VehicleFuel', { ...r, companyId, vehicleId: vehicleMap.get(r.vehicleId), purchaseId: r.purchaseId == null ? null : map.purchase.get(r.purchaseId) });
+      for (const r of rows.viesChecks) insert('ViesCheck', { ...r, companyId });
+      for (const r of rows.employeeVacations) insert('EmployeeVacation', { ...r, companyId, employeeId: map.employee.get(r.employeeId) });
+      const tripMap = new Map<unknown, number>(), offerMap = new Map<unknown, number>(), objectMap = new Map<unknown, number>();
+      for (const r of rows.businessTrips) tripMap.set(r.id, insert('BusinessTrip', { ...pick(r, ['id']), companyId, employeeId: r.employeeId == null ? null : map.employee.get(r.employeeId) }));
+      for (const r of rows.businessTripLinks) insert('BusinessTripLink', { ...r, companyId, tripId: tripMap.get(r.tripId), sourceId: (r.sourceType === 'BANK' ? map.bank : map.purchase).get(r.sourceId) });
+      for (const r of rows.salesOffers) offerMap.set(r.id, insert('SalesOffer', { ...pick(r, ['id']), companyId, clientId: client(r.clientId), saleId: r.saleId == null ? null : map.sale.get(r.saleId), sourceOfferId: null }));
+      for (const r of rows.salesOffers) if (r.sourceOfferId != null) db.prepare('UPDATE SalesOffer SET sourceOfferId=? WHERE id=?').run(offerMap.get(r.sourceOfferId), offerMap.get(r.id));
+      for (const r of rows.salesOfferItems) insert('SalesOfferItem', { ...r, offerId: offerMap.get(r.offerId) });
+      for (const r of rows.salesOfferDeliveries) insert('SalesOfferDelivery', { ...r, companyId, offerId: offerMap.get(r.offerId) });
       let skippedLogs = 0;
       for (const [key, table] of [['invoiceDeliveries', 'InvoiceDelivery'], ['reminderLogs', 'ReminderLog']] as const) for (const r of rows[key]) {
         // Logs outlive deleted invoices; a log of an invoice that is not in the package cannot point at anything in the copy.
@@ -371,7 +431,7 @@ export function importCompanyPackage(db: Database.Database, input: unknown, opti
 
       // Journal: the triggers have just posted every document by today's rules. The source journal is restored instead, row for
       // row, so historical postings (manual entries, legacy imports, rows posted under older rules) are identical in the copy.
-      const sourceMap: Record<string, Map<unknown, number>> = { SALE: map.sale, PURCHASE: map.purchase, BANK: map.bank, BANK_REMAINDER: map.bank, PAYROLL: map.payroll, SETTLEMENT: map.settlement, INVENTORY: map.movement, FIXED_ASSET: map.assetPosting };
+      const sourceMap: Record<string, Map<unknown, number>> = { SALE: map.sale, PURCHASE: map.purchase, BANK: map.bank, BANK_REMAINDER: map.bank, FX_REVAL: map.purchase, PAYROLL: map.payroll, SETTLEMENT: map.settlement, INVENTORY: map.movement, FIXED_ASSET: map.assetPosting };
       const key = (r: Row) => [r.sourceType, r.sourceId, r.debitAccount, r.creditAccount, Math.round(Number(r.amount) * 100)].join('|');
       const generated = (db.prepare("SELECT sourceType,sourceId,debitAccount,creditAccount,amount FROM GeneralEntry WHERE companyId=? AND sourceType IN ('SALE','PURCHASE','BANK','PAYROLL')").all(companyId) as Row[]).map(key).sort();
       db.prepare('DELETE FROM GeneralEntry WHERE companyId=?').run(companyId);
@@ -383,7 +443,9 @@ export function importCompanyPackage(db: Database.Database, input: unknown, opti
           const target = sourceMap[String(r.sourceType)]?.get(r.sourceId);
           if (target === undefined) unlinked++; else sourceId = target;
         }
-        const row = { ...pick(r, ['id']), companyId, clientId: client(r.clientId), sourceId };
+        // The entry of a business trip is found by its document number, which carries the trip id.
+        const trip = r.sourceType === TRIP_SOURCE ? [...tripMap].find(([old]) => tripDoc(Number(old)) === r.docNumber) : undefined;
+        const row = { ...pick(r, ['id']), companyId, clientId: client(r.clientId), sourceId, ...(trip ? { docNumber: tripDoc(trip[1]) } : {}) };
         map.entry.set(r.id, insert('GeneralEntry', row));
         restored.push(row);
       }
@@ -392,6 +454,11 @@ export function importCompanyPackage(db: Database.Database, input: unknown, opti
       if (generated.join('\n') !== expected.join('\n')) warnings.push(problem('ledgerDiffers', 'Dalis šaltinio įrašų skiriasi nuo to, ką sudarytų dabartinės taisyklės; įrašai perkelti nepakeisti'));
       const totals = (sql: string, ...args: unknown[]) => db.prepare(sql).get(...args) as { n: number; c: number };
       const copy = totals('SELECT COUNT(*) AS n,COALESCE(SUM(ROUND(amount*100)),0) AS c FROM GeneralEntry WHERE companyId=?', companyId);
+      // Assignments last: a manual entry is known only after the journal is restored.
+      for (const r of rows.costObjects) objectMap.set(r.id, insert('CostObject', { ...pick(r, ['id']), companyId }));
+      const assigned: Record<string, Map<unknown, number>> = { SALE: map.sale, PURCHASE: map.purchase, BANK: map.bank, ENTRY: map.entry };
+      for (const r of rows.costAssignments) insert('CostAssignment', { companyId, sourceType: r.sourceType, sourceId: assigned[String(r.sourceType)].get(r.sourceId), costObjectId: objectMap.get(r.costObjectId) });
+      for (const r of rows.documentComments) insert('DocumentComment', { ...r, companyId, sourceId: assigned[String(r.sourceType)].get(r.sourceId) });
       const cashSources: Record<string, Map<unknown, number>> = { SETTLEMENT: map.settlement, BANK: map.bank, ENTRY: map.entry };
       for (const r of rows.cashOrders) {
         const [kind, id] = String(r.source).split(':');
@@ -404,7 +471,7 @@ export function importCompanyPackage(db: Database.Database, input: unknown, opti
       // record exists in the copy) and one IMPORT record. JSON snapshots keep the source ids as they were.
       db.prepare('DELETE FROM AccountingAudit WHERE companyId=? AND id>?').run(companyId, auditStart);
       const auditMap: Record<string, Map<unknown, number>> = { Sale: map.sale, Purchase: map.purchase, BankTransaction: map.bank, Payroll: map.payroll, GeneralEntry: map.entry, SaleItem: map.saleItem, PurchaseItem: map.purchaseItem, PayrollEmployee: map.payrollEmployee, PaymentAllocation: map.allocation, ManualSettlement: map.settlement, InventoryMovement: map.movement, FixedAsset: map.asset, FixedAssetPosting: map.assetPosting, SaleTaxCode: map.saleItem, PurchaseTaxCode: map.purchaseItem, SaleTaxCodeReview: map.sale, PurchaseTaxCodeReview: map.purchase };
-      for (const r of rows.auditHistory) insert('AccountingAudit', { ...pick(r, ['id']), companyId, recordId: r.entity === 'AccountingLock' || r.entity === 'InventorySettings' ? companyId : auditMap[String(r.entity)]?.get(r.recordId) ?? r.recordId, actorId: null });
+      for (const r of rows.auditHistory) insert('AccountingAudit', { ...pick(r, ['id']), companyId, recordId: r.entity === 'AccountingLock' || r.entity === 'InventorySettings' || r.entity === 'ApprovalRoute' ? companyId : auditMap[String(r.entity)]?.get(r.recordId) ?? r.recordId, actorId: null });
       if (lock) db.prepare('INSERT INTO AccountingLock(companyId,lockedThrough,reason) VALUES(?,?,?)').run(companyId, lock.lockedThrough, lock.reason);
       db.prepare("INSERT INTO AccountingAudit(companyId,entity,recordId,action,beforeJson,afterJson,actorId) VALUES(?,'Company',?,'IMPORT',NULL,?,?)")
         .run(companyId, companyId, JSON.stringify({ sourceCompanyId: company.id, sourceName: company.name, exportedAt: String(pkg.exportedAt).slice(0, 40), appVersion: String(pkg.appVersion).slice(0, 40), checksum: String(pkg.checksum).slice(0, 64), counts }), options.actorId ?? null);

@@ -2,6 +2,8 @@ import type { Namespace } from './types';
 
 // [key, lt, ru, en]
 const rows: [string, string, string, string][] = [
+  ['excelDisposed', 'Nurašyta', 'Списано', 'Disposed on'],
+  ['excelLastPeriod', 'Nusidėvėjimas įrašytas iki', 'Амортизация проведена по', 'Depreciated through'],
   ['title', 'Ilgalaikis turtas', 'Основные средства', 'Fixed assets'],
   ['subtitle', 'Turto registras, mėnesio nusidėvėjimas, nurašymas ir pakeitimų žurnalas.', 'Реестр активов, ежемесячная амортизация, списание и журнал изменений.', 'Asset register, monthly depreciation, disposal and the change log.'],
   ['settings', 'Įmonės nustatymai', 'Настройки компании', 'Company settings'],

@@ -33,6 +33,6 @@ export default async function PurchasesPage({ searchParams }: { searchParams: Pr
   const itemsByPurchaseId:Record<number,any[]>={};for(const item of rows)(itemsByPurchaseId[item.purchaseId] ||= []).push(item);
   const accounts=db.prepare("SELECT code,name FROM ChartOfAccount WHERE code NOT LIKE '44%' AND code NOT IN ('2410','2444') ORDER BY code").all() as {code:string;name:string}[];
   const warehouses=(db.prepare("SELECT DISTINCT COALESCE(warehouseName,'Pagrindinis') AS name FROM StockItem WHERE companyId=? ORDER BY name").all(companyId) as {name:string}[]).map(w=>w.name);
-  const mode=companyTaxMode(companyId,new Date().toISOString().slice(0,10));
+  const mode=companyTaxMode(companyId,todayVilnius());
   return <PurchasesClient key={`${period.from}|${period.to}`} period={period} warehouses={warehouses} accounts={accounts} companyMode={mode} itemsByPurchaseId={itemsByPurchaseId} initialPurchases={purchases} clientsList={clients} companyId={companyId} suggest={suggestions(db, companyId, ['purchaseSeries'])} catalog={purchaseCatalog(db, companyId)} />;
 }

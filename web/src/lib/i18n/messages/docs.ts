@@ -2,6 +2,8 @@ import type { Namespace } from './types';
 
 // Received purchase documents: inbox, review screen, recognition settings, reimbursements. [key, lt, ru, en]
 const rows: [string, string, string, string][] = [
+  ['excelCurrency', 'Valiuta', 'Валюта', 'Currency'],
+  ['excelSender', 'Siuntėjas', 'Отправитель', 'Sender'],
   ['navTitle', 'Gauti dokumentai', 'Полученные документы', 'Received documents'],
   ['navBadge', 'Laukia peržiūros: {count}', 'Ожидают проверки: {count}', 'Awaiting review: {count}'],
   ['title', 'Gauti dokumentai', 'Полученные документы', 'Received documents'],
@@ -229,6 +231,12 @@ const rows: [string, string, string, string][] = [
   ['reimbBankWarning', 'Tokia pati suma {date} nurašyta nuo įmonės banko sąskaitos ({name}). Jei mokėta įmonės kortele, pirkime pakeiskite „Kas sumokėjo“ į „Įmonė“.', 'Такая же сумма {date} списана с банковского счёта компании ({name}). Если платили картой компании, измените в покупке «Кто оплатил» на «Компания».', 'The same amount was charged to the company bank account on {date} ({name}). If the company card was used, change "Paid by" of the purchase to the company.'],
   ['reimbPostAnyway', 'Vis tiek įrašyti', 'Всё равно записать', 'Post anyway'],
   ['reimbMark', 'Pažymėti kompensuota', 'Отметить как компенсированное', 'Mark as reimbursed'],
+  ['proofAdd', 'Pridėti mokėjimo įrodymą', 'Добавить подтверждение оплаты', 'Add a proof of payment'],
+  ['proofHint', 'Asmeninės sąskaitos ar kortelės išrašas arba ekrano kopija, kurioje matyti šis mokėjimas (PDF arba nuotrauka).', 'Выписка или снимок экрана личного счёта или карты, где виден этот платёж (PDF или фото).', 'A statement or screenshot of the personal account or card showing this payment (PDF or picture).'],
+  ['proofUploading', 'Įkeliama…', 'Загрузка…', 'Uploading…'],
+  ['proofMissing', 'Nėra mokėjimo įrodymo', 'Нет подтверждения оплаты', 'No proof of payment'],
+  ['proofPresent', 'Mokėjimo įrodymas pridėtas', 'Подтверждение оплаты добавлено', 'Proof of payment added'],
+  ['proofMissingCount', 'Be mokėjimo įrodymo: {count}', 'Без подтверждения оплаты: {count}', 'Without a proof of payment: {count}'],
   ['reimbConfirm', 'Pažymėti, kad {doc} kompensuota asmeniui {name} {date}?', 'Отметить, что {doc} компенсировано лицу {name} {date}?', 'Mark {doc} as reimbursed to {name} on {date}?'],
   ['inboxTitle', 'El. pašto dėžutė dokumentams', 'Почтовый ящик для документов', 'Mailbox for documents'],
   ['inboxIntro', 'Programa kas 5 minutes (debesies versijoje – kas 15 minučių) perskaito nurodytą pašto dėžutę ir leidžiamų siuntėjų laiškų PDF ar nuotraukų priedus išsaugo skiltyje „Gauti dokumentai“. DNS keisti nereikia.', 'Программа каждые 5 минут (в облачной версии – каждые 15 минут) читает указанный ящик и сохраняет PDF и фото из писем разрешённых отправителей в разделе «Полученные документы». Менять DNS не нужно.', 'Every 5 minutes (every 15 minutes on the cloud installation) the program reads the given mailbox and stores the PDF and photo attachments of messages from allowed senders in "Received documents". No DNS changes are needed.'],

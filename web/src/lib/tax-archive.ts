@@ -104,7 +104,8 @@ export function planTaxArchive(companyId: number, fromInput: unknown, toInput: u
       const path = absolutePath(d.storagePath);
       const exists = ensureStoredFile(d.storagePath);
       const role = d.role || 'PRIMARY';
-      const docStem = stem + (ROLE_SUFFIX[role] || '');
+      const proof = (d as { paymentProof?: number | null }).paymentProof === 1;
+      const docStem = stem + (proof ? '_mokejimo_irodymas' : ROLE_SUFFIX[role] || '');
       const zipFile = exists ? `originalai/${uniqueName(docStem, extensionOf(d.storagePath))}` : '';
       if (exists) files.push({ name: zipFile, path, modified: new Date(d.createdAt) });
       let visualZipFile = '';
@@ -114,7 +115,7 @@ export function planTaxArchive(companyId: number, fromInput: unknown, toInput: u
       }
       if (!exists) missing++;
       register.push({
-        ...base, role: ROLE_LABELS[role], originalName: d.fileName, sha256: d.sha256, zipFile, visualZipFile, visualSha256: d.visualSha256 || '', uploadedAt: d.receivedAt,
+        ...base, role: proof ? 'mokėjimo įrodymas' : ROLE_LABELS[role], originalName: d.fileName, sha256: d.sha256, zipFile, visualZipFile, visualSha256: d.visualSha256 || '', uploadedAt: d.receivedAt,
         uploadedBy: person(d.uploadedBy) || d.sender || (d.source === 'UPLOAD' ? 'įkelta programoje' : ''), confirmedBy: person(d.confirmedBy), confirmedAt: d.confirmedAt || '',
         note: exists ? '' : 'failas nerastas saugykloje',
       });

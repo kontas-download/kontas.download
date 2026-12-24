@@ -6,6 +6,27 @@
 
 Pagrindinė dokumentacijos kalba – lietuvių. Jei lietuviškas ir angliškas tekstai skiriasi, viršesnis lietuviškas.
 
+### 0.6.0 – dokumentai klientams, metų pabaiga, ataskaitos VMI ir „Sodrai“, tvirtinimas ir Excel
+
+Archyvas: `kontas-download-0.6.0.zip`, šalia – kontrolinės sumos failas `kontas-download-0.6.0.zip.sha256`. Atnaujinti iš 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6, 0.5.7, 0.5.8 ar 0.5.9: `update.ps1` / `update.sh`.
+
+- **Pardavimai:** pasiūlymai, užsakymai ir išankstinės sąskaitos su atskira numeracija, PDF ir siuntimu el. paštu; iš jų išrašoma sąskaita faktūra. Debetinės sąskaitos (DS) su nuoroda į pirminę sąskaitą. Peppol BIS Billing 3.0 (UBL) XML failas pardavimo, kreditinėms ir debetinėms sąskaitoms (failą į SABIS ar pirkėjui perduodate patys).
+- **Metų pabaiga:** pradiniai likučiai, valiutinių skolų tiekėjams perkainojimas ECB kursu, metų uždarymas su pelno mokesčio įrašu, metinių finansinių ataskaitų rinkinys oficialiomis formomis (mažosios bendrijos pagal 38 VAS arba labai mažos įmonės; PDF Juridinių asmenų registrui).
+- **Darbuotojai:** atostogų registras ir atostoginių kaupiniai, komandiruotės su dienpinigiais ir avansinėmis apyskaitomis, „Sodros“ SAM (su SAM3SD), 1-SD ir 2-SD failai EDAS.
+- **Siuntimas į VMI ir „Sodrą“:** paruoštą `.ffdata` failą galima mygtuku perduoti į VMI EDS arba „Sodros“ EDAS, i.SAF – į i.MAS su įmonės sertifikatu. Pagal nutylėjimą išjungta; EDS ir EDAS dokumentą patvirtinate ar pasirašote patys. Siuntimas parengtas pagal oficialius aprašus, bet su tikromis institucijų prieigomis dar neišbandytas, todėl pirmą kartą rezultatą patikrinkite pačioje sistemoje.
+- **Kontrolė:** kaštų objektai (projektai, padaliniai, automobiliai) su rezultato ataskaita, kelionės lapai ir degalų sunaudojimo ataskaita, kontrahento PVM kodo patikra VIES su išsaugotu atsakymu, mokėjimo įrodymas prie asmens lėšomis apmokėto pirkimo.
+- **Pirkimų tvirtinimas** keliais žingsniais pagal sumą ir vidiniai komentarai prie dokumentų. Tvirtinimas yra vidinė kontrolė: apskaitos įrašų jis nesustabdo.
+- **Biurui:** visų įmonių suvestinė viename puslapyje – nepateiktos ataskaitos, neapdoroti dokumentai, nesusieti mokėjimai, vėluojantys pirkėjai ir neuždaryti laikotarpiai.
+- **Greitesnis darbas:** pagrindinių sąrašų ir ataskaitų eksportas į Excel; pažymėtų sąskaitų siuntimas el. paštu, PDF viename ZIP, apmokėjimas pasirinkta data, kaštų objekto priskyrimas ir kelių pirkimų tvirtinimas iš karto.
+- **Saugumas:** dviejų veiksnių prisijungimas (programėlė su QR kodu, atkūrimo kodai); gaunamų laiškų HTML nebeapdorojamas, nes tam naudota biblioteka turi pažeidžiamumą; atnaujintos priklausomybės.
+- **Ištaisyta:** didžioji knyga rodo visus įrašus, o ne tik paskutinius 1000; darbuotojo kortelės gedimas neberodomas kaip „nerasta“.
+- Atnaujinant naujos lentelės ir stulpeliai sukuriami automatiškai, esami įrašai nekeičiami. Prieš atnaujinimą `update.ps1` / `update.sh` pasidaro duomenų bazės kopiją.
+
+Kontrolinė suma:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.6.0.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.6.0.zip.sha256).Split(' ')[0]` – turi būti `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.6.0.zip.sha256` – turi būti `OK`.
+- Linux: `sha256sum -c kontas-download-0.6.0.zip.sha256` – turi būti `OK`.
+
 ### 0.5.9 – laiškai su keliais dokumentais, užsienio valiutos kortelės mokėjimai, apmokėjimo žymos
 
 Archyvas: `kontas-download-0.5.9.zip`, šalia – kontrolinės sumos failas `kontas-download-0.5.9.zip.sha256`. Atnaujinti iš 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6, 0.5.7 ar 0.5.8: `update.ps1` / `update.sh`.
@@ -312,6 +333,27 @@ Programa ir jos pagalba nėra mokesčių ar teisinė konsultacija; už deklaraci
 
 Основной язык документации – литовский; при расхождении текстов приоритет у литовского.
 
+### 0.6.0 – документы клиентам, конец года, отчёты для VMI и «Sodra», согласование и Excel
+
+Архив: `kontas-download-0.6.0.zip`, рядом – файл контрольной суммы `kontas-download-0.6.0.zip.sha256`. Обновление с 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6, 0.5.7, 0.5.8 или 0.5.9: `update.ps1` / `update.sh`.
+
+- **Продажи:** предложения, заказы и счета на предоплату с отдельной нумерацией, PDF и отправкой по e-mail; из них выписывается счёт-фактура. Дебетовые счета (DS) со ссылкой на исходный счёт. XML-файл Peppol BIS Billing 3.0 (UBL) для счетов продажи, кредитовых и дебетовых счетов (в SABIS или покупателю файл передаёте вы сами).
+- **Конец года:** начальные остатки, переоценка валютных долгов поставщикам по курсу ECB, закрытие года с проводкой налога на прибыль, комплект годовой финансовой отчётности по официальным формам (MB по 38 VAS или очень малая компания; PDF для Регистра юридических лиц).
+- **Сотрудники:** реестр отпусков и отпускные накопления, командировки с суточными и авансовыми отчётами, файлы «Sodra» SAM (с SAM3SD), 1-SD и 2-SD для EDAS.
+- **Отправка в VMI и «Sodra»:** подготовленный файл `.ffdata` можно кнопкой передать в VMI EDS или «Sodra» EDAS, i.SAF – в i.MAS с сертификатом компании. По умолчанию выключено; в EDS и EDAS документ подтверждаете или подписываете вы сами. Отправка сделана по официальным описаниям, но с настоящим доступом к этим системам ещё не испытана, поэтому в первый раз проверьте результат в самой системе.
+- **Контроль:** объекты затрат (проекты, подразделения, автомобили) с отчётом о результате, путевые листы и отчёт о расходе топлива, проверка кода PVM контрагента в VIES с сохранённым ответом, подтверждение оплаты у покупки, оплаченной личными средствами.
+- **Согласование покупок** в несколько шагов по сумме и внутренние комментарии к документам. Согласование – внутренний контроль: бухгалтерские проводки оно не останавливает.
+- **Для бюро:** сводка по всем компаниям на одной странице – неподанные отчёты, необработанные документы, несвязанные платежи, просрочки покупателей и незакрытые периоды.
+- **Быстрее в работе:** экспорт основных списков и отчётов в Excel; отправка отмеченных счетов по e-mail, PDF в одном ZIP, оплата выбранной датой, назначение объекта затрат и согласование нескольких покупок сразу.
+- **Безопасность:** двухфакторный вход (приложение с QR-кодом, резервные коды); HTML входящих писем больше не обрабатывается, потому что в использовавшейся для этого библиотеке есть уязвимость; обновлены зависимости.
+- **Исправлено:** главная книга показывает все записи, а не только последние 1000; сбой карточки сотрудника больше не показывается как «не найдено».
+- При обновлении новые таблицы и колонки создаются автоматически, существующие записи не меняются. Перед обновлением `update.ps1` / `update.sh` делает копию базы.
+
+Контрольная сумма:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.6.0.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.6.0.zip.sha256).Split(' ')[0]` – должно быть `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.6.0.zip.sha256` – должно быть `OK`.
+- Linux: `sha256sum -c kontas-download-0.6.0.zip.sha256` – должно быть `OK`.
+
 ### 0.5.9 – письма с несколькими документами, оплаты картой в иностранной валюте, отметки об оплате
 
 Архив: `kontas-download-0.5.9.zip`, рядом – файл контрольной суммы `kontas-download-0.5.9.zip.sha256`. Обновление с 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6, 0.5.7 или 0.5.8: `update.ps1` / `update.sh`.
@@ -617,6 +659,27 @@ Programa ir jos pagalba nėra mokesčių ar teisinė konsultacija; už deklaraci
 ## English
 
 The main documentation language is Lithuanian; if the texts differ, the Lithuanian one prevails.
+
+### 0.6.0 – customer documents, year end, VMI and Sodra reports, approvals and Excel
+
+Archive: `kontas-download-0.6.0.zip`, with the checksum file `kontas-download-0.6.0.zip.sha256` next to it. Update from 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6, 0.5.7, 0.5.8 or 0.5.9: `update.ps1` / `update.sh`.
+
+- **Sales:** quotes, orders and proforma invoices with their own numbering, PDF and e-mail delivery; an invoice is issued from them. Debit notes (DS) that refer to the original invoice. A Peppol BIS Billing 3.0 (UBL) XML file for sales invoices, credit notes and debit notes (you hand the file to SABIS or the customer yourself).
+- **Year end:** opening balances, revaluation of foreign-currency debts to suppliers at the ECB rate, year closing with the corporate income tax entry, the set of annual financial statements in the official forms (MB under 38 VAS or a very small company; PDF for the Register of Legal Entities).
+- **Employees:** leave register and holiday pay accruals, business trips with daily allowances and advance reports, Sodra SAM (with SAM3SD), 1-SD and 2-SD files for EDAS.
+- **Sending to VMI and Sodra:** a prepared `.ffdata` file can be passed to VMI EDS or Sodra EDAS with a button, and i.SAF to i.MAS with the company certificate. Off by default; in EDS and EDAS you confirm or sign the document yourself. Sending follows the official specifications but has not yet been tried with real access to those systems, so check the result in the system itself the first time.
+- **Control:** cost objects (projects, departments, vehicles) with a result report, trip sheets and a fuel consumption report, a VIES check of a counterparty VAT number with the saved answer, proof of payment for a purchase paid from own funds.
+- **Purchase approval** in several steps by amount, and internal comments on documents. Approval is an internal control: it does not stop accounting entries.
+- **For accounting firms:** an overview of all companies on one page – reports not filed, unprocessed documents, unlinked payments, overdue customers and open periods.
+- **Faster work:** export of the main lists and reports to Excel; e-mailing the selected invoices, PDFs in one ZIP, payment on a chosen date, assigning a cost object and approving several purchases at once.
+- **Security:** two-factor sign-in (authenticator app with a QR code, recovery codes); the HTML of incoming e-mails is no longer processed because the library used for it has a vulnerability; dependencies updated.
+- **Fixed:** the general ledger shows all entries, not only the last 1000; a failure of the employee card is no longer shown as "not found".
+- New tables and columns are created automatically on update; existing records are not changed. `update.ps1` / `update.sh` copies the database before updating.
+
+Checksum:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.6.0.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.6.0.zip.sha256).Split(' ')[0]` – must be `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.6.0.zip.sha256` – must be `OK`.
+- Linux: `sha256sum -c kontas-download-0.6.0.zip.sha256` – must be `OK`.
 
 ### 0.5.9 – e-mails with several documents, foreign-currency card payments, payment marks
 

@@ -1,5 +1,7 @@
 'use client';
+import { ExcelButton } from '@/components/ExcelButton';
 
+import { todayVilnius } from '@/lib/dates';
 import React, { useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { 
@@ -69,7 +71,7 @@ function rich(text: string, nodes: Record<string, React.ReactNode>) {
 export function ReconciliationClient({ company, clients }: Props) {
   const t = useT();
   const [selectedClientId, setSelectedClientId] = useState<string>(clients[0]?.id?.toString() || '');
-  const [asOfDate, setAsOfDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [asOfDate, setAsOfDate] = useState<string>(todayVilnius());
   const [loading, setLoading] = useState<boolean>(false);
   const [data, setData] = useState<ReconciliationData | null>(null);
 
@@ -110,6 +112,9 @@ export function ReconciliationClient({ company, clients }: Props) {
           </p>
         </div>
 
+        {data && <ExcelButton file="suderinimo_aktas" className="sm:ml-auto" sheets={() => [{ name: t('reconciliation.title'), title: [t('reconciliation.title'), `${company.name} (${company.code})`, `${data.client.name}${data.client.code ? ` (${data.client.code})` : ''}`, data.asOfDate], rows: data.rows as unknown as Record<string, unknown>[],
+          total: { docType: t('reconciliation.totalTurnover'), debit: data.totalDebit, credit: data.totalCredit, balance: data.finalBalance },
+          columns: [{ header: t('reconciliation.colDate'), key: 'date' }, { header: t('reconciliation.colDoc'), key: 'docNumber' }, { header: t('reconciliation.colOperation'), key: 'docType' }, { header: t('reconciliation.colDebit'), key: 'debit', money: true }, { header: t('reconciliation.colCredit'), key: 'credit', money: true }, { header: t('reconciliation.colBalance'), key: 'balance', money: true }] }]} />}
         {data && (
           <button
             onClick={() => window.print()}

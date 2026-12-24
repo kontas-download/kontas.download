@@ -1,3 +1,4 @@
+import { todayVilnius } from './dates';
 import { syncPersonAccount } from './person-fund';
 import { repairRecognized } from './recognition-repair';
 import { normalizeTimeOfDay } from './time-of-day';
@@ -310,8 +311,8 @@ export function publicRow(row: PurchaseDocumentRow, costEur?: number | null) {
 const NOT_PAIRED_WAITING = "NOT (pairedWithId IS NOT NULL AND status IN ('NEW','EXTRACTED','FAILED'))";
 export function listDocuments(companyId: number, status?: string) {
   const rows = (status
-    ? getDb().prepare(`SELECT * FROM PurchaseDocument WHERE companyId=? AND status=? AND ${NOT_PAIRED_WAITING} ORDER BY id DESC LIMIT 500`).all(companyId, status)
-    : getDb().prepare(`SELECT * FROM PurchaseDocument WHERE companyId=? AND ${NOT_PAIRED_WAITING} ORDER BY id DESC LIMIT 500`).all(companyId)) as PurchaseDocumentRow[];
+    ? getDb().prepare(`SELECT * FROM PurchaseDocument WHERE companyId=? AND status=? AND ${NOT_PAIRED_WAITING} ORDER BY id DESC LIMIT 5000`).all(companyId, status)
+    : getDb().prepare(`SELECT * FROM PurchaseDocument WHERE companyId=? AND ${NOT_PAIRED_WAITING} ORDER BY id DESC LIMIT 5000`).all(companyId)) as PurchaseDocumentRow[];
   const costs = documentCosts(companyId);
   const receipts = new Map<number, { id: number; fileName: string }>();
   // Open documents linked to a main document, for the batch block of the queue (each shown under its main document).
@@ -972,7 +973,7 @@ export function previewDocument(companyId: number, id: number, options: { origin
   // document does not show (goods or services, exemption reason).
   const domesticSupplier = !x.supplier.vatCode || /^LT/i.test(x.supplier.vatCode.replace(/\s+/g, ''));
   // Rate -> code comes from the rules registry (the same mapping i.SAF uses), valid on the document date.
-  const rateCode = (rate: number | null): string | null => (!domesticSupplier || rate === null ? null : domesticTaxCode(rate, x.issueDate || new Date().toISOString().slice(0, 10)));
+  const rateCode = (rate: number | null): string | null => (!domesticSupplier || rate === null ? null : domesticTaxCode(rate, x.issueDate || todayVilnius()));
   let rateCodesUsed = false;
   const rawLines = x.lines.map((l, i) => {
     const rate = l.vatRate;

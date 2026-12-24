@@ -15,7 +15,7 @@ export default async function FinancialStatementsPage() {
   const company = db.prepare('SELECT id, name, code FROM Company WHERE id = ?').get(companyId) as { id: number; name: string; code: string } | undefined;
 
   const entries = db.prepare(`
-    SELECT id, date, debitAccount, creditAccount, amount, description
+    SELECT id, date, debitAccount, creditAccount, amount, description, sourceType
     FROM GeneralEntry
     WHERE companyId = ?
     ORDER BY date ASC, id ASC
@@ -26,6 +26,7 @@ export default async function FinancialStatementsPage() {
     creditAccount: string;
     amount: number;
     description: string | null;
+    sourceType: string | null;
   }[];
 
   const accounts = db.prepare('SELECT code, name FROM ChartOfAccount ORDER BY code ASC').all() as {

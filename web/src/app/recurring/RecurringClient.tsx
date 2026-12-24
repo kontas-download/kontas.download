@@ -1,4 +1,5 @@
 'use client';
+import { ExcelButton } from '@/components/ExcelButton';
 import { Receipt } from '@/components/icons';
 import { formatMoney } from '@/lib/i18n/translate';
 import { useState } from 'react';
@@ -86,6 +87,8 @@ export function RecurringClient({ today, templates, clients, catalog = [], sugge
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-start gap-2 sm:items-center"><Receipt className="w-6 h-6 mt-0.5 shrink-0 sm:mt-0 text-emerald-400" aria-hidden />{t('recurring.title')}</h1>
           <p className="text-sm text-slate-400 mt-1">{t('recurring.intro')}</p>
         </div>
+        <ExcelButton file="periodines_saskaitos" disabled={!templates.length} className="sm:ml-auto" sheets={() => [{ name: t('recurring.title'), rows: templates.map(p => ({ ...p, frequency: freqLabel(p.frequency), sum: Math.round(total(p.items) * 100) / 100, state: p.active ? '' : t('recurring.paused') })),
+          columns: [{ header: t('recurring.colTemplate'), key: 'name' }, { header: t('recurring.colClient'), key: 'clientName' }, { header: t('recurring.colFrequency'), key: 'frequency' }, { header: t('recurring.colNextDate'), key: 'nextDate' }, { header: t('recurring.excelEnd'), key: 'endDate' }, { header: t('offers.sum'), key: 'sum', money: true }, { header: t('offers.status'), key: 'state' }] }]} />
         <button onClick={() => setForm({ id: null, name: '', clientId: 0, series: defaultSeries, frequency: 'MONTH', nextDate: today, endDate: '', payDays: 14, notes: '', items: [emptyLine(chargesVat)], autoMode: 'MANUAL' })} disabled={!clients.length} className="shrink-0 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold transition-colors">{t('recurring.newTemplate')}</button>
       </div>
       {notice && <div className="rounded-lg border border-emerald-700 bg-emerald-950/30 p-3 text-emerald-200">{notice}</div>}

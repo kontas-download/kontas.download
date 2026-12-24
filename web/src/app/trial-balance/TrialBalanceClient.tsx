@@ -1,5 +1,7 @@
 'use client';
+import { ExcelButton } from '@/components/ExcelButton';
 
+import { todayVilnius } from '@/lib/dates';
 import { formatMoney } from '@/lib/i18n/translate';
 import { usePrintMode } from '@/lib/use-print-mode';
 import React, { useState, useMemo } from 'react';
@@ -35,7 +37,7 @@ export function TrialBalanceClient({ initialData }: { initialData: AccountBalanc
   const [search, setSearch] = useState('');
   const [selectedClass, setSelectedClass] = useState('ALL');
   const [fromDate, setFromDate] = useState('2013-01-01');
-  const [toDate, setToDate] = useState(new Date().toISOString().split('T')[0]);
+  const [toDate, setToDate] = useState(todayVilnius());
   const [loading, setLoading] = useState(false);
 
   // Sorting & pagination
@@ -110,6 +112,8 @@ export function TrialBalanceClient({ initialData }: { initialData: AccountBalanc
           </p>
         </div>
 
+        <ExcelButton file="bandomasis_balansas" disabled={!sorted.length} className="sm:ml-auto" sheets={() => [{ name: t('trialBalance.title'), title: [t('trialBalance.title'), `${fromDate} – ${toDate}`], rows: sorted as unknown as Record<string, unknown>[], total: { name: t('table.total'), ...totals },
+          columns: [{ header: t('trialBalance.account'), key: 'code' }, { header: t('trialBalance.name'), key: 'name' }, { header: `${t('trialBalance.opening')}: ${t('trialBalance.debit')}`, key: 'openingDebit', money: true }, { header: `${t('trialBalance.opening')}: ${t('trialBalance.credit')}`, key: 'openingCredit', money: true }, { header: `${t('trialBalance.turnover')}: ${t('trialBalance.debit')}`, key: 'turnoverDebit', money: true }, { header: `${t('trialBalance.turnover')}: ${t('trialBalance.credit')}`, key: 'turnoverCredit', money: true }, { header: `${t('trialBalance.closing')}: ${t('trialBalance.debit')}`, key: 'closingDebit', money: true }, { header: `${t('trialBalance.closing')}: ${t('trialBalance.credit')}`, key: 'closingCredit', money: true }] }]} />
         <button
           onClick={() => window.print()}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-sm font-semibold no-print self-start transition-colors"

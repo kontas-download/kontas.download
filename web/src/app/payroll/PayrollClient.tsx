@@ -1,4 +1,5 @@
 'use client';
+import { ExcelButton } from '@/components/ExcelButton';
 
 import Link from 'next/link';
 import { SuggestionLists } from '@/components/SuggestionLists';
@@ -161,6 +162,12 @@ export function PayrollClient({ initialEmployees, initialRuns, companyId, sugges
         <section className="rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold text-white">{detail.run.year}-{String(detail.run.month).padStart(2, '0')} · {t(draft ? 'payroll.rDraft' : 'payroll.rPosted')}</h2>
+            <ExcelButton file={`darbo_uzmokestis_${detail.run.year}-${String(detail.run.month).padStart(2, '0')}`} disabled={!detail.lines.length} className="ml-auto" sheets={() => {
+              const keys = ['gross', ...FIELDS, 'net', 'totalCost'], rows = detail.lines.map(l => ({ ...l.result, name: l.employeeName, gross: l.gross }) as Record<string, unknown>);
+              const period = `${detail.run.year}-${String(detail.run.month).padStart(2, '0')}`;
+              return [{ name: period, title: [`${period} · ${t(draft ? 'payroll.rDraft' : 'payroll.rPosted')}`], rows, total: { name: t('table.total'), ...Object.fromEntries(keys.map(k => [k, Math.round(rows.reduce((n, r) => n + Number(r[k] || 0) * 100, 0)) / 100])) },
+                columns: [{ header: t('payroll.rName'), key: 'name' }, ...keys.map(k => ({ header: t(`payroll.${{ gross: 'rGross', net: 'rNet', totalCost: 'rEmployerCost' }[k] ?? FIELD_KEY[k]}`), key: k, money: true }))] }];
+            }} />
             <button className={btn} onClick={() => setDetail(null)}>{t('payroll.rClose')}</button>
           </div>
           <div className="text-sm text-slate-300">

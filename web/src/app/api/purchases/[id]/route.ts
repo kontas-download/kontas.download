@@ -1,4 +1,5 @@
 import { updatePurchase } from '@/lib/purchases';
+import { approvalState } from '@/lib/approvals';
 import { normalizePurchaseExtras, writePurchaseExtras } from '@/lib/purchase-recognition';
 import { totalLines } from '@/lib/money';
 import { validateBody } from '@/lib/validation';
@@ -57,7 +58,7 @@ export async function PUT(
 
     const { droppedTaxCodes } = await withCurrentActor(updateTx);
     const updated = db.prepare('SELECT * FROM Purchase WHERE id = ? AND companyId = ?').get(id, companyId);
-    return NextResponse.json({ success: true, purchase: updated, items:db.prepare('SELECT * FROM PurchaseItem WHERE purchaseId=? ORDER BY id').all(id), droppedTaxCodes });
+    return NextResponse.json({ success: true, purchase: { ...(updated as object), approvalState: approvalState(db, id) }, items:db.prepare('SELECT * FROM PurchaseItem WHERE purchaseId=? ORDER BY id').all(id), droppedTaxCodes });
   } catch (err: any) {
     return apiError(err);
   }

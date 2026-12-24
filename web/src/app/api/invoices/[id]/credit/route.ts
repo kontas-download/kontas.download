@@ -10,7 +10,7 @@ import { getActiveCompanyId } from '@/lib/company';
 import { assertQuantitiesWithinOriginal, assertRatesMatch, originalRates } from '@/lib/credit-rules';
 import { postDocumentInventory } from '@/lib/inventory';
 
-interface Original { id: number; series: string | null; number: string; saleDate: string; docType: string | null; clientId: number | null; clientName: string | null; clientCode: string | null; clientVatCode: string | null; sumWithoutVat: number; vat: number; sumWithVat: number; sellerVatMode: string | null; sellerIsVatPayer: number | null; currencyCode: string; warehouseName: string | null; }
+interface Original { id: number; originalSaleId: number | null; series: string | null; number: string; saleDate: string; docType: string | null; clientId: number | null; clientName: string | null; clientCode: string | null; clientVatCode: string | null; sumWithoutVat: number; vat: number; sumWithVat: number; sellerVatMode: string | null; sellerIsVatPayer: number | null; currencyCode: string; warehouseName: string | null; }
 const cents = (value: number) => Math.round(value * 100);
 
 // Issues a credit note (KS) against an invoice. Lines are entered as positive amounts and stored negative.
@@ -24,9 +24,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     if (!Number.isSafeInteger(id) || id <= 0) return NextResponse.json({ error: 'Neteisingas ID' }, { status: 400 });
     const companyId = await getActiveCompanyId();
     const db = getDb();
-    const original = db.prepare('SELECT id,series,number,saleDate,docType,clientId,clientName,clientCode,clientVatCode,sumWithoutVat,vat,sumWithVat,sellerVatMode,sellerIsVatPayer,currencyCode,warehouseName FROM Sale WHERE id=? AND companyId=?').get(id, companyId) as Original | undefined;
+    const original = db.prepare('SELECT id,series,number,saleDate,docType,originalSaleId,clientId,clientName,clientCode,clientVatCode,sumWithoutVat,vat,sumWithVat,sellerVatMode,sellerIsVatPayer,currencyCode,warehouseName FROM Sale WHERE id=? AND companyId=?').get(id, companyId) as Original | undefined;
     if (!original) return NextResponse.json({ error: 'Įrašas nerastas' }, { status: 404 });
     if (original.docType === 'KS') throw new HttpError(400, 'Kreditinio dokumento pakartotinai koreguoti negalima');
+    if (original.originalSaleId != null) throw new HttpError(400, 'Koreguoti galima tik pirminę sąskaitą, ne kreditinį ar debetinį dokumentą');
 
     const body = await request.json();
     const reason = typeof body?.reason === 'string' ? body.reason.trim() : '';

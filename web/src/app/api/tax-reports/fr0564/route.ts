@@ -1,4 +1,5 @@
 import { requireApiAccess } from '@/lib/access';
+import { viesNotes } from '@/lib/vies';
 import { apiError } from '@/lib/errors';
 import { getDb } from '@/lib/db';
 import { getActiveCompanyId } from '@/lib/company';
@@ -25,10 +26,12 @@ export async function GET(request: Request) {
     const company = db.prepare('SELECT name, code, vatCode FROM Company WHERE id = ?').get(companyId) as { name: string; code: string | null; vatCode: string | null } | undefined;
     const vatCode = (company?.vatCode || '').replace(/\s+/g, '').toUpperCase();
     const { sales } = loadTaxDocuments(db, companyId, start, end);
+    const draft = fr0564Draft(sales);
+    draft.notes.push(...viesNotes(db, companyId, draft.rows, start));
     return NextResponse.json({
       period: { start, end }, dueDate: fr0564DueDate(start, end),
       header: { name: company?.name || '', code: company?.code || '', vatCode: vatCode.startsWith('LT') ? vatCode.slice(2) : vatCode, year: Number(start.slice(0, 4)), month: Number(start.slice(5, 7)) },
-      draft: fr0564Draft(sales),
+      draft,
       notice: 'Juodraštis — pateikti per EDS; patikrina buhalteris.',
     }, { headers });
   } catch (err) {

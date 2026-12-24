@@ -17,5 +17,5 @@ export default async function TaxCalendarPage() {
   const companyId = await getActiveCompanyId();
   const db = getDb();
   const today = todayVilnius();
-  return <TaxCalendarClient today={today} settings={loadSettings(db, companyId, today)} events={calendarEvents(db, companyId, shift(today, -60), shift(today, 150))} />;
+  return <TaxCalendarClient companyId={companyId} today={today} settings={loadSettings(db, companyId, today)} events={calendarEvents(db, companyId, shift(today, -60), shift(today, 150))} />;
 }

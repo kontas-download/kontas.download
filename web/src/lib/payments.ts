@@ -9,14 +9,25 @@ const cents = (value: number) => Math.round(value * 100);
 const key = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9а-я]+/g, '');
 const fold = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9а-я]+/g, ' ').trim();
 
+// Invoices taken over as paid (entered before payment tracking, flag "Apmokėta") have no payment linked and count as settled.
+const TAKEN_OVER_SQL = `(COALESCE(s.statusName,'')='Apmokėta' AND datetime(COALESCE(s.createdAt,'1970-01-01')) < COALESCE((SELECT datetime(appliedAt) FROM AppMigration WHERE version='2026-10-bank-payments-v1'),'1970-01-01'))`;
+const FIRST_DEBIT_SQL = "(SELECT MIN(c.saleDate) FROM Sale c WHERE c.originalSaleId=s.id AND COALESCE(c.docType,'SF')<>'KS')";
+// A debit note issued later to such an invoice is still owed. What was settled before it is the original with its credit notes, less
+// the payments of that time that have been linked since (they are counted as payments); everything linked later pays the debit note.
+const SETTLED_BEFORE_SQL = `(CASE WHEN ${FIRST_DEBIT_SQL} IS NOT NULL AND ${TAKEN_OVER_SQL} THEN MAX(0, ROUND(s.sumWithVat
+      + COALESCE((SELECT SUM(c.sumWithVat) FROM Sale c WHERE c.originalSaleId=s.id AND c.docType='KS'),0)
+      - COALESCE((SELECT SUM(a.amount) FROM PaymentAllocation a JOIN BankTransaction t ON t.id=a.bankTransactionId WHERE a.saleId=s.id AND substr(t.date,1,10) < ${FIRST_DEBIT_SQL}),0)
+      - COALESCE((SELECT SUM(m.amount) FROM ManualSettlement m WHERE m.saleId=s.id AND substr(m.date,1,10) < ${FIRST_DEBIT_SQL}),0),2)) ELSE 0 END)`;
+
 export function openDocuments(db: Database.Database, companyId: number): OpenDocument[] {
   const sales = db.prepare(`SELECT s.id, TRIM(COALESCE(s.series,'')||' '||COALESCE(s.number,'')) label, s.saleDate date, COALESCE(s.clientCode,'') clientCode, COALESCE(s.clientName,'') clientName,
       ROUND(s.sumWithVat + COALESCE((SELECT SUM(c.sumWithVat) FROM Sale c WHERE c.originalSaleId=s.id),0),2) due,
-      ROUND(COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE saleId=s.id),0)+COALESCE((SELECT SUM(amount) FROM ManualSettlement WHERE saleId=s.id),0),2) paid
-    FROM Sale s WHERE s.companyId=? AND COALESCE(s.docType,'SF')='SF'
+      ROUND(COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE saleId=s.id),0)+COALESCE((SELECT SUM(amount) FROM ManualSettlement WHERE saleId=s.id),0)+${SETTLED_BEFORE_SQL},2) paid
+    FROM Sale s WHERE s.companyId=? AND COALESCE(s.docType,'SF')='SF' AND s.originalSaleId IS NULL
       AND (COALESCE(s.statusName,'')<>'Apmokėta'
         OR datetime(COALESCE(s.createdAt,'1970-01-01')) >= COALESCE((SELECT datetime(appliedAt) FROM AppMigration WHERE version='2026-10-bank-payments-v1'),'1970-01-01')
         OR EXISTS(SELECT 1 FROM PaymentAllocation a WHERE a.saleId=s.id)
+        OR ${FIRST_DEBIT_SQL} IS NOT NULL
         OR EXISTS(SELECT 1 FROM ManualSettlement m WHERE m.saleId=s.id))`).all(companyId) as Omit<OpenDocument, 'kind' | 'balance'>[];
   const purchases = db.prepare(`SELECT p.id, TRIM(COALESCE(p.series,'')||' '||COALESCE(p.number,'')) label, p.purchaseDate date, COALESCE(p.clientCode,'') clientCode, COALESCE(p.clientName,'') clientName,
       ROUND(p.sumWithVat + COALESCE((SELECT SUM(c.sumWithVat) FROM Purchase c WHERE c.originalPurchaseId=p.id),0),2) due, ROUND(COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE purchaseId=p.id),0)+COALESCE((SELECT SUM(amount) FROM ManualSettlement WHERE purchaseId=p.id),0),2) paid
@@ -29,7 +40,7 @@ export function openDocuments(db: Database.Database, companyId: number): OpenDoc
 export function overpaidDocuments(db: Database.Database, companyId: number) {
   const sales = db.prepare(`SELECT 'SALE' kind, s.id, TRIM(COALESCE(s.series,'')||' '||COALESCE(s.number,'')) label, COALESCE(s.clientName,'') clientName,
       ROUND(COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE saleId=s.id),0)+COALESCE((SELECT SUM(amount) FROM ManualSettlement WHERE saleId=s.id),0) - (s.sumWithVat + COALESCE((SELECT SUM(c.sumWithVat) FROM Sale c WHERE c.originalSaleId=s.id),0)),2) excess
-    FROM Sale s WHERE s.companyId=? AND COALESCE(s.docType,'SF')='SF'`).all(companyId) as { kind: string; id: number; label: string; clientName: string; excess: number }[];
+    FROM Sale s WHERE s.companyId=? AND COALESCE(s.docType,'SF')='SF' AND s.originalSaleId IS NULL`).all(companyId) as { kind: string; id: number; label: string; clientName: string; excess: number }[];
   const purchases = db.prepare(`SELECT 'PURCHASE' kind, p.id, TRIM(COALESCE(p.series,'')||' '||COALESCE(p.number,'')) label, COALESCE(p.clientName,'') clientName,
       ROUND(COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE purchaseId=p.id),0)+COALESCE((SELECT SUM(amount) FROM ManualSettlement WHERE purchaseId=p.id),0) - (p.sumWithVat + COALESCE((SELECT SUM(c.sumWithVat) FROM Purchase c WHERE c.originalPurchaseId=p.id),0)),2) excess
     FROM Purchase p WHERE p.companyId=? AND COALESCE(p.docType,'SF')='SF'`).all(companyId) as { kind: string; id: number; label: string; clientName: string; excess: number }[];
@@ -64,10 +75,10 @@ const plain = (value: string) => value.toLowerCase().normalize('NFD').replace(/[
 function namedInvoices(db: Database.Database, companyId: number) {
   const sales = db.prepare(`SELECT s.id, TRIM(COALESCE(s.series,'')||' '||COALESCE(s.number,'')) label, TRIM(COALESCE(s.number,'')) number, date(s.saleDate) date,
       ROUND(s.sumWithVat + COALESCE((SELECT SUM(c.sumWithVat) FROM Sale c WHERE c.originalSaleId=s.id),0)
-        - COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE saleId=s.id),0) - COALESCE((SELECT SUM(amount) FROM ManualSettlement WHERE saleId=s.id),0),2) balance
-    FROM Sale s WHERE s.companyId=? AND COALESCE(s.docType,'SF')='SF'`).all(companyId) as { id: number; label: string; number: string; date: string; balance: number }[];
+        - COALESCE((SELECT SUM(amount) FROM PaymentAllocation WHERE saleId=s.id),0) - COALESCE((SELECT SUM(amount) FROM ManualSettlement WHERE saleId=s.id),0),2) fullBalance, ${SETTLED_BEFORE_SQL} settledBefore
+    FROM Sale s WHERE s.companyId=? AND COALESCE(s.docType,'SF')='SF' AND s.originalSaleId IS NULL`).all(companyId) as { id: number; label: string; number: string; date: string; fullBalance: number; settledBefore: number }[];
   // A number written with its leading zeros ("000612") is distinctive enough without the series; the exact total is required as well.
-  const docs = sales.filter(d => d.balance > 0).map(d => ({ ...d, left: cents(d.balance), pattern: numberPattern(d.label), padded: /^0\d{4,}$/.test(d.number) ? new RegExp(`(?<![a-z0-9])${d.number}(?![a-z0-9])(?![.,][0-9])`) : null }));
+  const docs = sales.map(d => ({ ...d, balance: d.settledBefore > 0 ? d.settledBefore : d.fullBalance })).filter(d => d.balance > 0).map(d => ({ ...d, left: cents(d.balance), pattern: numberPattern(d.label), padded: /^0\d{4,}$/.test(d.number) ? new RegExp(`(?<![a-z0-9])${d.number}(?![a-z0-9])(?![.,][0-9])`) : null }));
   return (text: string, amount: number) => {
     const hits = docs.filter(d => d.left > 0 && (d.pattern?.test(text) || d.padded?.test(text)));
     if (!hits.length || hits.reduce((sum, d) => sum + d.left, 0) !== amount) return [];
@@ -132,6 +143,7 @@ export function allocatePayment(db: Database.Database, companyId: number, input:
     if (message === 'Payment company mismatch') throw new HttpError(409, 'Mokėjimas arba dokumentas nerastas');
     if (message.startsWith('Payment direction')) throw new HttpError(409, 'Gaunamąjį mokėjimą galima susieti tik su pardavimo sąskaita, išeinantįjį — su pirkimu');
     if (message.startsWith('Credit notes')) throw new HttpError(409, 'Kreditinio dokumento apmokėti negalima');
+    if (message.startsWith('Debit notes')) throw new HttpError(409, 'Kreditinio ar debetinio dokumento mokėjimas susiejamas su pirmine sąskaita.');
     if (message === 'Payment exceeds invoice balance') throw new HttpError(409, 'Suma viršija dokumento likutį');
     if (message === 'Bank transaction already classified') throw new HttpError(409, 'Banko operacija jau priskirta kitai paskirčiai');
     if (message === 'Payment exceeds bank transaction') throw new HttpError(409, 'Suma viršija banko operacijos likutį');
@@ -187,14 +199,16 @@ export function salePayments(db: Database.Database, companyId: number, saleId: n
 
 // Manual payment status of a sales invoice from the invoice list. Paid: the open balance is settled like cash at the till (journal entry included).
 // Unpaid: manual settlements and their journal entries are removed; money linked from the bank must be unlinked in the bank page instead.
-export function setSalePaymentStatus(db: Database.Database, companyId: number, saleId: number, status: 'paid' | 'unpaid') {
+export function setSalePaymentStatus(db: Database.Database, companyId: number, saleId: number, status: 'paid' | 'unpaid', date?: string) {
   if (status !== 'paid' && status !== 'unpaid') throw new HttpError(400, 'Neteisingi duomenys');
-  const sale = db.prepare("SELECT id, COALESCE(docType,'SF') AS docType FROM Sale WHERE id=? AND companyId=?").get(saleId, companyId) as { id: number; docType: string } | undefined;
+  if (date !== undefined && date > todayVilnius()) throw new HttpError(400, 'Apmokėjimo data negali būti ateityje');
+  const sale = db.prepare("SELECT id, COALESCE(docType,'SF') AS docType, originalSaleId FROM Sale WHERE id=? AND companyId=?").get(saleId, companyId) as { id: number; docType: string; originalSaleId: number | null } | undefined;
   if (!sale) throw new HttpError(404, 'Įrašas nerastas');
   if (sale.docType !== 'SF') throw new HttpError(409, 'Kreditinio dokumento apmokėjimo būsena nekeičiama');
+  if (sale.originalSaleId != null) throw new HttpError(409, 'Debetinio dokumento apmokėjimo būsena nekeičiama');
   db.transaction(() => {
     if (status === 'paid') {
-      if (openDocuments(db, companyId).some(d => d.kind === 'SALE' && d.id === saleId)) settleManually(db, companyId, { kind: 'SALE', documentId: saleId, method: 'CASH' });
+      if (openDocuments(db, companyId).some(d => d.kind === 'SALE' && d.id === saleId)) settleManually(db, companyId, { kind: 'SALE', documentId: saleId, method: 'CASH', date });
       db.prepare("UPDATE Sale SET statusName='Apmokėta' WHERE id=? AND companyId=?").run(saleId, companyId);
       return;
     }

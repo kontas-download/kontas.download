@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { UpdateBadge } from '@/components/UpdatePanel';
 import { 
-  LayoutDashboard, 
+  LayoutDashboard,
+  MapPin,
+  FileText,
   Receipt, 
   ShoppingCart, 
   Users, 
@@ -37,9 +39,11 @@ import { useT } from '@/lib/i18n/client';
 const operationItems = [
   { name: 'nav.overview', href: '/', icon: LayoutDashboard },
   { name: 'nav.sales', href: '/invoices', icon: Receipt },
+  { name: 'nav.offers', href: '/offers', icon: FileText },
   { name: 'nav.recurring', href: '/recurring', icon: Receipt },
   { name: 'nav.purchases', href: '/purchases', icon: ShoppingCart },
   { name: 'docs.navTitle', href: '/purchase-documents', icon: FileCheck2 },
+  { name: 'approvals.title', href: '/approvals', icon: FileCheck2 },
   { name: 'nav.clients', href: '/clients', icon: Users },
   { name: 'nav.stock', href: '/stock', icon: Package },
   { name: 'nav.bank', href: '/bank', icon: Landmark },
@@ -49,19 +53,30 @@ const operationItems = [
   { name: 'nav.employees', href: '/employees', icon: UserCheck },
   { name: 'nav.payroll', href: '/payrolls', icon: Wallet },
   { name: 'nav.payrollRuns', href: '/payroll', icon: Wallet },
+  { name: 'nav.sodra', href: '/sodra', icon: FileCheck2 },
+  { name: 'nav.vacations', href: '/vacations', icon: UserCheck },
+  { name: 'nav.trips', href: '/business-trips', icon: MapPin },
+  { name: 'nav.vehicles', href: '/vehicles', icon: MapPin },
   { name: 'nav.assets', href: '/assets', icon: Package },
 ];
 
+// One page over all companies: shown when there is more than one.
+const bureauItem = { name: 'bureau.title', href: '/bureau', icon: Building2 };
+
 const accountingItems = [
   { name: 'nav.ledger', href: '/ledger', icon: BookOpen },
+  { name: 'nav.opening', href: '/opening-balances', icon: BookOpen },
   { name: 'nav.trialBalance', href: '/trial-balance', icon: FileSpreadsheet },
   { name: 'nav.statements', href: '/financial-statements', icon: TrendingUp },
+  { name: 'nav.costObjects', href: '/cost-objects', icon: Package },
   { name: 'nav.taxReports', href: '/tax-reports', icon: FileCheck },
   { name: 'nav.taxCalendar', href: '/tax-calendar', icon: FileCheck2 },
   { name: 'nav.fr0564', href: '/fr0564', icon: FileCheck },
   { name: 'nav.gpm313', href: '/gpm313', icon: FileCheck },
   { name: 'nav.gpm312', href: '/gpm312', icon: FileCheck },
   { name: 'nav.pln204', href: '/pln204', icon: FileCheck },
+  { name: 'nav.yearClose', href: '/year-close', icon: FileCheck2 },
+  { name: 'nav.annual', href: '/annual-statements', icon: FileCheck2 },
   { name: 'nav.reconciliation', href: '/reconciliation', icon: FileCheck2 },
 ];
 
@@ -75,9 +90,10 @@ export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   // Menu entries of optional add-ons; the list is empty unless an add-on is installed and visible to this user.
-  const [profile, setProfile] = useState<{ name: string; email: string; role: string } | null>(null);
+  const [profile, setProfile] = useState<{ name: string; email: string; role: string; companies: number } | null>(null);
   const [changingPassword, setChangingPassword] = useState(false);
   const [awaitingDocuments, setAwaitingDocuments] = useState(0);
+  const [awaitingApprovals, setAwaitingApprovals] = useState(0);
   const [extraItems, setExtraItems] = useState<{ name: string; href: string }[]>([]);
   const onLogin = pathname === '/login';
   // Below the lg breakpoint the menu is a drawer opened from the top bar; it closes when a page is chosen.
@@ -103,7 +119,7 @@ export function Sidebar() {
   }, [open]);
   useEffect(() => {
     if (onLogin) return;
-    fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(d => setProfile(d && d.email ? { name: d.name || d.email, email: d.email, role: d.role } : null)).catch(() => setProfile(null));
+    fetch('/api/auth/me').then(r => r.ok ? r.json() : null).then(d => setProfile(d && d.email ? { name: d.name || d.email, email: d.email, role: d.role, companies: Number(d.companies) || 1 } : null)).catch(() => setProfile(null));
   }, [onLogin]);
   useEffect(() => {
     if (pathname === '/login') return;
@@ -114,6 +130,12 @@ export function Sidebar() {
   useEffect(() => {
     if (pathname === '/login') return;
     fetch('/api/purchase-documents/counts').then(r => r.ok ? r.json() : null).then(d => setAwaitingDocuments(d && Number.isFinite(d.awaiting) ? d.awaiting : 0)).catch(() => setAwaitingDocuments(0));
+  }, [pathname]);
+
+  // Purchases that wait for this user's approval.
+  useEffect(() => {
+    if (pathname === '/login') return;
+    fetch('/api/approvals/counts').then(r => r.ok ? r.json() : null).then(d => setAwaitingApprovals(d?.mine || 0)).catch(() => setAwaitingApprovals(0));
   }, [pathname]);
 
   // Do not render sidebar on login page
@@ -131,7 +153,7 @@ export function Sidebar() {
     }
   };
 
-  const everyItem: { name: string; href: string }[] = [...operationItems, ...extraItems, ...accountingItems, ...systemItems, { name: 'nav.users', href: '/users' }, { name: 'nav.automation', href: '/automation' }, { name: 'nav.rules', href: '/rules' }, { name: 'nav.settings', href: '/settings' }, { name: 'nav.help', href: '/help' }];
+  const everyItem: { name: string; href: string }[] = [...operationItems, bureauItem, ...extraItems, ...accountingItems, ...systemItems, { name: 'nav.users', href: '/users' }, { name: 'nav.automation', href: '/automation' }, { name: 'nav.rules', href: '/rules' }, { name: 'nav.settings', href: '/settings' }, { name: 'nav.help', href: '/help' }];
   const isCurrent = (href: string) => pathname === href || (href !== '/' && pathname.startsWith(`${href}/`));
   const current = everyItem.find(item => isCurrent(item.href));
 
@@ -161,6 +183,9 @@ export function Sidebar() {
               <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
               <span className="truncate">{t(item.name)}</span>
             </div>
+            {item.href === '/approvals' && awaitingApprovals > 0 && (
+              <span aria-label={t('approvals.navBadge', { count: awaitingApprovals })} className="ml-2 min-w-5 rounded-full bg-amber-500 px-1.5 text-center text-xs font-bold leading-5 text-slate-950">{awaitingApprovals}</span>
+            )}
             {item.href === '/purchase-documents' && awaitingDocuments > 0 && (
               <span aria-label={t('docs.navBadge', { count: awaitingDocuments })} className="ml-2 min-w-5 rounded-full bg-amber-500 px-1.5 text-center text-xs font-bold leading-5 text-slate-950">{awaitingDocuments}</span>
             )}
@@ -198,7 +223,7 @@ export function Sidebar() {
       <CompanySwitcher />
 
       <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
-        {renderNavGroup(t('nav.groupOperations'), [...operationItems, ...extraItems.map(item => ({ ...item, icon: Wallet }))])}
+        {renderNavGroup(t('nav.groupOperations'), [...((profile?.companies ?? 1) > 1 ? [bureauItem] : []), ...operationItems, ...extraItems.map(item => ({ ...item, icon: Wallet }))])}
         {renderNavGroup(t('nav.groupAccounting'), accountingItems)}
         {renderNavGroup(t('nav.groupSystem'), [...systemItems, ...(profile?.role === 'admin' ? [{ name: 'nav.users', href: '/users', icon: UserCog }] : []), { name: 'nav.automation', href: '/automation', icon: Bot }, { name: 'nav.rules', href: '/rules', icon: Scale }, { name: 'nav.settings', href: '/settings', icon: Settings }, { name: 'nav.help', href: '/help', icon: CircleHelp }])}
       </nav>

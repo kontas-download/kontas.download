@@ -5,7 +5,7 @@ import { AlertCircle, Copy, KeyRound, Plus, Trash2, UserCog, X } from '@/compone
 import { useI18n } from '@/lib/i18n/client';
 import { askConfirm } from '@/components/ConfirmHost';
 
-export interface UserRow { id: number; email: string; name: string; role: string; disabled: boolean; lastAction: string | null; lastActionAt: string | null }
+export interface UserRow { id: number; email: string; name: string; role: string; disabled: boolean; twoFactor: boolean; lastAction: string | null; lastActionAt: string | null }
 type Dialog = { kind: 'create' } | { kind: 'edit'; user: UserRow } | { kind: 'reset'; user: UserRow } | null;
 
 const input = 'w-full px-3 py-2 rounded-lg border border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500';
@@ -101,6 +101,10 @@ export function UsersClient({ initialUsers, currentUserId }: { initialUsers: Use
     if (!await askConfirm(t('users.deleteConfirm', { name: user.name }))) return;
     run(async () => { const data = await send(`/api/users/${user.id}`, 'DELETE'); if (!data.deleted) setNotice(t('users.disabledInstead')); });
   };
+  const resetTwoFactor = async (user: UserRow) => {
+    if (!await askConfirm(t('twoFactor.resetConfirm', { name: user.name }))) return;
+    run(async () => { await send(`/api/users/${user.id}`, 'PATCH', { resetTwoFactor: true }); });
+  };
   const roleName = (role: string) => role === 'admin' ? t('users.roleAdmin') : role === 'accountant' ? t('users.roleAccountant') : role;
   const when = (iso: string | null) => iso ? new Date(iso.includes('T') ? iso : iso.replace(' ', 'T') + 'Z').toLocaleString(lang) : '';
 
@@ -130,12 +134,13 @@ export function UsersClient({ initialUsers, currentUserId }: { initialUsers: Use
                 <td className="p-3 font-semibold">{user.name}{user.id === currentUserId && <span className="ml-1 text-xs font-normal text-slate-400">({t('users.you')})</span>}</td>
                 <td className="p-3">{user.email}</td>
                 <td className="p-3">{roleName(user.role)}</td>
-                <td className="p-3"><span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${user.disabled ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500/15 text-emerald-300'}`}>{user.disabled ? t('users.disabled') : t('users.active')}</span></td>
+                <td className="p-3"><span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${user.disabled ? 'bg-slate-800 text-slate-400' : 'bg-emerald-500/15 text-emerald-300'}`}>{user.disabled ? t('users.disabled') : t('users.active')}</span>{user.twoFactor && <span className="ml-1 inline-block whitespace-nowrap rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-300" title={t('twoFactor.title')}>{t('twoFactor.badge')}</span>}</td>
                 <td className="p-3 text-xs">{user.lastAction ? <>{t('users.action' + user.lastAction)}<div className="text-slate-400">{when(user.lastActionAt)}</div></> : t('users.never')}</td>
                 <td className="p-3">
                   <div className="flex flex-wrap items-center gap-3">
                     <button disabled={busy} onClick={() => open({ kind: 'edit', user })} className={linkButton}>{t('common.edit')}</button>
                     <button disabled={busy} onClick={() => open({ kind: 'reset', user })} className={linkButton}>{t('users.resetPassword')}</button>
+                    {user.twoFactor && user.id !== currentUserId && <button disabled={busy} onClick={() => resetTwoFactor(user)} className={linkButton}>{t('twoFactor.reset')}</button>}
                     <button disabled={busy} onClick={() => toggle(user)} className={linkButton}>{user.disabled ? t('users.enable') : t('users.disable')}</button>
                     <button disabled={busy} onClick={() => remove(user)} title={t('common.delete')} className="p-1 rounded text-slate-400 hover:text-rose-600 hover:bg-rose-500/10"><Trash2 className="w-4 h-4" /></button>
                   </div>
