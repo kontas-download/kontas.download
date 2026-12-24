@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Check, Download, KeyRound, LogOut } from '@/components/icons';
+import { Check, KeyRound, LogOut } from '@/components/icons';
 import { TwoFactorSection } from '@/components/TwoFactorSection';
 import { ChangePasswordDialog } from '@/components/ChangePasswordDialog';
 import { LANGS, LANG_NAMES, type Lang } from '@/lib/i18n/config';
@@ -14,10 +14,12 @@ const card = 'rounded-xl border border-slate-800 bg-slate-900 p-6';
 const choice = (on: boolean) => `flex items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm font-semibold transition-colors ${on ? 'border-emerald-500 bg-emerald-500/10 text-white' : 'border-slate-700 text-slate-300 hover:bg-slate-800'}`;
 const secondary = 'inline-flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm font-semibold text-slate-200 hover:bg-slate-800 transition-colors';
 
-export function SettingsClient({ theme: initialTheme, name, email, role, admin }: { theme: Theme; name: string; email: string; role: string; admin: boolean }) {
+export function SettingsClient({ theme: initialTheme, name, email, role }: { theme: Theme; name: string; email: string; role: string }) {
   const { lang, t } = useI18n();
   const router = useRouter();
   const [theme, setTheme] = useState<Theme>(initialTheme);
+  // Old links to the update panel: it moved to Settings -> Program.
+  useEffect(() => { if (window.location.hash === '#updates') router.replace('/settings/program#updates'); }, [router]);
   const [changingPassword, setChangingPassword] = useState(false);
   const themeLabel: Record<Theme, string> = { dark: t('settings.themeDark'), light: t('settings.themeLight'), system: t('settings.themeSystem') };
 
@@ -66,15 +68,6 @@ export function SettingsClient({ theme: initialTheme, name, email, role, admin }
         <TwoFactorSection />
       </section>
 
-      <section aria-labelledby="data" className={card}>
-        <h2 id="data" className="text-lg font-semibold text-white">{t('settings.data')}</h2>
-        <p className="mt-1 text-sm text-slate-400">{t('settings.backupHint')}</p>
-        <div className="mt-4">
-          {admin
-            ? <a href="/api/admin/backup" className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors"><Download size={16} aria-hidden />{t('settings.backupDownload')}</a>
-            : <p className="text-sm text-slate-500">{t('settings.adminOnly')}</p>}
-        </div>
-      </section>
       {changingPassword && <ChangePasswordDialog onClose={() => setChangingPassword(false)} />}
     </>
   );

@@ -68,7 +68,7 @@ const rows: [string, string, string, string][] = [
   ['mailText', 'Laiškas', 'Письмо', 'Message'],
   ['mailSend', 'Siųsti', 'Отправить', 'Send'],
   ['mailSent', 'Laiškas išsiųstas.', 'Письмо отправлено.', 'The letter was sent.'],
-  ['mailNotConfigured', 'Įmonės SMTP nenustatytas: nustatykite jį įmonės kortelėje.', 'SMTP компании не настроен: настройте его в карточке компании.', 'The company SMTP is not set: set it on the company card.'],
+  ['mailNotConfigured', 'Įmonės paštas nenustatytas: Nustatymai → Paštas.', 'Почта компании не настроена: Настройки → Почта.', 'The company mail is not set up: Settings → Mail.'],
   ['docLang', 'Dokumento kalba', 'Язык документа', 'Document language'],
   ['vatFree', 'Įmonė ne PVM mokėtoja ar taiko SVS: PVM neskaičiuojamas.', 'Компания не плательщик PVM или применяет SVS: PVM не начисляется.', 'The company is not a VAT payer or applies SVS: no VAT is charged.'],
 ];

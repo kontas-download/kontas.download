@@ -137,13 +137,13 @@ export function TaxCalendarClient({ companyId, today, settings, events }: { comp
         <p className="text-sm text-slate-400 mt-1">{t('tax.cal.intro', { today })}</p>
       </div>
       {error && <div className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200">{error}</div>}
-      <div className="rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-2">
+      <div id="obligations" className="scroll-mt-20 rounded-xl border border-slate-800 bg-slate-900 p-4 space-y-2">
         <div className="font-semibold text-white">{t('tax.cal.applicable')}</div>
         {settings.map(s => (
           <div key={s.code} className="flex flex-wrap items-center gap-3 text-sm">
             <label className="flex items-center gap-2 sm:min-w-72"><input type="checkbox" checked={s.enabled} disabled={busy || s.auto} onChange={e => save({ code: s.code, enabled: e.target.checked })} />{CODES.includes(s.code) ? t(`tax.cal.${s.code}`) : s.code}</label>
-            {s.code === 'FR0600' && s.enabled && <select disabled={busy} value={s.period || 'MONTH'} onChange={e => save({ code: 'FR0600', period: e.target.value })} className="bg-slate-950 border border-slate-700 rounded-lg p-1">{PERIODS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}</select>}
-            <span className="text-xs text-slate-500">{s.reason}</span>
+            {s.code === 'FR0600' && s.enabled && <select aria-label={t(`tax.cal.${s.code}`)} disabled={busy} value={s.period || 'MONTH'} onChange={e => save({ code: 'FR0600', period: e.target.value })} className="bg-slate-950 border border-slate-700 rounded-lg p-1">{PERIODS.map(([v, l]) => <option key={v} value={v}>{t(l)}</option>)}</select>}
+            <span className="text-xs text-slate-500">{t(`tax.cal.reason_${s.reason}`)}</span>
           </div>
         ))}
       </div>

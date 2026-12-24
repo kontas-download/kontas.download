@@ -98,18 +98,18 @@ export function Gpm312Client({ today }: { today: string }) {
                       <td className="p-3 font-mono">{r.code ?? <span className="text-amber-300">{t('tax.gpm312.missingCode')}</span>}</td>
                       <td className="p-3">
                         <div className="flex items-center gap-1.5">
-                          <select value={m.nonResident ? 'U' : 'L'} onChange={e => updateMeta(i, { nonResident: e.target.value === 'U' })} className="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs">
+                          <select aria-label={t('tax.gpm312.appendix')} value={m.nonResident ? 'U' : 'L'} onChange={e => updateMeta(i, { nonResident: e.target.value === 'U' })} className="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs">
                             <option value="L">L (LT)</option>
                             <option value="U">U</option>
                           </select>
                           {m.nonResident && (
-                            <input type="text" maxLength={2} placeholder="U14" value={m.country} onChange={e => updateMeta(i, { country: e.target.value.toUpperCase() })} className="w-12 bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono uppercase" />
+                            <input aria-label={t('common.country')} type="text" maxLength={2} placeholder="U14" value={m.country} onChange={e => updateMeta(i, { country: e.target.value.toUpperCase() })} className="w-12 bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono uppercase" />
                           )}
                         </div>
                       </td>
                       <td className="p-3 font-mono">{r.incomeCode}</td>
                       <td className="p-3">
-                        <select value={m.gpmRate} onChange={e => updateMeta(i, { gpmRate: Number(e.target.value) })} className="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono">
+                        <select aria-label={t('tax.gpm312.l9')} value={m.gpmRate} onChange={e => updateMeta(i, { gpmRate: Number(e.target.value) })} className="bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono">
                           {GPM_RATES.map(rate => <option key={rate} value={rate}>{rate},00 %</option>)}
                         </select>
                       </td>

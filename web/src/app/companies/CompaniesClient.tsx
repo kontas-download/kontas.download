@@ -3,6 +3,7 @@
 import { todayVilnius } from '@/lib/dates';
 import { CompanyLogoField } from '@/components/CompanyLogoField';
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useT } from '@/lib/i18n/client';
 import { 
@@ -35,9 +36,28 @@ interface Props {
   activeCompanyId: number;
   // Accountants do not see administrator-only actions; the API refuses them anyway.
   isAdmin: boolean;
+  openEdit?: number | null;
+  openControl?: number | null;
 }
 
-export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: Props) {
+const formOf = (comp?: CompanyWithStats) => ({
+  name: comp?.name || '',
+  code: comp?.code || '',
+  vatCode: comp?.vatCode || '',
+  isVatPayer: Boolean(comp?.isVatPayer),
+  taxMode: comp?.taxMode || (comp?.isVatPayer ? 'STANDARD_VAT' : 'NON_VAT'),
+  taxEffectiveFrom: todayVilnius(),
+  address: comp?.address || '',
+  email: comp?.email || '',
+  phone: comp?.phone || '',
+  bankName: comp?.bankName || '',
+  bankIban: comp?.bankIban || '',
+  bankSwift: comp?.bankSwift || '',
+  notes: comp?.notes || '',
+  currencyCode: comp?.currencyCode || 'EUR'
+});
+
+export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin, openEdit, openControl }: Props) {
   const router = useRouter();
   const t = useT();
   const [companies, setCompanies] = useState<CompanyWithStats[]>(initialCompanies);
@@ -45,29 +65,14 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
 
   // Modals state
   const [isCreateOpen, setIsCreateOpen] = useState(false);
-  const [editingCompany, setEditingCompany] = useState<CompanyWithStats | null>(null);
+  const [editingCompany, setEditingCompany] = useState<CompanyWithStats | null>(() => initialCompanies.find(c => c.id === openEdit) ?? null);
   const [smtpCompany, setSmtpCompany] = useState<CompanyWithStats | null>(null);
-  const [controlCompany, setControlCompany] = useState<CompanyWithStats | null>(null);
+  const [controlCompany, setControlCompany] = useState<CompanyWithStats | null>(() => initialCompanies.find(c => c.id === openControl) ?? null);
   const [dataCompany, setDataCompany] = useState<CompanyWithStats | null>(null);
   const [importingCompanyId, setImportingCompanyId] = useState<number | null>(null);
 
   // Form states
-  const [formData, setFormData] = useState({
-    name: '',
-    code: '',
-    vatCode: '',
-    isVatPayer: false,
-    taxMode: 'NON_VAT',
-    taxEffectiveFrom: todayVilnius(),
-    address: '',
-    email: '',
-    phone: '',
-    bankName: '',
-    bankIban: '',
-    bankSwift: '',
-    notes: '',
-    currencyCode: 'EUR'
-  });
+  const [formData, setFormData] = useState(() => formOf(initialCompanies.find(c => c.id === openEdit)));
 
   const [importFile, setImportFile] = useState<File | null>(null);
   const [importStatus, setImportStatus] = useState<string>('');
@@ -76,44 +81,14 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
   const [creatingDemo, setCreatingDemo] = useState(false);
 
   const openCreateModal = () => {
-    setFormData({
-      name: '',
-      code: '',
-      vatCode: '',
-    isVatPayer: false,
-    taxMode: 'NON_VAT',
-    taxEffectiveFrom: todayVilnius(),
-      address: '',
-      email: '',
-      phone: '',
-      bankName: '',
-      bankIban: '',
-      bankSwift: '',
-      notes: '',
-      currencyCode: 'EUR'
-    });
+    setFormData(formOf());
     setErrorMsg('');
     setIsCreateOpen(true);
   };
 
   const openEditModal = (comp: CompanyWithStats) => {
     setEditingCompany(comp);
-    setFormData({
-      name: comp.name || '',
-      code: comp.code || '',
-      vatCode: comp.vatCode || '',
-      isVatPayer: Boolean(comp.isVatPayer),
-      taxMode: comp.taxMode || (comp.isVatPayer ? 'STANDARD_VAT' : 'NON_VAT'),
-      taxEffectiveFrom: todayVilnius(),
-      address: comp.address || '',
-      email: comp.email || '',
-      phone: comp.phone || '',
-      bankName: comp.bankName || '',
-      bankIban: comp.bankIban || '',
-      bankSwift: comp.bankSwift || '',
-      notes: comp.notes || '',
-      currencyCode: comp.currencyCode || 'EUR'
-    });
+    setFormData(formOf(comp));
     setErrorMsg('');
   };
 
@@ -302,7 +277,6 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
         >
           {creatingDemo ? t('demo.creating') : t('demo.create')}
         </button>}
-        {isAdmin && <a href="/api/admin/backup" download className="inline-flex items-center px-4 py-2 text-sm font-semibold text-slate-200 border border-slate-700 rounded-lg hover:bg-slate-800 transition-colors">{t('companies.backupFull')}</a>}
         {isAdmin && <button
           onClick={openCreateModal}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors"
@@ -415,9 +389,12 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
               </div>
 
               {/* Bottom Actions */}
-              <button onClick={() => setControlCompany(comp)} className="mt-4 mr-4 text-sm font-semibold text-emerald-300 underline">{t('companies.controlTitle')}</button>
-              {isAdmin && <button onClick={() => setDataCompany(comp)} className="mt-4 mr-4 text-sm font-semibold text-emerald-300 underline">{t('companies.dataButton')}</button>}
-              <button onClick={() => setSmtpCompany(comp)} className="mt-4 text-sm font-semibold text-emerald-300 underline">{t('companies.smtpButton')}</button>
+              <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+              <button onClick={() => setControlCompany(comp)} className="text-left text-sm font-semibold text-emerald-300 underline">{t('companies.controlTitle')}</button>
+                {isAdmin && <button onClick={() => setDataCompany(comp)} className="text-left text-sm font-semibold text-emerald-300 underline">{t('companies.dataButton')}</button>}
+                {isActive ? <Link href="/settings/mail" className="text-sm font-semibold text-emerald-300 underline">{t('companies.smtpButton')}</Link>
+                  : <button onClick={() => setSmtpCompany(comp)} className="text-left text-sm font-semibold text-emerald-300 underline">{t('companies.smtpButton')}</button>}
+              </div>
               <div className="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -462,7 +439,7 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
         </div>
       )}
       {controlCompany && <AccountingControlDialog company={controlCompany} onClose={() => setControlCompany(null)} />}
-      {smtpCompany && <CompanySmtpDialog company={smtpCompany} isActive={smtpCompany.id === activeId} onClose={() => setSmtpCompany(null)} />}
+      {smtpCompany && <CompanySmtpDialog company={smtpCompany} onClose={() => setSmtpCompany(null)} />}
       {isCreateOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm animate-in fade-in duration-200">
           <div className="bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-800">
@@ -471,7 +448,7 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
                 <Building2 className="w-5 h-5 text-emerald-400" />
                 <span>{t('companies.newCompany')}</span>
               </h3>
-              <button 
+              <button aria-label={t('common.close')} 
                 onClick={() => setIsCreateOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-800"
               >
@@ -488,10 +465,10 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
 
             <form onSubmit={handleCreateCompany} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-200 mb-1">
+                <label htmlFor="companies-client-1" className="block text-xs font-semibold text-slate-200 mb-1">
                   {t('companies.nameLabel')}
                 </label>
-                <input
+                <input id="companies-client-1"
                   type="text"
                   required
                   placeholder={t('companies.namePlaceholder')}
@@ -503,10 +480,10 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1">
+                  <label htmlFor="companies-client-2" className="block text-xs font-semibold text-slate-200 mb-1">
                     {t('companies.codeField')}
                   </label>
-                  <input
+                  <input id="companies-client-2"
                     type="text"
                     placeholder="301234567"
                     value={formData.code}
@@ -515,10 +492,10 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1">
+                  <label htmlFor="companies-client-3" className="block text-xs font-semibold text-slate-200 mb-1">
                     {t('companies.vatCode')}
                   </label>
-                  <input
+                  <input id="companies-client-3"
                     type="text"
                     placeholder="LT100000000000"
                     value={formData.vatCode}
@@ -531,10 +508,10 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-200 mb-1">
+                <label htmlFor="companies-client-4" className="block text-xs font-semibold text-slate-200 mb-1">
                   {t('companies.address')}
                 </label>
-                <input
+                <input id="companies-client-4"
                   type="text"
                   placeholder={t('companies.addressPlaceholder')}
                   value={formData.address}
@@ -545,10 +522,10 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1">
+                  <label htmlFor="companies-client-5" className="block text-xs font-semibold text-slate-200 mb-1">
                     {t('companies.email')}
                   </label>
-                  <input
+                  <input id="companies-client-5"
                     type="email"
                     placeholder={t('companies.emailPlaceholder')}
                     value={formData.email}
@@ -557,10 +534,10 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1">
+                  <label htmlFor="companies-client-6" className="block text-xs font-semibold text-slate-200 mb-1">
                     {t('companies.phone')}
                   </label>
-                  <input
+                  <input id="companies-client-6"
                     type="text"
                     placeholder="+37060000000"
                     value={formData.phone}
@@ -574,8 +551,8 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
                 <div className="text-xs font-bold text-slate-100 mb-2">{t('companies.bankDetails')}</div>
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs text-slate-300 mb-1">{t('companies.bankName')}</label>
-                    <input
+                    <label htmlFor="companies-client-7" className="block text-xs text-slate-300 mb-1">{t('companies.bankName')}</label>
+                    <input id="companies-client-7"
                       type="text"
                       placeholder={t('companies.bankName')}
                       value={formData.bankName}
@@ -585,8 +562,8 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <div className="col-span-2">
-                      <label className="block text-xs text-slate-300 mb-1">{t('companies.ibanAccount')}</label>
-                      <input
+                      <label htmlFor="companies-client-8" className="block text-xs text-slate-300 mb-1">{t('companies.ibanAccount')}</label>
+                      <input id="companies-client-8"
                         type="text"
                         placeholder="LT..."
                         value={formData.bankIban}
@@ -595,8 +572,8 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
                       />
                     </div>
                     <div>
-                      <label className="block text-xs text-slate-300 mb-1">SWIFT / BIC</label>
-                      <input
+                      <label htmlFor="companies-client-9" className="block text-xs text-slate-300 mb-1">SWIFT / BIC</label>
+                      <input id="companies-client-9"
                         type="text"
                         placeholder="AAAALT00"
                         value={formData.bankSwift}
@@ -638,7 +615,7 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
                 <Edit3 className="w-5 h-5 text-emerald-400" />
                 <span>{t('companies.editDetails')}</span>
               </h3>
-              <button 
+              <button aria-label={t('common.close')} 
                 onClick={() => setEditingCompany(null)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-800"
               >
@@ -655,10 +632,10 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
 
             <form onSubmit={handleUpdateCompany} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-200 mb-1">
+                <label htmlFor="companies-client-10" className="block text-xs font-semibold text-slate-200 mb-1">
                   {t('companies.nameLabel')}
                 </label>
-                <input
+                <input id="companies-client-10"
                   type="text"
                   required
                   value={formData.name}
@@ -669,10 +646,10 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1">
+                  <label htmlFor="companies-client-11" className="block text-xs font-semibold text-slate-200 mb-1">
                     {t('companies.codeField')}
                   </label>
-                  <input
+                  <input id="companies-client-11"
                     type="text"
                     value={formData.code}
                     onChange={(e) => setFormData({ ...formData, code: e.target.value })}
@@ -680,10 +657,10 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1">
+                  <label htmlFor="companies-client-12" className="block text-xs font-semibold text-slate-200 mb-1">
                     {t('companies.vatCode')}
                   </label>
-                  <input
+                  <input id="companies-client-12"
                     type="text"
                     value={formData.vatCode}
                     onChange={(e) => setFormData({ ...formData, vatCode: e.target.value })}
@@ -695,10 +672,10 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-200 mb-1">
+                <label htmlFor="companies-client-13" className="block text-xs font-semibold text-slate-200 mb-1">
                   {t('companies.address')}
                 </label>
-                <input
+                <input id="companies-client-13"
                   type="text"
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
@@ -708,10 +685,10 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1">
+                  <label htmlFor="companies-client-14" className="block text-xs font-semibold text-slate-200 mb-1">
                     {t('companies.email')}
                   </label>
-                  <input
+                  <input id="companies-client-14"
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -719,10 +696,10 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-200 mb-1">
+                  <label htmlFor="companies-client-15" className="block text-xs font-semibold text-slate-200 mb-1">
                     {t('companies.phone')}
                   </label>
-                  <input
+                  <input id="companies-client-15"
                     type="text"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
@@ -735,8 +712,8 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
                 <div className="text-xs font-bold text-slate-100 mb-2">{t('companies.bankDetails')}</div>
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-xs text-slate-300 mb-1">{t('companies.bankName')}</label>
-                    <input
+                    <label htmlFor="companies-client-16" className="block text-xs text-slate-300 mb-1">{t('companies.bankName')}</label>
+                    <input id="companies-client-16"
                       type="text"
                       value={formData.bankName}
                       onChange={(e) => setFormData({ ...formData, bankName: e.target.value })}
@@ -745,8 +722,8 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
                   </div>
                   <div className="grid grid-cols-3 gap-2">
                     <div className="col-span-2">
-                      <label className="block text-xs text-slate-300 mb-1">{t('companies.ibanAccount')}</label>
-                      <input
+                      <label htmlFor="companies-client-17" className="block text-xs text-slate-300 mb-1">{t('companies.ibanAccount')}</label>
+                      <input id="companies-client-17"
                         type="text"
                         value={formData.bankIban}
                         onChange={(e) => setFormData({ ...formData, bankIban: e.target.value })}
@@ -754,8 +731,8 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
                       />
                     </div>
                     <div>
-                      <label className="block text-xs text-slate-300 mb-1">SWIFT / BIC</label>
-                      <input
+                      <label htmlFor="companies-client-18" className="block text-xs text-slate-300 mb-1">SWIFT / BIC</label>
+                      <input id="companies-client-18"
                         type="text"
                         value={formData.bankSwift}
                         onChange={(e) => setFormData({ ...formData, bankSwift: e.target.value })}
@@ -811,7 +788,7 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
                 <Upload className="w-5 h-5 text-emerald-400" />
                 <span>{t('companies.importTitle')}</span>
               </h3>
-              <button 
+              <button aria-label={t('common.close')} 
                 onClick={() => setImportingCompanyId(null)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-800"
               >
@@ -825,7 +802,7 @@ export function CompaniesClient({ initialCompanies, activeCompanyId, isAdmin }: 
               </p>
 
               <div className="border-2 border-dashed border-slate-700 rounded-xl p-5 text-center hover:border-emerald-500 transition-colors">
-                <input
+                <input aria-label={t('companies.chooseJson')}
                   type="file"
                   accept=".json"
                   onChange={(e) => setImportFile(e.target.files?.[0] || null)}

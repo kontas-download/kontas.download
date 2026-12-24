@@ -73,7 +73,7 @@ export function InventoryPanel() {
   if (!allowed || !settings) return null;
   const on = settings.method !== 'OFF';
   return (
-    <section className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4 text-slate-200">
+    <section id="costing" className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4 text-slate-200">
       <h2 className="text-lg font-bold text-white">{t('inventory.title')}</h2>
       {error && <p role="alert" className="text-sm text-rose-400">{error}</p>}
       {info && <p className="text-sm text-emerald-400">{info}</p>}

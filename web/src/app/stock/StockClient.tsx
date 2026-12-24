@@ -257,7 +257,7 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
         <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="relative w-full md:w-80">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-            <input
+            <input aria-label={t('stock.searchPlaceholder')}
               type="text"
               placeholder={t('stock.searchPlaceholder')}
               value={search}
@@ -265,7 +265,7 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
               className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-8 py-2 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
             />
             {search && (
-              <button 
+              <button aria-label={t('common.clearSearch')} 
                 onClick={() => setSearch('')}
                 className="absolute right-2.5 top-2.5 text-slate-400 hover:text-white"
               >
@@ -278,7 +278,7 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
             {/* Warehouse select */}
             <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
               <span className="text-slate-400">{t('stock.warehouse')}:</span>
-              <select
+              <select aria-label={t('stock.warehouse')}
                 value={warehouseFilter}
                 onChange={(e) => { setWarehouseFilter(e.target.value); setCurrentPage(1); }}
                 className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer"
@@ -294,7 +294,7 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
             {/* Stock status */}
             <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
               <span className="text-slate-400">{t('stock.remainder')}:</span>
-              <select
+              <select aria-label={t('stock.remainder')}
                 value={stockStatus}
                 onChange={(e) => { setStockStatus(e.target.value as any); setCurrentPage(1); }}
                 className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer"
@@ -339,8 +339,8 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
         {showAdvancedFilters && (
           <div className="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('stock.priceFrom')}</label>
-              <input
+              <label htmlFor="stock-client-1" className="block text-slate-400 font-medium mb-1">{t('stock.priceFrom')}</label>
+              <input id="stock-client-1"
                 type="number"
                 placeholder="0.00"
                 value={minPrice}
@@ -349,8 +349,8 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('stock.priceTo')}</label>
-              <input
+              <label htmlFor="stock-client-2" className="block text-slate-400 font-medium mb-1">{t('stock.priceTo')}</label>
+              <input id="stock-client-2"
                 type="number"
                 placeholder="9999.00"
                 value={maxPrice}
@@ -485,7 +485,7 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
                 <Package className="w-5 h-5 text-emerald-400" />
                 <span>{editingItem ? t('stock.editTitle') : t('stock.newTitle')}</span>
               </h3>
-              <button 
+              <button aria-label={t('common.close')} 
                 onClick={() => setIsModalOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-800"
               >
@@ -502,8 +502,8 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
 
             <form onSubmit={handleSave} className="mt-4 space-y-4 text-xs">
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">{t('stock.itemNameReq')}</label>
-                <input
+                <label htmlFor="stock-client-3" className="block text-slate-300 font-semibold mb-1">{t('stock.itemNameReq')}</label>
+                <input id="stock-client-3"
                   type="text"
                   required
                   placeholder={t('stock.namePlaceholder')}
@@ -515,8 +515,8 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('stock.codeSku')}</label>
-                  <input
+                  <label htmlFor="stock-client-4" className="block text-slate-300 font-semibold mb-1">{t('stock.codeSku')}</label>
+                  <input id="stock-client-4"
                     type="text"
                     placeholder="PRK-001"
                     value={formData.code}
@@ -525,8 +525,8 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('stock.warehouse')}</label>
-                  <input
+                  <label htmlFor="stock-client-5" className="block text-slate-300 font-semibold mb-1">{t('stock.warehouse')}</label>
+                  <input id="stock-client-5"
                     type="text"
                     list="sug-warehouses"
                     value={formData.warehouseName}
@@ -538,8 +538,8 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('stock.remainderQty')}</label>
-                  <input
+                  <label htmlFor="stock-client-6" className="block text-slate-300 font-semibold mb-1">{t('stock.remainderQty')}</label>
+                  <input id="stock-client-6"
                     type="number"
                     step="any"
                     value={formData.remainder}
@@ -548,8 +548,8 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('stock.priceCol')}</label>
-                  <input
+                  <label htmlFor="stock-client-7" className="block text-slate-300 font-semibold mb-1">{t('stock.priceCol')}</label>
+                  <input id="stock-client-7"
                     type="number"
                     step="0.01"
                     value={formData.price}
@@ -558,8 +558,8 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('stock.costCol')}</label>
-                  <input
+                  <label htmlFor="stock-client-8" className="block text-slate-300 font-semibold mb-1">{t('stock.costCol')}</label>
+                  <input id="stock-client-8"
                     type="number"
                     step="0.01"
                     value={formData.cost}
@@ -570,8 +570,8 @@ export function StockClient({ initialStock, suggest = {} }: { initialStock: any[
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">{t('stock.supplier')}</label>
-                <input
+                <label htmlFor="stock-client-9" className="block text-slate-300 font-semibold mb-1">{t('stock.supplier')}</label>
+                <input id="stock-client-9"
                   type="text"
                   placeholder={t('stock.supplierPlaceholder')}
                   list="sug-clients"

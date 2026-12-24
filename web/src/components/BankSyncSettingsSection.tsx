@@ -67,7 +67,7 @@ export function BankSyncSettingsSection() {
       </div>
       <div className="text-xs font-medium text-slate-400">{t('bank.sync.redirectUrl')}
         {view?.redirectUrl
-          ? <div className="mt-1 flex gap-2"><input readOnly value={view.redirectUrl} onFocus={e => e.currentTarget.select()} className={`${input} mt-0 font-mono`} /><button type="button" onClick={copy} className="shrink-0 rounded-lg border border-slate-700 px-3 text-sm text-slate-200 hover:bg-slate-800">{copied ? t('bank.sync.copied') : t('bank.sync.copy')}</button></div>
+          ? <div className="mt-1 flex gap-2"><input aria-label={t('bank.sync.redirectUrl')} readOnly value={view.redirectUrl} onFocus={e => e.currentTarget.select()} className={`${input} mt-0 font-mono`} /><button type="button" onClick={copy} className="shrink-0 rounded-lg border border-slate-700 px-3 text-sm text-slate-200 hover:bg-slate-800">{copied ? t('bank.sync.copied') : t('bank.sync.copy')}</button></div>
           : <p className="mt-1 text-sm text-amber-300">{t('bank.sync.redirectMissing')}</p>}
       </div>
       <label className="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" className="h-4 w-4 accent-emerald-500" checked={enabled} onChange={e => setEnabled(e.target.checked)} /> {t('bank.sync.enable')}</label>

@@ -37,7 +37,7 @@ Programa nėra mokesčių ar teisinė konsultacija; už deklaracijas, apskaitos 
 - FR0600 skydelyje ir `.ffdata` faile galima rankiniu būdu įvesti 26–28 laukus (importo PVM ir atskaitos %); maržos schema ir kai kurie specialūs i.SAF kodai pildomi rankiniu būdu EDS. Atvirkštinio apmokestinimo nuoroda pirkėjo PDF sąskaitoje pridedama priskyrus eilutei PVM15, PVM34 ar PVM25–PVM27 kodą.
 - Parduotų prekių savikainos nurašymas pagal nutylėjimą išjungtas (`NONE`); atsargų savikainą (FIFO arba svertinį vidurkį) ir ilgalaikio turto nusidėvėjimą turi patikrinti buhalteris.
 - Įmontuoto OCR nėra: tiekėjų PDF ir nuotraukos atpažįstami tik per jūsų prijungtą atpažinimo paslaugą; be jos importuojamas tik XML (UBL / Peppol).
-- Nėra automatinio ar suplanuoto sąskaitų ir priminimų siuntimo: kiekvienas siuntimas yra rankinis veiksmas.
+- Automatinis periodinių sąskaitų išrašymas ir priminimų siuntimas pagal nutylėjimą išjungti; įjungiate patys (Nustatymai → Automatizavimas).
 
 Daugiau: žinyno puslapis „Ribojimai: ko programa nedaro“ ir [docs/VMI-EDS-AUTOMATION.md](docs/VMI-EDS-AUTOMATION.md).
 

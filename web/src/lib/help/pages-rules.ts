@@ -15,7 +15,7 @@ export const rulesPages: HelpPage[] = [
           'Kiekviena reikšmė turi galiojimo datas, teisinį pagrindą, būseną, patikros datą ir datą, iki kurios ją reikia patikrinti iš naujo. Skaičiavimai (i.SAF, FR0600 juodraštis, mokesčių kalendorius, darbo užmokesčio formos pasiūlymas) reikšmę ima tą dieną, kuriai skaičiuojama.',
         ],
         steps: [
-          'Atidarykite „Mokesčių taisyklės“ (meniu „Sistema & Nustatymai“) arba nuorodą apžvalgos puslapyje.',
+          'Atidarykite „Mokesčių taisyklės“ (meniu „Mokesčiai“) arba nuorodą apžvalgos puslapyje.',
           'Patikrinkite datą „Mokesčių taisyklės aktualios iki ...“ ir ar nėra įspėjimų apie praėjusį patikros terminą.',
           'Laikinas (provisional) taisykles palyginkite su nurodytu pagrindu ir oficialiais VMI ar „Sodros“ šaltiniais; apie neatitikimą praneškite programos prižiūrėtojui.',
         ],
@@ -38,7 +38,7 @@ export const rulesPages: HelpPage[] = [
           'У каждого значения есть даты действия, правовое основание, статус, дата проверки и дата, до которой его нужно проверить заново. Расчёты (i.SAF, черновик FR0600, налоговый календарь, предложение в форме зарплаты) берут значение на ту дату, для которой выполняется расчёт.',
         ],
         steps: [
-          'Откройте «Налоговые правила» (меню «Система и настройки») или ссылку на странице обзора.',
+          'Откройте «Налоговые правила» (меню «Налоги») или ссылку на странице обзора.',
           'Проверьте дату «Налоговые правила актуальны на ...» и нет ли предупреждений об истёкшем сроке проверки.',
           'Временные (provisional) правила сверьте с указанным основанием и официальными источниками VMI или Sodra; о расхождении сообщите тому, кто сопровождает программу.',
         ],
@@ -61,7 +61,7 @@ export const rulesPages: HelpPage[] = [
           'Every value has validity dates, a legal basis, a status, a check date and a date by which it must be checked again. The calculations (i.SAF, the FR0600 draft, the tax calendar, the payroll form suggestion) take the value valid on the date they calculate for.',
         ],
         steps: [
-          'Open Tax rules (menu System & Settings) or the link on the overview page.',
+          'Open Tax rules (menu "Taxes") or the link on the overview page.',
           'Check the date "Tax rules up to date as of ..." and whether there are warnings about a passed review date.',
           'Compare provisional rules with the stated basis and the official VMI or Sodra sources; report any difference to whoever maintains the program.',
         ],

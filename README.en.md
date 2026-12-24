@@ -37,7 +37,7 @@ The program is not tax or legal advice; the user and their accountant are respon
 - In the FR0600 panel and `.ffdata` file, fields 26–28 (import VAT and deduction %) can be entered manually; the margin scheme and some special i.SAF codes are filled manually in EDS. A reverse-charge notice is printed on the customer PDF when an invoice line is assigned code PVM15, PVM34 or PVM25–PVM27.
 - Cost of goods sold write-off is disabled by default (`NONE`); inventory costing (FIFO or weighted average) and fixed asset depreciation must be checked by an accountant.
 - There is no built-in OCR: supplier PDFs and photos are recognised only through a recognition service that you connect; without it only XML (UBL / Peppol) is imported.
-- There is no automatic or scheduled sending of invoices and reminders: every send is a manual action.
+- Automatic issuing of recurring invoices and sending of reminders are off by default; you switch them on (Settings → Automation).
 
 More: the help page "Limitations: what the application does not do" and [docs/VMI-EDS-AUTOMATION.en.md](docs/VMI-EDS-AUTOMATION.en.md).
 

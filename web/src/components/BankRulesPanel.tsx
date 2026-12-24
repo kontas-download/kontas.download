@@ -38,7 +38,7 @@ export function BankRulesPanel({ onApplied }: { onApplied?: () => void }) {
   const name = (code: string) => accounts.find(a => a.code === code)?.name ?? '';
 
   return (
-    <details onToggle={e => { if (e.currentTarget.open) open(); }} className="rounded-xl border border-slate-800 bg-slate-900 p-5 text-sm text-slate-200">
+    <details id="rules" onToggle={e => { if (e.currentTarget.open) open(); }} className="rounded-xl border border-slate-800 bg-slate-900 p-5 text-sm text-slate-200">
       <summary className="cursor-pointer text-base font-bold text-white">{t('bank.rules.title')}</summary>
       <div className="mt-3 space-y-4">
         <p className="text-slate-400">{t('bank.rules.intro')}</p>

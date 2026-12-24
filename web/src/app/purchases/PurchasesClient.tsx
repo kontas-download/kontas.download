@@ -405,7 +405,7 @@ export function PurchasesClient({
         <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="relative w-full md:w-80">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-            <input
+            <input aria-label={t('purchases.searchPlaceholder')}
               type="text"
               placeholder={t('purchases.searchPlaceholder')}
               value={search}
@@ -413,7 +413,7 @@ export function PurchasesClient({
               className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-8 py-2 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
             />
             {search && (
-              <button 
+              <button aria-label={t('common.clearSearch')} 
                 onClick={() => setSearch('')}
                 className="absolute right-2.5 top-2.5 text-slate-400 hover:text-white"
               >
@@ -425,7 +425,7 @@ export function PurchasesClient({
           <div className="flex items-center gap-2 w-full md:w-auto flex-wrap">
             <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
               <span className="text-slate-400">{t('purchases.series')}:</span>
-              <select
+              <select aria-label={t('purchases.series')}
                 value={selectedSeries}
                 onChange={(e) => { setSelectedSeries(e.target.value); setCurrentPage(1); }}
                 className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer"
@@ -472,8 +472,8 @@ export function PurchasesClient({
         {showAdvancedFilters && (
           <div className="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('purchases.dateFrom')}</label>
-              <input
+              <label htmlFor="purchases-client-1" className="block text-slate-400 font-medium mb-1">{t('purchases.dateFrom')}</label>
+              <input id="purchases-client-1"
                 type="date"
                 value={fromDate}
                 onChange={(e) => { setFromDate(e.target.value); setCurrentPage(1); }}
@@ -481,8 +481,8 @@ export function PurchasesClient({
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('purchases.dateTo')}</label>
-              <input
+              <label htmlFor="purchases-client-2" className="block text-slate-400 font-medium mb-1">{t('purchases.dateTo')}</label>
+              <input id="purchases-client-2"
                 type="date"
                 value={toDate}
                 onChange={(e) => { setToDate(e.target.value); setCurrentPage(1); }}
@@ -490,8 +490,8 @@ export function PurchasesClient({
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('purchases.sumFrom')}</label>
-              <input
+              <label htmlFor="purchases-client-3" className="block text-slate-400 font-medium mb-1">{t('purchases.sumFrom')}</label>
+              <input id="purchases-client-3"
                 type="number"
                 placeholder="0.00"
                 value={minSum}
@@ -500,8 +500,8 @@ export function PurchasesClient({
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('purchases.sumTo')}</label>
-              <input
+              <label htmlFor="purchases-client-4" className="block text-slate-400 font-medium mb-1">{t('purchases.sumTo')}</label>
+              <input id="purchases-client-4"
                 type="number"
                 placeholder="99999.00"
                 value={maxSum}
@@ -696,7 +696,7 @@ export function PurchasesClient({
                 <ShoppingCart className="w-5 h-5 text-emerald-400" />
                 <span>{editingPurchase ? t('purchases.editTitle') : t('purchases.newTitle')}</span>
               </h3>
-              <button
+              <button aria-label={t('common.close')}
                 type="button"
                 onClick={() => setIsModalOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-800"
@@ -719,8 +719,8 @@ export function PurchasesClient({
                   <h4 className={sectionHeadingCls}>{t('purchases.sectionSupplier')}</h4>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="block text-slate-400 font-semibold mb-1">{t('purchases.series')}</label>
-                      <input
+                      <label htmlFor="purchases-client-5" className="block text-slate-400 font-semibold mb-1">{t('purchases.series')}</label>
+                      <input id="purchases-client-5"
                         type="text"
                         list="sug-purchase-series"
                         value={formData.series}
@@ -729,8 +729,8 @@ export function PurchasesClient({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-400 font-semibold mb-1">{t('purchases.docNo')}</label>
-                      <input
+                      <label htmlFor="purchases-client-6" className="block text-slate-400 font-semibold mb-1">{t('purchases.docNo')}</label>
+                      <input id="purchases-client-6"
                         type="text"
                         required
                         value={formData.number}
@@ -739,8 +739,8 @@ export function PurchasesClient({
                       />
                     </div>
                     <div>
-                      <label className="block text-slate-400 font-semibold mb-1">{t('purchases.purchaseDate')}</label>
-                      <input
+                      <label htmlFor="purchases-client-7" className="block text-slate-400 font-semibold mb-1">{t('purchases.purchaseDate')}</label>
+                      <input id="purchases-client-7"
                         type="date"
                         required
                         value={formData.purchaseDate}
@@ -751,8 +751,8 @@ export function PurchasesClient({
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-slate-400 font-semibold mb-1">{t('purchases.supplierName')}</label>
-                      <input
+                      <label htmlFor="purchases-client-8" className="block text-slate-400 font-semibold mb-1">{t('purchases.supplierName')}</label>
+                      <input id="purchases-client-8"
                         type="text"
                         list="purchase-clients-datalist"
                         placeholder={t('purchases.supplierPlaceholder')}
@@ -775,8 +775,8 @@ export function PurchasesClient({
                       </datalist>
                     </div>
                     <div>
-                      <label className="block text-slate-400 font-semibold mb-1">{t('purchases.companyCode')}</label>
-                      <input
+                      <label htmlFor="purchases-client-9" className="block text-slate-400 font-semibold mb-1">{t('purchases.companyCode')}</label>
+                      <input id="purchases-client-9"
                         type="text"
                         placeholder="301234567"
                         value={formData.clientCode}
@@ -818,7 +818,7 @@ export function PurchasesClient({
                       return (
                         <div key={idx} className={`grid grid-cols-2 ${itemGridCls} gap-2 items-end sm:items-center bg-slate-950 p-2 rounded-lg border border-slate-800`}>
                           <div className="col-span-2 sm:col-span-1 min-w-0">
-                            <input
+                            <input aria-label={t('purchases.itemPlaceholder')}
                               type="text"
                               required
                               placeholder={t('purchases.itemPlaceholder')}

@@ -130,10 +130,10 @@ export function ReconciliationClient({ company, clients }: Props) {
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm no-print">
         <form onSubmit={handleGenerate} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
           <div className="md:col-span-2">
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label htmlFor="reconciliation-client-1" className="block text-xs font-semibold text-slate-300 mb-1.5">
               {t('reconciliation.selectCounterparty')}
             </label>
-            <select
+            <select id="reconciliation-client-1"
               value={selectedClientId}
               onChange={(e) => setSelectedClientId(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-xs font-medium text-slate-100 focus:outline-none focus:border-emerald-500 cursor-pointer"
@@ -148,11 +148,11 @@ export function ReconciliationClient({ company, clients }: Props) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label htmlFor="reconciliation-client-2" className="block text-xs font-semibold text-slate-300 mb-1.5">
               {t('reconciliation.asOf')}
             </label>
             <div className="flex gap-2">
-              <input
+              <input id="reconciliation-client-2"
                 type="date"
                 value={asOfDate}
                 onChange={(e) => setAsOfDate(e.target.value)}

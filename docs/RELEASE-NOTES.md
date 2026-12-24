@@ -6,6 +6,25 @@
 
 Pagrindinė dokumentacijos kalba – lietuvių. Jei lietuviškas ir angliškas tekstai skiriasi, viršesnis lietuviškas.
 
+### 0.6.1 – nustatymai vienoje vietoje, meniu pagal temas, paprastesni pavadinimai
+
+Archyvas: `kontas-download-0.6.1.zip`, šalia – kontrolinės sumos failas `kontas-download-0.6.1.zip.sha256`. Atnaujinti iš 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6, 0.5.7, 0.5.8, 0.5.9 ar 0.6.0: `update.ps1` / `update.sh`.
+
+- **Nustatymai vienoje vietoje:** skyriai „Mano“, „Įmonės“, „Paštas“, „Prijungimai“, „Automatizavimas“, „Apskaita ir mokesčiai“, „Naudotojai“ ir „Programa“. Kiekviename parašyta, kam jis galioja: tik jums, aktyviai įmonei ar visai programai. Senos nuorodos veikia.
+- **Prijungimų būsena:** prie laiškų siuntimo, sąskaitų gavimo iš pašto, dokumentų atpažinimo, banko, VMI ir „Sodros“ matoma, ar ryšys veikia, įjungtas, bet dar nepatikrintas, nebaigtas nustatyti, su klaida ar nenustatytas.
+- **Meniu pagal temas:** pardavimai, pirkimai, pinigai, darbuotojai, apskaita, mokesčiai; atidaryta tik reikalinga grupė, kitas galima suskleisti.
+- **Darbo užmokestis:** vienas meniu punktas su skirtukais „Skaičiavimas“ ir „Žiniaraščiai“.
+- **Bankas ir pirkimai:** siūlymai susieti mokėjimus suskleisti į vieną eilutę ir atidaromi mygtuku.
+- **Pirmieji žingsniai:** apžvalgoje rodoma, ką liko nustatyti naujai įmonei; sąrašą galima paslėpti.
+- **Aiškesni tekstai:** techniniai žodžiai pakeisti paprastais, mokesčių kalendoriaus paaiškinimai rodomi pasirinkta kalba, visi laukai ir mygtukai turi pavadinimus ekrano skaitytuvams.
+- **Vieta pasikeitė:** visos duomenų bazės kopija dabar atsisiunčiama „Nustatymai → Programa“, laiškų siuntimas nustatomas „Nustatymai → Paštas“.
+- Apskaitos duomenys ir skaičiavimai šioje versijoje nesikeičia.
+
+Kontrolinė suma:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.6.1.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.6.1.zip.sha256).Split(' ')[0]` – turi būti `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.6.1.zip.sha256` – turi būti `OK`.
+- Linux: `sha256sum -c kontas-download-0.6.1.zip.sha256` – turi būti `OK`.
+
 ### 0.6.0 – dokumentai klientams, metų pabaiga, ataskaitos VMI ir „Sodrai“, tvirtinimas ir Excel
 
 Archyvas: `kontas-download-0.6.0.zip`, šalia – kontrolinės sumos failas `kontas-download-0.6.0.zip.sha256`. Atnaujinti iš 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6, 0.5.7, 0.5.8 ar 0.5.9: `update.ps1` / `update.sh`.
@@ -333,6 +352,25 @@ Programa ir jos pagalba nėra mokesčių ar teisinė konsultacija; už deklaraci
 
 Основной язык документации – литовский; при расхождении текстов приоритет у литовского.
 
+### 0.6.1 – настройки в одном месте, меню по темам, понятные названия
+
+Архив: `kontas-download-0.6.1.zip`, рядом – файл контрольной суммы `kontas-download-0.6.1.zip.sha256`. Обновление с 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6, 0.5.7, 0.5.8, 0.5.9 или 0.6.0: `update.ps1` / `update.sh`.
+
+- **Настройки в одном месте:** разделы «Моё», «Компании», «Почта», «Подключения», «Автоматизация», «Учёт и налоги», «Пользователи» и «Программа». В каждом написано, на кого он действует: только на вас, на активную компанию или на всю программу. Старые ссылки работают.
+- **Состояние подключений:** у отправки писем, получения счетов из почты, распознавания документов, банка, VMI и «Sodra» видно, работает ли связь, включена, но ещё не проверена, настроена не до конца, с ошибкой или не настроена.
+- **Меню по темам:** продажи, покупки, деньги, работники, учёт, налоги; раскрыта только нужная группа, остальные можно свернуть.
+- **Зарплата:** один пункт меню с вкладками «Расчёт» и «Ведомости».
+- **Банк и покупки:** предложения связать платежи свёрнуты в одну строку и открываются кнопкой.
+- **Первые шаги:** в обзоре показано, что осталось настроить для новой компании; список можно скрыть.
+- **Понятнее тексты:** технические слова заменены простыми, пояснения налогового календаря показываются на выбранном языке, у всех полей и кнопок есть названия для программ чтения с экрана.
+- **Изменилось место:** копия всей базы теперь скачивается в «Настройки → Программа», отправка писем настраивается в «Настройки → Почта».
+- Данные учёта и расчёты в этой версии не меняются.
+
+Контрольная сумма:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.6.1.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.6.1.zip.sha256).Split(' ')[0]` – должно быть `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.6.1.zip.sha256` – должно быть `OK`.
+- Linux: `sha256sum -c kontas-download-0.6.1.zip.sha256` – должно быть `OK`.
+
 ### 0.6.0 – документы клиентам, конец года, отчёты для VMI и «Sodra», согласование и Excel
 
 Архив: `kontas-download-0.6.0.zip`, рядом – файл контрольной суммы `kontas-download-0.6.0.zip.sha256`. Обновление с 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6, 0.5.7, 0.5.8 или 0.5.9: `update.ps1` / `update.sh`.
@@ -659,6 +697,25 @@ Programa ir jos pagalba nėra mokesčių ar teisinė konsultacija; už deklaraci
 ## English
 
 The main documentation language is Lithuanian; if the texts differ, the Lithuanian one prevails.
+
+### 0.6.1 – settings in one place, menu by topic, clearer names
+
+Archive: `kontas-download-0.6.1.zip`, with the checksum file `kontas-download-0.6.1.zip.sha256` next to it. Update from 0.4.0, 0.5.0, 0.5.1, 0.5.2, 0.5.3, 0.5.4, 0.5.5, 0.5.6, 0.5.7, 0.5.8, 0.5.9 or 0.6.0: `update.ps1` / `update.sh`.
+
+- **Settings in one place:** sections "Mine", "Companies", "Mail", "Connections", "Automation", "Accounting and taxes", "Users" and "Program". Each says whom it affects: only you, the active company or the whole program. Old links keep working.
+- **State of connections:** sending letters, receiving invoices from the mailbox, document recognition, bank, VMI and Sodra show whether the connection works, is on but not checked yet, is not fully set up, has an error or is not set up.
+- **Menu by topic:** sales, purchases, money, staff, accounting, taxes; only the group you need is open, the others can be folded.
+- **Payroll:** one menu entry with the tabs "Calculation" and "Pay sheets".
+- **Bank and purchases:** suggestions to link payments are folded into one line and open with a button.
+- **First steps:** the overview shows what is left to set up for a new company; the list can be hidden.
+- **Clearer texts:** technical words are replaced with plain ones, tax calendar notes appear in the chosen language, all fields and buttons have names for screen readers.
+- **Moved:** the copy of the whole database is now downloaded in "Settings → Program"; sending letters is set up in "Settings → Mail".
+- Accounting data and calculations do not change in this version.
+
+Checksum:
+- Windows (PowerShell): `(Get-FileHash .\kontas-download-0.6.1.zip -Algorithm SHA256).Hash -eq (Get-Content .\kontas-download-0.6.1.zip.sha256).Split(' ')[0]` – must be `True`.
+- macOS: `shasum -a 256 -c kontas-download-0.6.1.zip.sha256` – must be `OK`.
+- Linux: `sha256sum -c kontas-download-0.6.1.zip.sha256` – must be `OK`.
 
 ### 0.6.0 – customer documents, year end, VMI and Sodra reports, approvals and Excel
 

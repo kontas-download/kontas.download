@@ -3,8 +3,8 @@ import type { Namespace } from './types';
 // [key, lt, ru, en]
 const rows: [string, string, string, string][] = [
   ['title', 'Automatizavimas', 'Автоматизация', 'Automation'],
-  ['subtitle', 'Robotas kasdien atlieka įjungtus darbus ir viską įrašo į žurnalą. Kiekvienas darbas įjungiamas atskirai.', 'Робот каждый день выполняет включённые задачи и всё записывает в журнал. Каждая задача включается отдельно.', 'Every day the robot does the jobs that are on and logs everything. Each job is switched on separately.'],
-  ['smtpMissing', 'Įmonės SMTP nenustatytas: laiškai nebus siunčiami. Nustatykite jį skiltyje „Įmonių valdymas“ → SMTP.', 'SMTP компании не настроен: письма отправляться не будут. Настройте его в «Управление компаниями» → SMTP.', 'The company SMTP is not set up: no letters will be sent. Configure it in Company management → SMTP.'],
+  ['subtitle', 'Programa kasdien pati atlieka įjungtus darbus ir viską įrašo į žurnalą. Kiekvienas darbas įjungiamas atskirai; išjungtų darbų programa pati nedaro.', 'Программа каждый день сама выполняет включённые задачи и всё записывает в журнал. Каждая задача включается отдельно; выключенные программа сама не делает.', 'Every day the program does the jobs that are on and logs everything. Each job is switched on separately; jobs that are off are never done on their own.'],
+  ['smtpMissing', 'Įmonės paštas nenustatytas, todėl laiškai nebus siunčiami. Nustatykite: Nustatymai → Paštas.', 'Почта компании не настроена, поэтому письма отправляться не будут. Настройте: Настройки → Почта.', 'The company mail is not set up, so no letters will be sent. Set it up in Settings → Mail.'],
   ['recurring', 'Periodinės sąskaitos', 'Периодические счета', 'Recurring invoices'],
   ['recurringHint', 'Atėjus terminui išrašo sąskaitas pagal šablonus, kuriuose pasirinktas automatinis išrašymas, ir, jei nurodyta, išsiunčia jas klientui su PDF.', 'В срок выставляет счета по шаблонам с автоматическим выставлением и, если указано, отправляет их клиенту с PDF.', 'When due, issues invoices from templates set to automatic issuing and, if chosen, e-mails them to the client with the PDF.'],
   ['recurringCount', 'Šablonų su automatiniu išrašymu: {count}.', 'Шаблонов с автоматическим выставлением: {count}.', 'Templates with automatic issuing: {count}.'],
@@ -31,9 +31,9 @@ const rows: [string, string, string, string][] = [
   ['running', 'Vykdoma…', 'Выполняется…', 'Running…'],
   ['ranDone', 'Atlikta darbų: {count}. Rezultatai – žurnale.', 'Выполнено задач: {count}. Результаты – в журнале.', 'Jobs done: {count}. Results are in the log.'],
   ['ranNothing', 'Nėra įjungtų darbų.', 'Нет включённых задач.', 'No jobs are switched on.'],
-  ['scheduleNote', 'Robotas veikia kasdien nuo 7 val. (Lietuvos laiku); kiekvienas darbas – kartą per dieną.', 'Робот работает ежедневно с 7:00 (по литовскому времени); каждая задача – раз в день.', 'The robot runs daily from 07:00 (Lithuanian time); each job once a day.'],
-  ['log', 'Roboto žurnalas', 'Журнал робота', 'Robot log'],
-  ['logEmpty', 'Robotas dar nieko nedarė.', 'Робот пока ничего не делал.', 'The robot has not done anything yet.'],
+  ['scheduleNote', 'Darbai atliekami kasdien nuo 7 val. Lietuvos laiku, kiekvienas – kartą per dieną.', 'Задачи выполняются ежедневно с 7:00 по литовскому времени, каждая – раз в день.', 'The jobs run daily from 07:00 Lithuanian time, each once a day.'],
+  ['log', 'Atliktų darbų žurnalas', 'Журнал выполненных задач', 'Log of jobs done'],
+  ['logEmpty', 'Programa pati dar nieko nedarė.', 'Программа сама пока ничего не делала.', 'The program has not done anything on its own yet.'],
   ['ok', 'atlikta: {count}', 'выполнено: {count}', 'done: {count}'],
   ['error', 'klaida', 'ошибка', 'error'],
   ['nothingToDo', 'Nebuvo ką daryti.', 'Делать было нечего.', 'Nothing to do.'],

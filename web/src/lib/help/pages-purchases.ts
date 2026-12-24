@@ -11,9 +11,9 @@ export const purchasePages: HelpPage[] = [
       lt: {
         title: 'Pirkimai, PVM atskaita ir tiekėjų kreditinės sąskaitos',
         summary: 'Gautų sąskaitų registravimas, atskaitomo PVM dalis, sąnaudų sąskaita ir tiekėjų KS.',
-        purpose: ['Meniu „Pirkimai / Sąnaudos“ registruojamos gautos tiekėjų sąskaitos. Iš jų formuojamos korespondencijos, mokėtinos sumos, i.SAF pirkimų registras ir FR0600 pirkimo laukai.'],
+        purpose: ['Meniu „Pirkimai ir sąnaudos“ registruojamos gautos tiekėjų sąskaitos. Iš jų formuojamos korespondencijos, mokėtinos sumos, i.SAF pirkimų registras ir FR0600 pirkimo laukai.'],
         steps: [
-          'Atidarykite „Pirkimai / Sąnaudos“ ir sukurkite naują pirkimą.',
+          'Atidarykite „Pirkimai ir sąnaudos“ ir sukurkite naują pirkimą.',
           'Pasirinkite tiekėją, įveskite tiekėjo sąskaitos seriją, numerį ir datą.',
           'Įveskite eilutes su PVM tarifu (21 %, 9 %, 5 % arba 0 %).',
           'Nurodykite atskaitomo PVM dalį (0–100 %, iki dviejų skaitmenų po kablelio). PVM mokėtojui pagal nutylėjimą 100 %.',
@@ -28,7 +28,7 @@ export const purchasePages: HelpPage[] = [
           'Pirkimas, apmokėtas asmens lėšomis: nurodykite „Kas sumokėjo“ – asmuo ir jo vardą bei pavardę. Sąnaudos lieka savo sąskaitoje, o skola iš tiekėjo (D 4430) perkeliama į asmens sąskaitą (K 2445x, „Atskaitingas asmuo …“) ir ten kaupiasi. Puslapyje „Kompensuotinos išlaidos“ matote skolą ir sąskaitos likutį. Pervedus pinigus asmeniui (paskirtis „Išlaidų kompensacija“), banko puslapyje spauskite „Pažymėti kompensuotu“: įrašas D 2445x / K 271x skolą uždaro. Anksčiau įvestus pirkimus į asmens sąskaitą įrašo mygtukas „Įrašyti į asmens sąskaitą“.',
           'Mokėjimo įrodymas: kai kvitas anonimiškas (pvz., degalinės savitarnoje), jis neparodo, kas mokėjo. Prie tokio pirkimo mygtuku „Pridėti mokėjimo įrodymą“ (pirkimų sąraše arba „Kompensuotinos išlaidos“) pridėkite asmeninės sąskaitos ar kortelės išrašą arba ekrano kopiją, kurioje matyti šis mokėjimas (PDF ar nuotrauka). Failas saugomas nepakeistas su SHA-256, iškart prisegamas prie pirkimo kaip priedas, neatpažįstamas ir nekeičia apskaitos; archyve patikrinimui jis pažymėtas „mokėjimo įrodymas“. Pirkimai be įrodymo pažymimi „Nėra mokėjimo įrodymo“. Įrodymas neprivalomas – tai vidaus kontrolės priemonė.',
           'Korespondencijos: D 6118 (arba pasirinkta sąskaita) / K 4430 suma be PVM; atskaitomas PVM D 2444 / K 4430; neatskaitomas PVM lieka sąnaudose.',
-          'NON_VAT ir SVS režimu atskaitos dalis turi būti 0 %.',
+          'Ne PVM mokėtojams ir taikantiems SVS atskaitos dalis turi būti 0 %.',
           'Debeto sąskaita turi būti sąskaitų plane ir negali būti atsiskaitymų, PVM, pinigų ar pajamų sąskaita (44xx, 2410, 2444, 27xx, 5xxx).',
           'To paties tiekėjo ta pati serija ir numeris antrą kartą neįrašomi.',
           'Pirkimas, kurio atskaitos teisė nepatikrinta (istoriniai duomenys), FR0600 laukelyje 35 neįskaičiuojamas ir parodomas kaip nepatikrintas.',
@@ -45,9 +45,9 @@ export const purchasePages: HelpPage[] = [
       ru: {
         title: 'Покупки, вычет PVM и кредитовые счета поставщиков',
         summary: 'Регистрация полученных счетов, доля вычитаемого PVM, счёт затрат и KS поставщиков.',
-        purpose: ['В меню «Покупки / Расходы» регистрируются полученные счета поставщиков. Из них формируются проводки, кредиторская задолженность, регистр покупок i.SAF и поля покупок FR0600.'],
+        purpose: ['В меню «Покупки и расходы» регистрируются полученные счета поставщиков. Из них формируются проводки, кредиторская задолженность, регистр покупок i.SAF и поля покупок FR0600.'],
         steps: [
-          'Откройте «Покупки / Расходы» и создайте новую покупку.',
+          'Откройте «Покупки и расходы» и создайте новую покупку.',
           'Выберите поставщика, введите серию, номер и дату счёта поставщика.',
           'Введите строки со ставкой PVM (21 %, 9 %, 5 % или 0 %).',
           'Укажите долю вычитаемого PVM (0–100 %, до двух знаков после запятой). Для плательщика PVM по умолчанию 100 %.',
@@ -62,7 +62,7 @@ export const purchasePages: HelpPage[] = [
           'Покупка, оплаченная из личных средств: укажите «Кто оплатил» – лицо и его имя и фамилию. Расход остаётся на своём счёте, а долг переносится с поставщика (Д 4430) на счёт лица (К 2445x, «Atskaitingas asmuo …») и там накапливается. На странице «Возмещаемые расходы» видны долг и остаток счёта. После перевода денег лицу (назначение «Išlaidų kompensacija») нажмите на странице банка кнопку отметки о компенсации: запись Д 2445x / К 271x закрывает долг. Ранее введённые покупки записывает на счёт лица кнопка «Записать на счёт лица».',
           'Подтверждение оплаты: анонимный чек (например, с заправки самообслуживания) не показывает, кто платил. К такой покупке кнопкой «Pridėti mokėjimo įrodymą» (в списке покупок или в «Kompensuotinos išlaidos») добавьте выписку или снимок экрана личного счёта или карты, где виден этот платёж (PDF или фото). Файл хранится без изменений с SHA-256, сразу прикрепляется к покупке как приложение, не распознаётся и не меняет учёт; в архиве для проверки он отмечен «mokėjimo įrodymas». Покупки без подтверждения отмечены «Нет подтверждения оплаты». Подтверждение не обязательно – это мера внутреннего контроля.',
           'Проводки: Д 6118 (или выбранный счёт) / К 4430 сумма без PVM; вычитаемый PVM Д 2444 / К 4430; невычитаемый PVM остаётся в расходах.',
-          'В режимах NON_VAT и SVS доля вычета должна быть 0 %.',
+          'У неплательщиков PVM и при SVS доля вычета должна быть 0 %.',
           'Дебетовый счёт должен быть в плане счетов и не может быть счётом расчётов, PVM, денег или доходов (44xx, 2410, 2444, 27xx, 5xxx).',
           'Та же серия и номер одного поставщика второй раз не записываются.',
           'Покупка с непроверенным правом на вычет (исторические данные) не включается в поле 35 FR0600 и показывается как непроверенная.',
@@ -79,9 +79,9 @@ export const purchasePages: HelpPage[] = [
       en: {
         title: 'Purchases, VAT deduction and supplier credit notes',
         summary: 'Recording received invoices, the deductible VAT share, the expense account and supplier credit notes.',
-        purpose: ['"Purchases / Expenses" is where received supplier invoices are recorded. They produce postings, payables, the i.SAF purchase register and the purchase fields of FR0600.'],
+        purpose: ['"Purchases and expenses" is where received supplier invoices are recorded. They produce postings, payables, the i.SAF purchase register and the purchase fields of FR0600.'],
         steps: [
-          'Open "Purchases / Expenses" and create a new purchase.',
+          'Open "Purchases and expenses" and create a new purchase.',
           'Choose the supplier and enter the supplier invoice series, number and date.',
           'Enter lines with a VAT rate (21 %, 9 %, 5 % or 0 %).',
           'Enter the deductible VAT percentage (0–100 %, up to two decimals). It defaults to 100 % for a VAT payer.',
@@ -96,7 +96,7 @@ export const purchasePages: HelpPage[] = [
           'A purchase paid from own funds: set "Paid by" to a person and enter their full name. The expense stays on its own account, and the debt moves from the supplier (D 4430) to the account of the person (K 2445x, "Atskaitingas asmuo …"), where it accumulates. The page "Expenses to reimburse" shows the debt and the account balance. After the transfer to the person (details "Išlaidų kompensacija") mark it as reimbursed on the bank page: the entry D 2445x / K 271x closes the debt. Purchases entered earlier are posted with the button "Post to the account of the person".',
           'Proof of payment: an anonymous receipt (for example from a self-service fuel station) does not show who paid. Use "Add a proof of payment" (in the purchase list or in "Kompensuotinos išlaidos") to add a statement or screenshot of the personal account or card showing this payment (PDF or picture). The file is kept unchanged with SHA-256, attached to the purchase at once as an attachment, not recognized, and does not change the accounts; in the inspection archive it is marked "mokėjimo įrodymas". Purchases without one are marked "No proof of payment". The proof is optional: it is an internal control measure.',
           'Postings: D 6118 (or the chosen account) / C 4430 net; deductible VAT D 2444 / C 4430; non-deductible VAT stays in the expense.',
-          'Under NON_VAT and SVS the deduction must be 0 %.',
+          'For non-payers and under SVS the deduction must be 0 %.',
           'The debit account must exist in the chart and cannot be a payable, VAT, cash or income account (44xx, 2410, 2444, 27xx, 5xxx).',
           'The same series and number from the same supplier is not recorded twice.',
           'A purchase whose right to deduct was never reviewed (historical data) is excluded from FR0600 field 35 and shown as unreviewed.',
@@ -204,9 +204,9 @@ export const purchasePages: HelpPage[] = [
       lt: {
         title: 'Kontrahentai (pirkėjai ir tiekėjai)',
         summary: 'Pirkėjų ir tiekėjų rekvizitų registras.',
-        purpose: ['Meniu „Kontrahentai (CRM)“ saugomi pirkėjų ir tiekėjų rekvizitai: pavadinimas, kodas, PVM kodas, el. paštas, telefonas, adresas, miestas, šalis. Jie naudojami sąskaitose, i.SAF, priminimuose ir suderinimo aktuose.'],
+        purpose: ['Meniu „Klientai ir tiekėjai“ saugomi pirkėjų ir tiekėjų rekvizitai: pavadinimas, kodas, PVM kodas, el. paštas, telefonas, adresas, miestas, šalis. Jie naudojami sąskaitose, i.SAF, priminimuose ir suderinimo aktuose.'],
         steps: [
-          'Atidarykite „Kontrahentai (CRM)“ ir sukurkite kontrahentą.',
+          'Atidarykite „Klientai ir tiekėjai“ ir sukurkite kontrahentą.',
           'Įveskite juridinio asmens kodą ir PVM kodą (jei yra), el. paštą sąskaitoms siųsti ir šalį.',
           'Išsaugokite ir naudokite jį sąskaitose bei pirkimuose.',
         ],
@@ -225,9 +225,9 @@ export const purchasePages: HelpPage[] = [
       ru: {
         title: 'Контрагенты (покупатели и поставщики)',
         summary: 'Реестр реквизитов покупателей и поставщиков.',
-        purpose: ['В меню «Контрагенты (CRM)» хранятся реквизиты покупателей и поставщиков: название, код, PVM-код, e-mail, телефон, адрес, город, страна. Они используются в счетах, i.SAF, напоминаниях и актах сверки.'],
+        purpose: ['В меню «Клиенты и поставщики» хранятся реквизиты покупателей и поставщиков: название, код, PVM-код, e-mail, телефон, адрес, город, страна. Они используются в счетах, i.SAF, напоминаниях и актах сверки.'],
         steps: [
-          'Откройте «Контрагенты (CRM)» и создайте контрагента.',
+          'Откройте «Клиенты и поставщики» и создайте контрагента.',
           'Введите код юридического лица и PVM-код (если есть), e-mail для счетов и страну.',
           'Сохраните и используйте его в счетах и покупках.',
         ],
@@ -246,9 +246,9 @@ export const purchasePages: HelpPage[] = [
       en: {
         title: 'Counterparties (customers and suppliers)',
         summary: 'Register of customer and supplier details.',
-        purpose: ['"Counterparties (CRM)" stores customer and supplier details: name, code, VAT code, e-mail, phone, address, city, country. They are used in invoices, i.SAF, reminders and reconciliation statements.'],
+        purpose: ['"Customers and suppliers" stores customer and supplier details: name, code, VAT code, e-mail, phone, address, city, country. They are used in invoices, i.SAF, reminders and reconciliation statements.'],
         steps: [
-          'Open "Counterparties (CRM)" and create a counterparty.',
+          'Open "Customers and suppliers" and create a counterparty.',
           'Enter the company code and VAT code (if any), the e-mail for invoices and the country.',
           'Save and use it in invoices and purchases.',
         ],

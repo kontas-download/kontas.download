@@ -65,8 +65,8 @@ export interface Access { username: string; password: string }
 /** The access data for a request. TEST means "switched off": neither system publishes a test address, so nothing is sent then. */
 export function getAccess(db: Database.Database, companyId: number, provider: ApiProvider): Access {
   const row = db.prepare('SELECT username,secretEncrypted,environment FROM CompanyApiCredential WHERE companyId=? AND provider=?').get(companyId, provider) as Pick<Row, 'username' | 'secretEncrypted' | 'environment'> | undefined;
-  if (!row?.username || !row.secretEncrypted) throw new HttpError(400, 'Prisijungimo duomenys neįvesti: Nustatymai → API');
-  if (row.environment !== 'PRODUCTION') throw new HttpError(400, 'Siuntimas išjungtas: įjunkite jį Nustatymai → API');
+  if (!row?.username || !row.secretEncrypted) throw new HttpError(400, 'Prisijungimo duomenys neįvesti: Nustatymai → Prijungimai');
+  if (row.environment !== 'PRODUCTION') throw new HttpError(400, 'Siuntimas išjungtas: įjunkite jį Nustatymai → Prijungimai');
   return { username: row.username, password: decryptSecret(row.secretEncrypted, companyId) };
 }
 

@@ -7,7 +7,7 @@ import { signLetter } from './mail-signature';
 export { validEmail } from './company-mail';
 export function mailConfiguration(companyId:number) {
   const settings=companyMail(companyId);
-  if(!settings?.enabled)throw new HttpError(503,'Nustatykite SMTP pardavėjo įmonės kortelėje.');
+  if(!settings?.enabled)throw new HttpError(503,'Įmonės paštas nenustatytas: Nustatymai → Paštas.');
   const {host,port,sender:from,username:user}=settings;
   const pass=decryptPassword(settings);
   if (Boolean(user)!==Boolean(pass)) throw new HttpError(503,'Nepilni SMTP nustatymai');

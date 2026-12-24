@@ -9,7 +9,7 @@ import { todayVilnius } from './dates';
 export type ObligationCode = 'FR0600' | 'FR0564' | 'GPM313' | 'GPM312' | 'PLN204' | 'SAM' | 'FS';
 export type VatPeriod = 'MONTH' | 'QUARTER' | 'HALF';
 export interface CalendarEvent { code: ObligationCode; title: string; periodStart: string; periodEnd: string; dueNominal: string; dueWorkingDay: string; source: string; done: boolean; doneAt: number | null; submittedDate: string | null; registrationNo: string | null; note: string | null; }
-export interface ObligationSetting { code: ObligationCode; enabled: boolean; period: VatPeriod | null; auto: boolean; reason: string; }
+export interface ObligationSetting { code: ObligationCode; enabled: boolean; period: VatPeriod | null; auto: boolean; reason: 'VAT' | 'NO_VAT' | 'NO_VAT_CODE' | 'ON' | 'OFF'; }
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
 const utc = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d));
@@ -94,9 +94,9 @@ export function loadSettings(db: Database.Database, companyId: number, today: st
   const standardVat = companyTaxMode(companyId, today) === 'STANDARD_VAT' && vat;
   return OBLIGATION_CODES.map(code => {
     const row = rows.get(code);
-    if (code === 'FR0600') return { code, enabled: standardVat, period: row?.period || 'MONTH', auto: true, reason: standardVat ? 'Režimas STANDARD_VAT' : 'Ne PVM mokėtojas (NON_VAT/SVS arba be PVM kodo): deklaracija neteikiama' };
-    if (code === 'FR0564' && !vat) return { code, enabled: false, period: null, auto: true, reason: 'Įmonė neturi PVM mokėtojo kodo: ataskaita neteikiama' };
-    return { code, enabled: Boolean(row?.enabled), period: null, auto: false, reason: row?.enabled ? 'Įjungta rankiniu būdu' : 'Išjungta: įjunkite, jei prievolė taikoma įmonei' };
+    if (code === 'FR0600') return { code, enabled: standardVat, period: row?.period || 'MONTH', auto: true, reason: standardVat ? 'VAT' : 'NO_VAT' };
+    if (code === 'FR0564' && !vat) return { code, enabled: false, period: null, auto: true, reason: 'NO_VAT_CODE' };
+    return { code, enabled: Boolean(row?.enabled), period: null, auto: false, reason: row?.enabled ? 'ON' : 'OFF' };
   });
 }
 

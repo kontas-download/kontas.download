@@ -255,3 +255,6 @@ h1, h2, h3 { text-wrap: balance; }
   overscroll-behavior: contain;
   align-items: safe center;
 }
+
+/* Links to a section: keep it clear of the sticky top bar. */
+section[id], details[id] { scroll-margin-top: 4.5rem; }

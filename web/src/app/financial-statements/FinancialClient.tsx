@@ -149,7 +149,7 @@ export function FinancialClient({ companyName, companyCode, entries, accounts }:
         <div className="flex items-center gap-2 w-full md:w-auto">
           <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
           <span className="text-xs text-slate-400 font-medium">{t('statements.period')}</span>
-          <select
+          <select aria-label={t('statements.period')}
             value={selectedYear}
             onChange={(e) => setSelectedYear(e.target.value)}
             className="bg-slate-950 border border-slate-800 text-slate-200 text-xs font-bold rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-500 cursor-pointer"

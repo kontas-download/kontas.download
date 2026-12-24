@@ -85,12 +85,12 @@ export default function LoginPage() {
             </label>
           </> : <>
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label htmlFor="page-1" className="block text-xs font-semibold text-slate-300 mb-1.5">
               {t('login.email')}
             </label>
             <div className="relative">
               <Mail className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-              <input
+              <input id="page-1"
                 type="email"
                 required
                 value={email}
@@ -102,12 +102,12 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+            <label htmlFor="page-2" className="block text-xs font-semibold text-slate-300 mb-1.5">
               {t('login.password')}
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-              <input
+              <input id="page-2"
                 type="password"
                 required
                 value={password}

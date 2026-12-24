@@ -24,6 +24,10 @@ import {
 } from '@/components/icons';
 import { pageTitle } from '@/lib/i18n/page-title';
 import { periodWhere, resolvePeriod } from '@/lib/dashboard-period';
+import { firstSteps } from '@/lib/settings-status';
+import { STEPS_COOKIE, stepsHidden } from '@/lib/first-steps';
+import { FirstSteps } from '@/components/FirstSteps';
+import { cookies } from 'next/headers';
 import { PeriodPicker } from '@/components/PeriodPicker';
 
 export async function generateMetadata() { return { title: { absolute: (await pageTitle('nav.overview')) + ' · kontas.download' } }; }
@@ -113,6 +117,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   `).all(companyId) as { bank: string; balance: number; ops: number }[];
 
   const statusLabel = (name: string) => name === 'Apmokėta' ? t('dashboard.statusPaid') : name === 'Neapmokėta' ? t('dashboard.statusUnpaid') : name === 'Debetinė' ? t('invoices.debitBadge') : name;
+  const steps = stepsHidden((await cookies()).get(STEPS_COOKIE)?.value, companyId) ? [] : firstSteps(db, companyId);
   // Freshness of the legislation rules registry (lib/rules): as-of date, overdue reviews, provisional entries.
   const taxRules = rulesFreshness(todayVilnius());
   const formatEur = (v: number) => v.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -149,6 +154,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </Link>
         </div>
       </div>
+
+      {steps.some(s => !s.done) && <FirstSteps steps={steps} companyId={companyId} />}
 
       {/* Tax rules registry freshness */}
       <div className={`rounded-xl border p-4 text-sm ${taxRules.overdue.length || taxRules.stale ? 'border-amber-700 bg-amber-950/30 text-amber-200' : 'border-slate-800 bg-slate-900 text-slate-300'}`}>

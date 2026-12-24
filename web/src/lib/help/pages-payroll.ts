@@ -8,7 +8,7 @@ export const payrollPages: HelpPage[] = [
     sources: ['lt-pit-law', 'sodra'],
     text: {
       lt: {
-        title: 'Darbo užmokesčio skaičiavimas (laikinas)',
+        title: 'Darbo užmokesčio skaičiavimas',
         summary: 'Darbuotojai, mėnesio DU skaičiavimas pagal taisyklių registrą, rankiniai pakeitimai su priežastimi ir registravimas apskaitoje.',
         purpose: [
           'Skiltyje „DU skaičiavimas“ vedami darbuotojai ir kuriamas kiekvieno mėnesio skaičiavimas: NPD, GPM, Sodros įmokos (darbuotojo ir darbdavio) imami iš taisyklių registro to mėnesio datai.',
@@ -32,7 +32,7 @@ export const payrollPages: HelpPage[] = [
         ],
       },
       ru: {
-        title: 'Расчёт зарплаты (временный)',
+        title: 'Расчёт зарплаты',
         summary: 'Сотрудники, ежемесячный расчёт зарплаты по реестру правил, ручные изменения с причиной и проведение в учёте.',
         purpose: [
           'В разделе «Расчёт зарплаты» ведутся сотрудники и создаётся расчёт за каждый месяц: НПД, GPM и взносы Sodra (работника и работодателя) берутся из реестра правил на дату месяца.',
@@ -56,7 +56,7 @@ export const payrollPages: HelpPage[] = [
         ],
       },
       en: {
-        title: 'Payroll calculation (provisional)',
+        title: 'Payroll calculation',
         summary: 'Employees, the monthly payroll calculated from the rules registry, manual changes with a reason, and posting to the ledger.',
         purpose: [
           'The "Payroll calculation" section keeps the employees and creates a calculation for each month: NPD, income tax (GPM) and Sodra contributions (employee and employer) come from the rules registry for the date of the month.',
@@ -336,7 +336,7 @@ export const payrollPages: HelpPage[] = [
           'SAM: užregistruokite mėnesio DU skaičiavimą, pasirinkite mėnesį, peržiūrėkite eilutes bei pastabas ir atsisiųskite failą. SAM galima įjungti ir mokesčių kalendoriuje.',
           '1-SD: darbuotojo kortelėje nurodykite darbo pradžią, tada spauskite „Pildyti duomenis“ ir įveskite profesijos kodą bei darbo sutarties rūšį.',
           '2-SD: kortelėje nurodykite darbo pabaigą, sukurkite paskutinio mėnesio DU skaičiavimą, pasirinkite atleidimo pagrindą ir išeitinės išmokos mėnesių skaičių.',
-          'Spauskite „Siųsti į Sodra EDAS“ (siuntimas įjungiamas Nustatymai → API) arba įkelkite failą į EDAS patys. EDAS patikrinkite, pasirašykite ir pateikite.',
+          'Spauskite „Siųsti į Sodra EDAS“ (siuntimas įjungiamas Nustatymai → Prijungimai) arba įkelkite failą į EDAS patys. EDAS patikrinkite, pasirašykite ir pateikite.',
         ],
         rules: [
           'Terminai: SAM – iki kito mėnesio 15 d.; 1-SD – ne vėliau kaip prieš vieną darbo dieną iki darbo pradžios; 2-SD – ne vėliau kaip kitą darbo dieną po darbo pabaigos.',
@@ -360,7 +360,7 @@ export const payrollPages: HelpPage[] = [
           'SAM: проведите расчёт зарплаты за месяц, выберите месяц, просмотрите строки и замечания и скачайте файл. SAM можно включить и в налоговом календаре.',
           '1-SD: в карточке сотрудника укажите начало работы, затем нажмите «Заполнить данные» и введите код профессии и вид трудового договора.',
           '2-SD: в карточке укажите конец работы, создайте расчёт зарплаты за последний месяц, выберите основание увольнения и число месяцев выходного пособия.',
-          'Нажмите «Отправить в Sodra EDAS» (отправка включается в Настройки → API) или загрузите файл в EDAS сами. В EDAS проверьте, подпишите и подайте.',
+          'Нажмите «Отправить в Sodra EDAS» (отправка включается в Настройки → Подключения) или загрузите файл в EDAS сами. В EDAS проверьте, подпишите и подайте.',
         ],
         rules: [
           'Сроки: SAM – до 15 числа следующего месяца; 1-SD – не позднее чем за один рабочий день до начала работы; 2-SD – не позднее следующего рабочего дня после окончания работы.',
@@ -384,7 +384,7 @@ export const payrollPages: HelpPage[] = [
           'SAM: post the payroll run of the month, choose the month, review the rows and remarks and download the file. SAM can also be switched on in the tax calendar.',
           '1-SD: enter the work start on the employee card, then press "Fill in details" and enter the occupation code and the contract type.',
           '2-SD: enter the work end on the card, create the payroll run of the last month, choose the ground of dismissal and the months of severance pay.',
-          'Press "Send to Sodra EDAS" (sending is switched on in Settings → API) or upload the file to EDAS yourself. Check, sign and submit it in EDAS.',
+          'Press "Send to Sodra EDAS" (sending is switched on in Settings → Connections) or upload the file to EDAS yourself. Check, sign and submit it in EDAS.',
         ],
         rules: [
           'Deadlines: SAM – by the 15th of the next month; 1-SD – at least one working day before the work starts; 2-SD – no later than the working day after the employment ends.',

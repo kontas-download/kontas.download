@@ -39,8 +39,9 @@ export function CompanyLogoField({ companyId }: { companyId: number }) {
       <div className="mt-2 flex items-center gap-4">
         <div className="flex h-16 w-40 items-center justify-center rounded-md border border-dashed border-slate-700 bg-slate-900">
           {hasLogo
+            // The error may happen before the page becomes interactive, so the state of the image is checked as well.
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={url} alt={t('companies.logoLabel')} onError={() => setHasLogo(false)} className="max-h-14 max-w-36 object-contain" />
+            ? <img ref={img => { if (img?.complete && !img.naturalWidth) setHasLogo(false); }} src={url} alt={t('companies.logoLabel')} onError={() => setHasLogo(false)} className="max-h-14 max-w-36 object-contain" />
             : <span className="text-xs text-slate-400">{t('companies.logoNone')}</span>}
         </div>
         <div className="flex flex-wrap gap-2">

@@ -256,7 +256,7 @@ export function LedgerClient({
         <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="relative w-full md:w-80">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-            <input
+            <input aria-label={t('ledger.searchPlaceholder')}
               type="text"
               placeholder={t('ledger.searchPlaceholder')}
               value={search}
@@ -264,7 +264,7 @@ export function LedgerClient({
               className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-8 py-2 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
             />
             {search && (
-              <button 
+              <button aria-label={t('common.clearSearch')} 
                 onClick={() => setSearch('')}
                 className="absolute right-2.5 top-2.5 text-slate-400 hover:text-white"
               >
@@ -277,7 +277,7 @@ export function LedgerClient({
             {/* Account filter */}
             <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
               <span className="text-slate-400">{t('ledger.account')}</span>
-              <select
+              <select aria-label={t('ledger.account')}
                 value={accountFilter}
                 onChange={(e) => { setAccountFilter(e.target.value); setCurrentPage(1); }}
                 className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer max-w-[160px] truncate"
@@ -294,7 +294,7 @@ export function LedgerClient({
             {/* Source type */}
             <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
               <span className="text-slate-400">{t('ledger.source')}:</span>
-              <select
+              <select aria-label={t('ledger.source')}
                 value={sourceFilter}
                 onChange={(e) => { setSourceFilter(e.target.value); setCurrentPage(1); }}
                 className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer"
@@ -342,8 +342,8 @@ export function LedgerClient({
         {showAdvancedFilters && (
           <div className="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('ledger.dateFrom')}</label>
-              <input
+              <label htmlFor="ledger-client-1" className="block text-slate-400 font-medium mb-1">{t('ledger.dateFrom')}</label>
+              <input id="ledger-client-1"
                 type="date"
                 value={fromDate}
                 onChange={(e) => { setFromDate(e.target.value); setCurrentPage(1); }}
@@ -351,8 +351,8 @@ export function LedgerClient({
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('ledger.dateTo')}</label>
-              <input
+              <label htmlFor="ledger-client-2" className="block text-slate-400 font-medium mb-1">{t('ledger.dateTo')}</label>
+              <input id="ledger-client-2"
                 type="date"
                 value={toDate}
                 onChange={(e) => { setToDate(e.target.value); setCurrentPage(1); }}
@@ -360,8 +360,8 @@ export function LedgerClient({
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('ledger.amountFrom')}</label>
-              <input
+              <label htmlFor="ledger-client-3" className="block text-slate-400 font-medium mb-1">{t('ledger.amountFrom')}</label>
+              <input id="ledger-client-3"
                 type="number"
                 placeholder="0.00"
                 value={minAmount}
@@ -370,8 +370,8 @@ export function LedgerClient({
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('ledger.amountTo')}</label>
-              <input
+              <label htmlFor="ledger-client-4" className="block text-slate-400 font-medium mb-1">{t('ledger.amountTo')}</label>
+              <input id="ledger-client-4"
                 type="number"
                 placeholder="99999.00"
                 value={maxAmount}
@@ -511,7 +511,7 @@ export function LedgerClient({
                 <BookOpenCheck className="w-5 h-5 text-emerald-400" />
                 <span>{editingEntry ? t('ledger.editEntry') : t('ledger.newManualEntry')}</span>
               </h3>
-              <button 
+              <button aria-label={t('common.close')} 
                 onClick={() => setIsModalOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-800"
               >
@@ -529,8 +529,8 @@ export function LedgerClient({
             <form onSubmit={handleSave} className="mt-4 space-y-4 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('ledger.dateRequired')}</label>
-                  <input
+                  <label htmlFor="ledger-client-5" className="block text-slate-300 font-semibold mb-1">{t('ledger.dateRequired')}</label>
+                  <input id="ledger-client-5"
                     type="date"
                     required
                     value={formData.date}
@@ -539,8 +539,8 @@ export function LedgerClient({
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('ledger.documentNo')}</label>
-                  <input
+                  <label htmlFor="ledger-client-6" className="block text-slate-300 font-semibold mb-1">{t('ledger.documentNo')}</label>
+                  <input id="ledger-client-6"
                     type="text"
                     value={formData.docNumber}
                     onChange={(e) => setFormData({ ...formData, docNumber: e.target.value })}
@@ -551,8 +551,8 @@ export function LedgerClient({
 
               <div className="grid grid-cols-2 gap-3 p-3 bg-slate-950/60 rounded-xl border border-slate-800">
                 <div>
-                  <label className="block text-emerald-400 font-bold mb-1">{t('ledger.debitAccountRequired')}</label>
-                  <input
+                  <label htmlFor="ledger-client-7" className="block text-emerald-400 font-bold mb-1">{t('ledger.debitAccountRequired')}</label>
+                  <input id="ledger-client-7"
                     type="text"
                     list="debit-accounts-list"
                     required
@@ -569,8 +569,8 @@ export function LedgerClient({
                 </div>
 
                 <div>
-                  <label className="block text-blue-400 font-bold mb-1">{t('ledger.creditAccountRequired')}</label>
-                  <input
+                  <label htmlFor="ledger-client-8" className="block text-blue-400 font-bold mb-1">{t('ledger.creditAccountRequired')}</label>
+                  <input id="ledger-client-8"
                     type="text"
                     list="credit-accounts-list"
                     required
@@ -589,8 +589,8 @@ export function LedgerClient({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('ledger.amountRequired')}</label>
-                  <input
+                  <label htmlFor="ledger-client-9" className="block text-slate-300 font-semibold mb-1">{t('ledger.amountRequired')}</label>
+                  <input id="ledger-client-9"
                     type="number"
                     step="0.01"
                     min="0.01"
@@ -601,8 +601,8 @@ export function LedgerClient({
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('ledger.counterpartyClient')}</label>
-                  <input
+                  <label htmlFor="ledger-client-10" className="block text-slate-300 font-semibold mb-1">{t('ledger.counterpartyClient')}</label>
+                  <input id="ledger-client-10"
                     type="text"
                     placeholder={t('ledger.placeholderClient')}
                     list="sug-clients"
@@ -614,8 +614,8 @@ export function LedgerClient({
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">{t('ledger.description')}</label>
-                <input
+                <label htmlFor="ledger-client-11" className="block text-slate-300 font-semibold mb-1">{t('ledger.description')}</label>
+                <input id="ledger-client-11"
                   type="text"
                   list="sug-entry-descriptions"
                   placeholder={t('ledger.placeholderDescription')}

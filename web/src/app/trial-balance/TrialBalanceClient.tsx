@@ -151,7 +151,7 @@ export function TrialBalanceClient({ initialData }: { initialData: AccountBalanc
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 no-print">
         <div className="relative w-full md:w-72">
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-          <input
+          <input aria-label={t('trialBalance.searchPlaceholder')}
             type="text"
             placeholder={t('trialBalance.searchPlaceholder')}
             value={search}

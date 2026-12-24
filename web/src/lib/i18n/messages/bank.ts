@@ -140,14 +140,14 @@ const rows: [string, string, string, string][] = [
   ['sync.envProduction', 'Gamyba', 'Рабочая', 'Production'],
   ['sync.envSandbox', 'Bandomoji (sandbox)', 'Тестовая (sandbox)', 'Sandbox'],
   ['sync.redirectUrl', 'Nukreipimo adresas (įrašykite jį tiekėjo programos nustatymuose)', 'Адрес возврата (укажите его в настройках приложения у поставщика)', 'Redirect URL (enter it in the provider application settings)'],
-  ['sync.redirectMissing', 'Pirmiausia nustatykite programos adresą skiltyje „API prieigos“.', 'Сначала задайте адрес приложения в разделе «API-доступ».', 'Set the application address in the API access settings first.'],
+  ['sync.redirectMissing', 'Pirmiausia nurodykite programos adresą: Nustatymai → Programa.', 'Сначала укажите адрес программы: Настройки → Программа.', 'First set the program address: Settings → Program.'],
   ['sync.copy', 'Kopijuoti', 'Копировать', 'Copy'],
   ['sync.copied', 'Nukopijuota', 'Скопировано', 'Copied'],
   ['sync.enable', 'Įjungti banko sinchronizavimą', 'Включить синхронизацию с банком', 'Enable bank synchronization'],
   ['sync.save', 'Išsaugoti', 'Сохранить', 'Save'],
   ['sync.saved', 'Išsaugota', 'Сохранено', 'Saved'],
   ['sync.panelTitle', 'Banko sinchronizavimas', 'Синхронизация с банком', 'Bank synchronization'],
-  ['sync.notConfigured', 'Sinchronizavimas nesukonfigūruotas. Nustatymai: Nustatymai → API prieigos.', 'Синхронизация не настроена. Настройки: Настройки → API-доступ.', 'Synchronization is not set up. Settings: Settings → API access.'],
+  ['sync.notConfigured', 'Bankas neprijungtas, išrašus įkelkite patys.', 'Банк не подключён, выписки загружайте сами.', 'The bank is not connected; upload statements yourself.'],
   ['sync.settingsLink', 'Atidaryti nustatymus', 'Открыть настройки', 'Open settings'],
   ['sync.country', 'Šalis', 'Страна', 'Country'],
   ['sync.institution', 'Bankas', 'Банк', 'Bank'],
@@ -229,6 +229,9 @@ const rows: [string, string, string, string][] = [
   ['sync.attention', 'Reikia dėmesio: atidarykite', 'Нужно внимание: откройте', 'Needs attention: open'],
   ['pnl.importTitle', 'Išrašo importas iš failo', 'Импорт выписки из файла', 'Import a statement from a file'],
   ['pnl.findHint', 'Nesusietų mokėjimų paieška pagal sąskaitos numerį, sumą ir kontrahentą.', 'Поиск документов для непривязанных платежей по номеру счёта, сумме и контрагенту.', 'Looks for documents of unlinked payments by invoice number, amount and counterparty.'],
+  ['pm.collapsed', 'Yra pasiūlymų susieti mokėjimus: {count}', 'Есть предложения связать платежи: {count}', 'Payment links suggested: {count}'],
+  ['pm.show', 'Rodyti', 'Показать', 'Show'],
+  ['pm.hide', 'Slėpti', 'Скрыть', 'Hide'],
 ];
 
 const build = (i: number) => Object.fromEntries(rows.map(r => [r[0], r[i]]));

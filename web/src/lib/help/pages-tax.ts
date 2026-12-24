@@ -15,14 +15,14 @@ export const taxPages: HelpPage[] = [
           'Failą galite atsisiųsti ir patys įkelti i.MAS portale arba, įjungus siuntimą, pateikti iš programos. SVARBU: automatiškai niekas nepateikiama – registrus VMI pateikiate tik jūs, savo mygtuku.',
         ],
         steps: [
-          'Atidarykite „Mokesčiai & i.SAF XML“, pasirinkite metus ir mėnesį.',
+          'Atidarykite „PVM suvestinė ir i.SAF“, pasirinkite metus ir mėnesį.',
           'Peržiūrėkite pardavimų ir pirkimų sąrašus.',
           'Spauskite i.SAF eksportą. Jei rodomas problemų sąrašas, failas nesudaromas – sutvarkykite nurodytus dokumentus arba deklaruokite tuos atvejus rankiniu būdu.',
           'Be sertifikato: atsisiųskite XML failą, įkelkite jį i.MAS portale ir ten pateikite registrus.',
           'Su sertifikatu: skydelyje „i.SAF pateikimas VMI“ spauskite „Įkelti į i.MAS“, po kelių minučių „Tikrinti būseną“, peržiūrėkite parengtus registrus ir spauskite „Pateikti registrus VMI“. Vėliau dar kartą patikrinkite, ar VMI juos priėmė.',
         ],
         rules: [
-          'Failas sudaromas tik STANDARD_VAT įmonei visam laikotarpiui; įmonė turi turėti skaitinį juridinio asmens kodą ir PVM kodą; laikotarpis ne ankstesnis nei 2016-10-01.',
+          'Failas sudaromas tik įmonei, kuri buvo PVM mokėtoja, visam laikotarpiui; įmonė turi turėti skaitinį juridinio asmens kodą ir PVM kodą; laikotarpis ne ankstesnis nei 2016-10-01.',
           'Automatiškai klasifikuojami tik vidaus (LT) dokumentai su 21 % (PVM1), 9 % (PVM2), 5 % (PVM3) ir 12 % (PVM58, nuo 2026-01-01) tarifais. Kitoms eilutėms buhalteris priskiria i.SAF kodą skydelyje „i.SAF kodai eilutėms“ (FR0600 skirtukas); sąskaita ir jos PDF nekeičiami, pakeitimai įrašomi į įmonės istoriją; uždarytame laikotarpyje kodų keisti negalima. Redaguojant dokumentą kodai perkeliami į tokias pačias eilutes; netinkantys kodai parodomi, o dokumentas neįtraukiamas, kol kodų nepriskirsite iš naujo ar nepatvirtinsite. Kreditinės sąskaitos perima originalo kodus. Eilutė be kodo (be PVM, užsienio PVM kodas, kita šalis, nežinomas tarifas) pateikiama kaip problema, ir failas nesudaromas – kad nebūtų išsiųstas klaidingas mokesčio kodas.',
           'Eksportuojami kodai: PVM1, PVM2, PVM3, PVM58, PVM5, PVM12, PVM13, PVM14, PVM15, PVM34, PVM16–18, PVM20, PVM21, PVM25–27, PVM43–45, PVM60. Neeksportuojami (problema, deklaruokite rankiniu būdu): PVM6–8, PVM59, PVM9, PVM19, PVM25 (pardavimas), PVM32, PVM33, PVM52, PVM53 – VMI dokumentuose jiems trūksta vienareikšmių i.SAF reikalavimų. Importas pažymimas „Neįtraukiama į i.SAF“ (PVM48 neeksportuojamas). Kai PVM apskaičiuoja pirkėjas (PVM16–18, 20, 21, 25–27, 43–45, 60), suma = vertė be PVM × kodo tarifas, apvalinama kaip sąskaitos eilutė; užsienio kontrahentui be ES PVM kodo šalies lauke įrašykite ISO kodą (pvz., US).',
           'Atmetami dokumentai be numerio, su pasikartojančiu numeriu, netinkama data, be eilučių ar kurių antraštės sumos nesutampa su eilučių suma.',
@@ -37,7 +37,7 @@ export const taxPages: HelpPage[] = [
         notes: [{ title: 'Pateikimas VMI', items: [
           'Įkeltas failas dar nėra pateiktas registras: pateikta tik tada, kai paspaudžiate „Pateikti registrus VMI“ (arba patvirtinate i.MAS portale).',
           'Jei po įkėlimo laikotarpio dokumentai pasikeitė, programa pateikti neleidžia: įkelkite failą iš naujo. Naujas failas i.MAS pakeičia ankstesnį. Taip pat tikslinami jau pateikti registrai.',
-          'i.MAS sertifikatas užsakomas Nustatymai → API: programa parengia užklausą (CSR), sertifikatą išduoda i.MAS portalas įmonės atstovui.',
+          'i.MAS sertifikatas užsakomas Nustatymai → Prijungimai: programa parengia užklausą (CSR), sertifikatą išduoda i.MAS portalas įmonės atstovui.',
           'Siuntimas parengtas pagal VMI specifikaciją ir išbandytas su vietiniu bandymų serveriu, bet ne su tikra i.MAS. Pirmą kartą rezultatą patikrinkite i.MAS portale. Už pateikimą ir terminus atsako naudotojas.',
         ] }],
       },
@@ -49,14 +49,14 @@ export const taxPages: HelpPage[] = [
           'Файл можно скачать и самому загрузить в портале i.MAS либо, включив отправку, подать из программы. ВАЖНО: автоматически ничего не подаётся – реестры в VMI подаёте только вы, своей кнопкой.',
         ],
         steps: [
-          'Откройте «Налоги и i.SAF XML», выберите год и месяц.',
+          'Откройте «Сводка PVM и i.SAF», выберите год и месяц.',
           'Просмотрите списки продаж и покупок.',
           'Нажмите экспорт i.SAF. Если показан список проблем, файл не формируется — исправьте указанные документы или задекларируйте эти случаи вручную.',
           'Без сертификата: скачайте XML-файл, загрузите его в портале i.MAS и там подайте реестры.',
           'С сертификатом: в панели «Подача i.SAF в VMI» нажмите «Загрузить в i.MAS», через несколько минут «Проверить состояние», просмотрите подготовленные реестры и нажмите «Подать реестры в VMI». Позже проверьте ещё раз, приняла ли их VMI.',
         ],
         rules: [
-          'Файл формируется только для компании STANDARD_VAT за весь период; у компании должны быть числовой код юрлица и PVM-код; период не раньше 2016-10-01.',
+          'Файл формируется только для компании – плательщика PVM за весь период; у компании должны быть числовой код юрлица и PVM-код; период не раньше 2016-10-01.',
           'Автоматически классифицируются только внутренние (LT) документы со ставками 21 % (PVM1), 9 % (PVM2), 5 % (PVM3) и 12 % (PVM58, с 2026-01-01). Остальным строкам бухгалтер назначает код i.SAF в панели «Коды i.SAF для строк» (вкладка FR0600); счёт и его PDF не меняются, изменения записываются в историю компании; в закрытом периоде коды менять нельзя. При правке документа коды переносятся на такие же строки; неподошедшие коды показываются, а документ не включается, пока коды не назначены заново или не подтверждены. Кредитовые документы перенимают коды оригинала. Строка без кода (без PVM, иностранный PVM-код, другая страна, неизвестная ставка) выводится как проблема, и файл не формируется — чтобы не был отправлен неверный налоговый код.',
           'Выгружаемые коды: PVM1, PVM2, PVM3, PVM58, PVM5, PVM12, PVM13, PVM14, PVM15, PVM34, PVM16–18, PVM20, PVM21, PVM25–27, PVM43–45, PVM60. Не выгружаются (проблема, декларируйте вручную): PVM6–8, PVM59, PVM9, PVM19, PVM25 (pardavimas), PVM32, PVM33, PVM52, PVM53 — в документах VMI для них нет однозначных требований i.SAF. Импорт помечается «Не включается в i.SAF» (PVM48 не выгружается). Когда НДС исчисляет покупатель (PVM16–18, 20, 21, 25–27, 43–45, 60), сумма = стоимость без НДС × ставка кода с округлением как у строки счёта; у иностранного контрагента без PVM-кода ЕС укажите в поле страны ISO-код (например, US).',
           'Отклоняются документы без номера, с повторяющимся номером, неверной датой, без строк или с расхождением итогов и суммы строк.',
@@ -71,7 +71,7 @@ export const taxPages: HelpPage[] = [
         notes: [{ title: 'Подача в VMI', items: [
           'Загруженный файл – ещё не поданный реестр: он подан, только когда вы нажали «Подать реестры в VMI» (или подтвердили в портале i.MAS).',
           'Если после загрузки документы периода изменились, программа не даёт подать: загрузите файл заново. Новый файл заменяет в i.MAS прежний. Так же уточняются уже поданные реестры.',
-          'Сертификат i.MAS заказывается в Настройки → API: программа готовит запрос (CSR), сертификат выдаёт портал i.MAS представителю компании.',
+          'Сертификат i.MAS заказывается в Настройки → Подключения: программа готовит запрос (CSR), сертификат выдаёт портал i.MAS представителю компании.',
           'Отправка сделана по спецификации VMI и проверена на локальном тестовом сервере, но не на настоящей i.MAS. В первый раз проверьте результат в портале i.MAS. За подачу и сроки отвечает пользователь.',
         ] }],
       },
@@ -83,14 +83,14 @@ export const taxPages: HelpPage[] = [
           'You can download the file and upload it in the i.MAS portal yourself or, with sending switched on, file it from the program. IMPORTANT: nothing is filed automatically - only you file the registers with VMI, by your own button.',
         ],
         steps: [
-          'Open "Taxes & i.SAF XML" and choose year and month.',
+          'Open "VAT summary and i.SAF" and choose year and month.',
           'Review the sales and purchase lists.',
           'Click the i.SAF export. If a list of issues appears, no file is produced: fix the listed documents or declare those cases manually.',
           'Without a certificate: download the XML file, upload it in the i.MAS portal and file the registers there.',
           'With a certificate: in the panel "Filing i.SAF with VMI" press "Upload to i.MAS", after a few minutes "Check the state", review the prepared registers and press "File the registers with VMI". Check again later whether VMI accepted them.',
         ],
         rules: [
-          'A file is produced only for a STANDARD_VAT company for the whole period; the company needs a numeric company code and a VAT code; the period cannot start before 2016-10-01.',
+          'A file is produced only for a VAT payer for the whole period; the company needs a numeric company code and a VAT code; the period cannot start before 2016-10-01.',
           'Only domestic (LT) documents at 21 % (PVM1), 9 % (PVM2), 5 % (PVM3) and 12 % (PVM58, from 2026-01-01) are classified automatically. For other lines the accountant assigns an i.SAF code in the panel "i.SAF codes of lines" (FR0600 tab); the invoice and its PDF are not changed and changes are recorded in the company history; codes cannot be changed in a closed period. When a document is edited, codes move to identical lines; codes that no longer fit are shown and the document is left out until codes are assigned again or confirmed. Credit notes take over the codes of the original. A line without a code (no VAT, foreign VAT code, other country, unknown rate) is reported as an issue and no file is produced, so that a wrong tax code is never sent.',
           'Exported codes: PVM1, PVM2, PVM3, PVM58, PVM5, PVM12, PVM13, PVM14, PVM15, PVM34, PVM16–18, PVM20, PVM21, PVM25–27, PVM43–45, PVM60. Not exported (issue, declare manually): PVM6–8, PVM59, PVM9, PVM19, PVM25 (pardavimas), PVM32, PVM33, PVM52, PVM53 — the VMI documents do not define their i.SAF requirements unambiguously. Imports are marked "Not included in i.SAF" (PVM48 is never exported). When the buyer accounts for VAT (PVM16–18, 20, 21, 25–27, 43–45, 60), the amount = net × the code rate, rounded like an invoice line; for a foreign party without an EU VAT code enter the ISO code (e.g. US) in the country field.',
           'Documents without a number, with a repeated number, an invalid date, no lines, or header totals that differ from the sum of lines are refused.',
@@ -105,7 +105,7 @@ export const taxPages: HelpPage[] = [
         notes: [{ title: 'Submission to VMI', items: [
           'An uploaded file is not a filed register yet: it is filed only when you press "File the registers with VMI" (or confirm in the i.MAS portal).',
           'If the documents of the period changed after the upload, the program does not let you file: upload the file again. The new file replaces the earlier one in i.MAS. Registers already filed are corrected the same way.',
-          'The i.MAS certificate is ordered in Settings → API: the program prepares the request (CSR), the i.MAS portal issues the certificate to a representative of the company.',
+          'The i.MAS certificate is ordered in Settings → Connections: the program prepares the request (CSR), the i.MAS portal issues the certificate to a representative of the company.',
           'Sending follows the VMI specification and was tested against a local test server, not the real i.MAS. Check the result in the i.MAS portal the first time. The user is responsible for the filing and its deadlines.',
         ] }],
       },
@@ -380,7 +380,7 @@ export const taxPages: HelpPage[] = [
           'SVARBU: juodraštis nepateikiamas VMI. Deklaraciją pildote ir pateikiate patys VMI Elektroninio deklaravimo sistemoje (EDS).',
         ],
         steps: [
-          'Atidarykite „Mokesčiai & i.SAF XML“, FR0600 skirtuką, pasirinkite laikotarpį.',
+          'Atidarykite „PVM suvestinė ir i.SAF“, FR0600 skirtuką, pasirinkite laikotarpį.',
           'Peržiūrėkite apskaičiuotus laukus.',
           'Peržiūrėkite sąrašus „rankiniam tvarkymui“ ir „nepatikrinta atskaita“ – juose esantys dokumentai į laukus neįtraukti.',
           'Atsisiųskite EDS .ffdata failą arba prisijunkite prie EDS, užpildykite FR0600 formą (papildykite rankiniu būdu) ir pateikite.',
@@ -407,7 +407,7 @@ export const taxPages: HelpPage[] = [
           'ВАЖНО: черновик не подаётся в VMI. Декларацию вы заполняете и подаёте сами в системе электронного декларирования VMI (EDS).',
         ],
         steps: [
-          'Откройте «Налоги и i.SAF XML», вкладку FR0600, выберите период.',
+          'Откройте «Сводка PVM и i.SAF», вкладку FR0600, выберите период.',
           'Проверьте рассчитанные поля.',
           'Просмотрите списки «для ручной обработки» и «непроверенный вычет» — эти документы в поля не включены.',
           'Скачайте файл .ffdata для EDS или войдите в EDS, заполните форму FR0600 (дополните вручную) и подайте.',
@@ -434,7 +434,7 @@ export const taxPages: HelpPage[] = [
           'IMPORTANT: the draft is not submitted to VMI. You complete and submit the return yourself in the VMI Electronic Declaration System (EDS).',
         ],
         steps: [
-          'Open "Taxes & i.SAF XML", the FR0600 tab, and choose the period.',
+          'Open "VAT summary and i.SAF", the FR0600 tab, and choose the period.',
           'Review the computed fields.',
           'Review the "manual handling" and "deduction not reviewed" lists: those documents are not included in the fields.',
           'Download the EDS .ffdata file or sign in to EDS, fill in the FR0600 form (complete the rest by hand) and submit it.',
@@ -472,13 +472,13 @@ export const taxPages: HelpPage[] = [
           'Pateikę deklaraciją VMI EDS, spauskite „Pažymėti pateiktą“ ir nurodykite datą bei, jei norite, registracijos numerį.',
         ],
         rules: [
-          'FR0600 automatiškai rodoma STANDARD_VAT įmonėms; terminas – po laikotarpio einančio mėnesio 25 diena.',
+          'FR0600 automatiškai rodoma PVM mokėtojams; terminas – po laikotarpio einančio mėnesio 25 diena.',
           'FR0564 (25 d.), GPM313 (15 d. kitą mėnesį), GPM312 (vasario 15 d.), PLN204 (birželio 15 d.) ir metinės ataskaitos registrui (MB – balandžio 30 d., UAB ir AB – gegužės 31 d.) išjungtos, kol jų neįjungiate, nes jų taikymas priklauso nuo faktų, kurių programa nežino.',
           'Datos nominalios. Termino perkėlimas, kai jis patenka į savaitgalį ar šventę, parodomas atskirai, tačiau ši taisyklė nepatikrinta pagal šaltinį – laikykitės ankstesnės datos.',
           'i.SAF registrų terminai neįtraukti, nes nepatikrinti.',
           'Pažymėjimas „pateikta“ yra tik žymė programoje. PVM formos nerodomos įmonei be PVM kodo; GPM313 ir GPM312 po laikotarpio pabaigos rodomos tik jei yra to laikotarpio darbo užmokestis.',
           'Priminimus el. paštu (numatyta 5 d. prieš terminą, ne pateiktiems terminams) siunčia skiltis „Automatizavimas“.',
-          'Įjungus siuntimą (Nustatymai → API), paruoštą failą galima išsiųsti į VMI EDS arba Sodros EDAS. Tai dar ne pateikimas: EDS deklaraciją per 3 dienas reikia patvirtinti, kitaip ji ištrinama, o EDAS ruošinį – pasirašyti ir pateikti. „Tikrinti būseną“ parodo, kas įvyko. i.SAF teikiamas atskirai: skydelyje „i.SAF pateikimas VMI“.',
+          'Įjungus siuntimą (Nustatymai → Prijungimai), paruoštą failą galima išsiųsti į VMI EDS arba Sodros EDAS. Tai dar ne pateikimas: EDS deklaraciją per 3 dienas reikia patvirtinti, kitaip ji ištrinama, o EDAS ruošinį – pasirašyti ir pateikti. „Tikrinti būseną“ parodo, kas įvyko. i.SAF teikiamas atskirai: skydelyje „i.SAF pateikimas VMI“.',
         ],
         mistakes: [
           'Laikyti kalendorių pilnu jūsų įmonės prievolių sąrašu.',
@@ -496,13 +496,13 @@ export const taxPages: HelpPage[] = [
           'Подав декларацию в VMI EDS, нажмите «Отметить как поданную» и укажите дату и, при желании, регистрационный номер.',
         ],
         rules: [
-          'FR0600 автоматически показывается компаниям STANDARD_VAT; срок — 25-е число месяца после окончания периода.',
+          'FR0600 автоматически показывается плательщикам PVM; срок — 25-е число месяца после окончания периода.',
           'FR0564 (25-е), GPM313 (15-е следующего месяца), GPM312 (15 февраля), PLN204 (15 июня) и годовая отчётность в регистр (MB – 30 апреля, UAB и AB – 31 мая) выключены, пока вы их не включите, так как их применимость зависит от фактов, неизвестных программе.',
           'Даты номинальные. Перенос срока, попадающего на выходной или праздник, показывается отдельно, но это правило не проверено по источнику — ориентируйтесь на более раннюю дату.',
           'Сроки регистров i.SAF не включены, так как не проверены.',
           'Отметка «подано» — только пометка в программе. Формы НДС не показываются компании без PVM-кода; GPM313 и GPM312 после окончания периода показываются, только если за период есть зарплата.',
           'Напоминания по e-mail (по умолчанию за 5 дней до срока, для неотмеченных сроков) отправляет раздел «Автоматизация».',
-          'После включения отправки (Настройки → API) подготовленный файл можно отправить в VMI EDS или Sodra EDAS. Это ещё не подача: декларацию в EDS нужно подтвердить в течение 3 дней, иначе она удаляется, а черновик в EDAS – подписать и подать. «Проверить состояние» показывает, что произошло. i.SAF подаётся отдельно: в панели «Подача i.SAF в VMI».',
+          'После включения отправки (Настройки → Подключения) подготовленный файл можно отправить в VMI EDS или Sodra EDAS. Это ещё не подача: декларацию в EDS нужно подтвердить в течение 3 дней, иначе она удаляется, а черновик в EDAS – подписать и подать. «Проверить состояние» показывает, что произошло. i.SAF подаётся отдельно: в панели «Подача i.SAF в VMI».',
         ],
         mistakes: [
           'Считать календарь полным списком обязанностей вашей компании.',
@@ -520,13 +520,13 @@ export const taxPages: HelpPage[] = [
           'After submitting in VMI EDS, press "Mark as submitted" and enter the date and, if you wish, the registration number.',
         ],
         rules: [
-          'FR0600 appears automatically for STANDARD_VAT companies; due on the 25th of the month after the period.',
+          'FR0600 appears automatically for VAT payers; due on the 25th of the month after the period.',
           'FR0564 (25th), GPM313 (15th of the next month), GPM312 (15 February), PLN204 (15 June) and annual statements to the register (MB 30 April, UAB and AB 31 May) are off until you enable them, because their applicability depends on facts the application does not know.',
           'Dates are nominal. The carry-over of a deadline falling on a weekend or holiday is shown separately, but that rule has not been verified against a source: use the earlier date.',
           'i.SAF register deadlines are not included because they have not been verified.',
           'Marking as filed is only a note in the application. VAT forms are not shown for a company without a VAT code; GPM313 and GPM312 are shown after the period ends only if there is payroll for it.',
           'E-mail reminders (5 days before the deadline by default, for entries not marked as submitted) are sent by the "Automation" section.',
-          'With sending switched on (Settings → API) a prepared file can be sent to VMI EDS or Sodra EDAS. That is not a submission yet: a declaration has to be confirmed in EDS within 3 days, otherwise it is deleted, and a draft in EDAS has to be signed and submitted. "Check status" shows what happened. i.SAF is filed separately, in the panel "Filing i.SAF with VMI".',
+          'With sending switched on (Settings → Connections) a prepared file can be sent to VMI EDS or Sodra EDAS. That is not a submission yet: a declaration has to be confirmed in EDS within 3 days, otherwise it is deleted, and a draft in EDAS has to be signed and submitted. "Check status" shows what happened. i.SAF is filed separately, in the panel "Filing i.SAF with VMI".',
         ],
         mistakes: [
           'Treating the calendar as the complete list of your company\'s obligations.',

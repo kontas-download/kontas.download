@@ -206,7 +206,7 @@ export function TaxReportsClient({ companyId, companyName, companyCode, companyV
         {/* Period selectors */}
         <div className="flex items-center gap-2 w-full md:w-auto justify-end">
           <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
-          <select
+          <select aria-label={t('common.year')}
             value={selectedYear}
             onChange={(e) => { setSelectedYear(e.target.value); setCurrentPage(1); }}
             className="bg-slate-950 border border-slate-800 text-slate-200 text-xs font-bold rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-500 cursor-pointer"
@@ -215,7 +215,7 @@ export function TaxReportsClient({ companyId, companyName, companyCode, companyV
               <option key={yr} value={yr}>{t('tax.rep.yearOption', { year: yr })}</option>
             ))}
           </select>
-          <select
+          <select aria-label={t('common.month')}
             value={selectedMonth}
             onChange={(e) => { setSelectedMonth(e.target.value); setCurrentPage(1); }}
             className="bg-slate-950 border border-slate-800 text-slate-200 text-xs font-bold rounded-lg px-3 py-2 focus:outline-none focus:border-emerald-500 cursor-pointer"
@@ -244,7 +244,7 @@ export function TaxReportsClient({ companyId, companyName, companyCode, companyV
         <div className="space-y-4">
           <div className="relative w-full sm:w-80">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-            <input
+            <input aria-label={t('tax.rep.searchSales')}
               type="text"
               placeholder={t('tax.rep.searchSales')}
               value={search}
@@ -305,7 +305,7 @@ export function TaxReportsClient({ companyId, companyName, companyCode, companyV
         <div className="space-y-4">
           <div className="relative w-full sm:w-80">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-            <input
+            <input aria-label={t('tax.rep.searchPurchases')}
               type="text"
               placeholder={t('tax.rep.searchPurchases')}
               value={search}

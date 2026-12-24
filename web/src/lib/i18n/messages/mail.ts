@@ -3,11 +3,11 @@ import type { Namespace } from './types';
 // [key, lt, ru, en]
 const rows: [string, string, string, string][] = [
   ['title', 'Laiškai', 'Письма', 'Letters'],
-  ['subtitle', 'Laiškai kontrahentams ar bet kokiu adresu, šablonai ir grupinis siuntimas. Siunčiama per įmonės SMTP.', 'Письма контрагентам или на любой адрес, шаблоны и групповая рассылка. Отправка через SMTP компании.', 'Letters to counterparties or any address, templates and group sending. Sent through the company SMTP.'],
+  ['subtitle', 'Laiškai klientams, tiekėjams ar bet kokiu adresu, šablonai ir grupinis siuntimas. Siunčiama iš įmonės pašto.', 'Письма клиентам, поставщикам или на любой адрес, шаблоны и групповая рассылка. Отправка с почты компании.', 'Letters to customers, suppliers or any address, templates and group sending. Sent from the company mail.'],
   ['tabCompose', 'Naujas laiškas', 'Новое письмо', 'New letter'],
   ['tabTemplates', 'Šablonai', 'Шаблоны', 'Templates'],
   ['tabSent', 'Išsiųsti', 'Отправленные', 'Sent'],
-  ['smtpMissing', 'Įmonės SMTP nenustatytas: nustatykite jį skiltyje „Įmonių valdymas“ → SMTP.', 'SMTP компании не настроен: задайте его в «Управление компаниями» → SMTP.', 'The company SMTP is not set up: configure it in Company management → SMTP.'],
+  ['smtpMissing', 'Įmonės paštas nenustatytas: Nustatymai → Paštas.', 'Почта компании не настроена: Настройки → Почта.', 'The company mail is not set up: Settings → Mail.'],
   ['recipients', 'Gavėjai', 'Получатели', 'Recipients'],
   ['searchClients', 'Ieškoti kontrahento', 'Найти контрагента', 'Search counterparty'],
   ['onlyDebtors', 'Tik su skola', 'Только с долгом', 'Only with debt'],

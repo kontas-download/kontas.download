@@ -11,7 +11,7 @@ export const dataPages: HelpPage[] = [
       lt: {
         title: 'Duomenų eksportas, importas ir istorija',
         summary: 'Įmonės paketas, skyrių eksportas, klientų ir sandėlio importas iš CSV, pakeitimų istorija ir atsarginė kopija.',
-        purpose: ['Duomenys nėra uždaryti programoje: bet kurią įmonę galima eksportuoti, nukopijuoti kaip naują įmonę, o atskirus skyrius – išsaugoti CSV ar JSON. Visa tai atidaroma kortelėje „Įmonių valdymas“ → „Duomenys: eksportas, importas, istorija“.'],
+        purpose: ['Duomenys nėra uždaryti programoje: bet kurią įmonę galima eksportuoti, nukopijuoti kaip naują įmonę, o atskirus skyrius – išsaugoti CSV ar JSON. Visa tai atidaroma kortelėje Nustatymai → Įmonės → „Duomenys: eksportas, importas, istorija“.'],
         steps: [
           'Įmonės paketas: spauskite eksportuoti – gausite JSON failą su kontrolinės sumos žyma. Jame yra įmonės rekvizitai, kontrahentai, sandėlis, pardavimai ir pirkimai (įskaitant KS), bankas, mokėjimų susiejimai, apmokėjimai ne per banką, atlyginimai, didžiosios knygos įrašai, mokesčių nustatymai, laikotarpio užraktas ir pakeitimų istorija.',
           'Paketo importas: pasirinkite failą ir spauskite peržiūrą – programa atlieka visą importą ir jį atšaukia, parodydama kiekį ir problemas. Tik jei problemų nėra, patvirtinkite įrašymą.',
@@ -44,7 +44,7 @@ export const dataPages: HelpPage[] = [
       ru: {
         title: 'Экспорт, импорт и история данных',
         summary: 'Пакет компании, выгрузка разделов, импорт клиентов и склада из CSV, история изменений и резервная копия.',
-        purpose: ['Данные не заперты в программе: любую компанию можно выгрузить, скопировать как новую компанию, а отдельные разделы сохранить в CSV или JSON. Всё открывается в карточке «Управление компаниями» → «Данные: экспорт, импорт, история».'],
+        purpose: ['Данные не заперты в программе: любую компанию можно выгрузить, скопировать как новую компанию, а отдельные разделы сохранить в CSV или JSON. Всё открывается в карточке Настройки → Компании → «Данные: экспорт, импорт, история».'],
         steps: [
           'Пакет компании: нажмите экспорт — получите JSON-файл с контрольной суммой. В нём реквизиты компании, контрагенты, склад, продажи и покупки (включая KS), банк, привязки платежей, оплаты вне банка, зарплата, проводки главной книги, налоговые настройки, блокировка периода и история изменений.',
           'Импорт пакета: выберите файл и нажмите предпросмотр — программа выполняет весь импорт и откатывает его, показывая количество записей и проблемы. Только если проблем нет, подтвердите запись.',
@@ -77,7 +77,7 @@ export const dataPages: HelpPage[] = [
       en: {
         title: 'Data export, import and history',
         summary: 'Company package, section exports, customer and stock import from CSV, change history and backup.',
-        purpose: ['Your data is not locked in the program: any company can be exported, copied as a new company, and individual sections saved as CSV or JSON. Everything opens from the company card in "Company management" → "Data: export, import, history".'],
+        purpose: ['Your data is not locked in the program: any company can be exported, copied as a new company, and individual sections saved as CSV or JSON. Everything opens from the company card in Settings → Companies → "Data: export, import, history".'],
         steps: [
           'Company package: click export to get a JSON file with a checksum. It contains the company details, counterparties, stock, sales and purchases (including credit notes), bank, payment allocations, settlements outside the bank, payroll, general ledger entries, tax settings, the period lock and the change history.',
           'Package import: choose the file and click preview. The program runs the whole import and rolls it back, showing the record counts and problems. Confirm the write only when there are no problems.',

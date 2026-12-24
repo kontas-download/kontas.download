@@ -101,7 +101,7 @@ test('customer invoice PDFs and email',async t=>{
       assert.equal((await smtp.PUT(request('PUT',{...body,password:'',username:'changed'}),context(2))).status,400);
       assert.equal((await smtp.GET(request('GET'),context(99999))).status,404);
       const cross=new Request('http://localhost:3000/api/companies/2/smtp',{method:'PUT',headers:{Origin:'https://untrusted.test','Content-Type':'application/json'},body:JSON.stringify(body)});assert.equal((await smtp.PUT(cross,context(2))).status,403);
-      settings.saveMailSettings(2,{...body,enabled:false,password:''});assert.throws(()=>mailConfiguration(2),/SMTP/);
+      settings.saveMailSettings(2,{...body,enabled:false,password:''});assert.throws(()=>mailConfiguration(2),/Įmonės paštas nenustatytas/);
       assert.equal(mailConfiguration(1).from,'sender@example.test');
     });
     await t.test('import field mapping preserves source unit price and zero VAT',()=>{

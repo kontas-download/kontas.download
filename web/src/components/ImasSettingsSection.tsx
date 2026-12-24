@@ -49,7 +49,7 @@ export function ImasSettingsSection() {
   const status = !data.hasCertificate || data.expired ? 'NOT_CONNECTED' : data.lastCheckedAt && !data.lastError ? 'CONNECTED' : 'CONFIGURED';
   return <div className="space-y-3">
     <div className="flex items-start justify-between gap-3">
-      <h2 className="text-lg font-semibold text-white">{t('imas.title')}</h2>
+      <h2 className="text-lg font-semibold text-white">{t('settings.conn_imas')}</h2>
       <span className={`text-sm font-medium ${{ NOT_CONNECTED: 'text-slate-400', CONFIGURED: 'text-amber-300', CONNECTED: 'text-emerald-400' }[status]}`}>{t('api.status')}: {t(`api.status${status}`)}</span>
     </div>
     <p className="text-sm text-slate-400">{t('imas.intro')}</p>

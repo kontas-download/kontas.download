@@ -1,10 +1,10 @@
 import type { Namespace } from './types';
 
 const dashboard: Namespace = {
-  lt: {
+  lt: { miss_vatCode: 'PVM kodas', miss_bankIban: 'banko sąskaita (IBAN)', miss_address: 'adresas', miss_code: 'įmonės kodas', step_reportsHint: 'Pažymėkite, ką įmonė privalo teikti, ir programa rodys terminus.', step_reports: 'Teikiamos ataskaitos', step_bankHint: 'Prijunkite banką arba įkelkite išrašą, kad matytumėte, kas apmokėta.', step_bank: 'Bankas', step_mailHint: 'Kad sąskaitas ir priminimus galėtumėte siųsti iš savo adreso.', step_mail: 'Laiškų siuntimas', step_requisitesHint: 'Jie spausdinami sąskaitose. Trūksta: {missing}.', step_requisites: 'Įmonės rekvizitai', stepOpen: 'Nustatyti', stepDone: 'Padaryta', stepsHide: 'Neberodyti', stepsIntro: 'Kad programa veiktų visu pajėgumu, liko nustatyti: {count}. Sąrašas dings, kai viskas bus padaryta.', stepsTitle: 'Pirmieji žingsniai',
     title: "Įmonės finansų apžvalga",
     subtitle: "Suvestinė analitika pagal sąskaitas, išlaidas ir kontrahentus",
-    newInvoice: "Nauja sąskaita",
+    newInvoice: 'Nauja sąskaita',
     switchCompany: "Keisti įmonę",
     revenue: "Pajamos (Pardavimai)",
     invoicesCount: "{count} sąskaitų faktūrų",
@@ -31,10 +31,10 @@ const dashboard: Namespace = {
     noData: "Nėra duomenų",
     invoicesShort: "{count} sąskaitų",
   },
-  ru: {
+  ru: { miss_vatCode: 'код PVM', miss_bankIban: 'банковский счёт (IBAN)', miss_address: 'адрес', miss_code: 'код компании', step_reportsHint: 'Отметьте, что компания обязана сдавать, и программа покажет сроки.', step_reports: 'Какие отчёты сдавать', step_bankHint: 'Подключите банк или загрузите выписку, чтобы видеть, что оплачено.', step_bank: 'Банк', step_mailHint: 'Чтобы отправлять счета и напоминания со своего адреса.', step_mail: 'Отправка писем', step_requisitesHint: 'Они печатаются в счетах. Не хватает: {missing}.', step_requisites: 'Реквизиты компании', stepOpen: 'Настроить', stepDone: 'Сделано', stepsHide: 'Больше не показывать', stepsIntro: 'Чтобы программа работала полностью, осталось настроить: {count}. Список исчезнет, когда всё будет сделано.', stepsTitle: 'Первые шаги',
     title: "Финансовый обзор компании",
     subtitle: "Сводная аналитика по всем счетам, расходам и контрагентам",
-    newInvoice: "Новый инвойс",
+    newInvoice: 'Новый счёт',
     switchCompany: "Сменить компанию",
     revenue: "Выручка (Продажи)",
     invoicesCount: "{count} счетов-фактур",
@@ -61,10 +61,10 @@ const dashboard: Namespace = {
     noData: "Нет данных",
     invoicesShort: "{count} счетов",
   },
-  en: {
+  en: { miss_vatCode: 'VAT code', miss_bankIban: 'bank account (IBAN)', miss_address: 'address', miss_code: 'company code', step_reportsHint: 'Mark what the company has to file and the program will show the deadlines.', step_reports: 'Reports to file', step_bankHint: 'Connect the bank or upload a statement to see what is paid.', step_bank: 'Bank', step_mailHint: 'So you can send invoices and reminders from your own address.', step_mail: 'Sending letters', step_requisitesHint: 'They are printed on invoices. Missing: {missing}.', step_requisites: 'Company details', stepOpen: 'Set up', stepDone: 'Done', stepsHide: 'Do not show again', stepsIntro: 'Left to set up so the program works fully: {count}. The list disappears when everything is done.', stepsTitle: 'First steps',
     title: "Company financial overview",
     subtitle: "Summary analytics of invoices, expenses and counterparties",
-    newInvoice: "New invoice",
+    newInvoice: 'New invoice',
     switchCompany: "Switch company",
     revenue: "Revenue (Sales)",
     invoicesCount: "{count} invoices",

@@ -222,7 +222,7 @@ export function TablePagination({
 
         <div className="flex items-center gap-1.5">
           <span>{t('table.perPage')}</span>
-          <select
+          <select aria-label={t('table.perPage')}
             value={pageSize}
             onChange={(e) => {
               onPageSizeChange(Number(e.target.value));
@@ -326,7 +326,7 @@ export function TablePagination({
         {totalPages > 3 && (
           <form onSubmit={handleJump} className="hidden sm:flex items-center gap-1.5 ml-2">
             <span className="text-xs text-slate-500">{t('table.goTo')}</span>
-            <input
+            <input aria-label={t('table.goTo')}
               type="number"
               min="1"
               max={totalPages}

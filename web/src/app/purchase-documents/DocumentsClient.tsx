@@ -223,8 +223,8 @@ export function DocumentsClient({ companyId, recognitionReady, limitReached = fa
           <button type="button" onClick={() => fileInput.current?.click()} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 transition-colors">{t('docs.chooseFiles')}</button>
           <button type="button" onClick={() => cameraInput.current?.click()} className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-800 transition-colors">{t('docs.takePhoto')}</button>
         </div>
-        <input ref={fileInput} type="file" multiple accept={ACCEPT} className="hidden" onChange={e => { upload(Array.from(e.target.files || [])); e.target.value = ''; }} />
-        <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={e => { upload(Array.from(e.target.files || [])); e.target.value = ''; }} />
+        <input aria-label={t('docs.chooseFiles')} ref={fileInput} type="file" multiple accept={ACCEPT} className="hidden" onChange={e => { upload(Array.from(e.target.files || [])); e.target.value = ''; }} />
+        <input aria-label={t('docs.takePhoto')} ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={e => { upload(Array.from(e.target.files || [])); e.target.value = ''; }} />
         {progress.length > 0 && <ul aria-live="polite" className="text-xs text-slate-300 space-y-0.5">{progress.map(p => <li key={p}>{p}</li>)}</ul>}
       </div>
 

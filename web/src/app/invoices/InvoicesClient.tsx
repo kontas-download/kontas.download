@@ -618,7 +618,7 @@ export function InvoicesClient({
           {/* Quick Search */}
           <div className="relative w-full md:w-80">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-            <input
+            <input aria-label={t('invoices.searchPlaceholder')}
               type="text"
               placeholder={t('invoices.searchPlaceholder')}
               value={search}
@@ -626,7 +626,7 @@ export function InvoicesClient({
               className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-8 py-2 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
             />
             {search && (
-              <button 
+              <button aria-label={t('common.clearSearch')} 
                 onClick={() => setSearch('')}
                 className="absolute right-2.5 top-2.5 text-slate-400 hover:text-white"
               >
@@ -639,7 +639,7 @@ export function InvoicesClient({
           <div className="flex items-center gap-2 w-full md:w-auto flex-wrap">
             <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
               <span className="text-slate-400">{t('invoices.series')}:</span>
-              <select
+              <select aria-label={t('invoices.series')}
                 value={selectedSeries}
                 onChange={(e) => { setSelectedSeries(e.target.value); setCurrentPage(1); }}
                 className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer"
@@ -654,7 +654,7 @@ export function InvoicesClient({
 
             <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
               <span className="text-slate-400">{t('invoices.status')}:</span>
-              <select
+              <select aria-label={t('invoices.status')}
                 value={selectedStatus}
                 onChange={(e) => { setSelectedStatus(e.target.value); setCurrentPage(1); }}
                 className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer"
@@ -701,8 +701,8 @@ export function InvoicesClient({
         {showAdvancedFilters && (
           <div className="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('invoices.dateFrom')}</label>
-              <input
+              <label htmlFor="invoices-client-1" className="block text-slate-400 font-medium mb-1">{t('invoices.dateFrom')}</label>
+              <input id="invoices-client-1"
                 type="date"
                 value={fromDate}
                 onChange={(e) => { setFromDate(e.target.value); setCurrentPage(1); }}
@@ -710,8 +710,8 @@ export function InvoicesClient({
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('invoices.dateTo')}</label>
-              <input
+              <label htmlFor="invoices-client-2" className="block text-slate-400 font-medium mb-1">{t('invoices.dateTo')}</label>
+              <input id="invoices-client-2"
                 type="date"
                 value={toDate}
                 onChange={(e) => { setToDate(e.target.value); setCurrentPage(1); }}
@@ -719,8 +719,8 @@ export function InvoicesClient({
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('invoices.sumFrom')}</label>
-              <input
+              <label htmlFor="invoices-client-3" className="block text-slate-400 font-medium mb-1">{t('invoices.sumFrom')}</label>
+              <input id="invoices-client-3"
                 type="number"
                 placeholder="0.00"
                 value={minSum}
@@ -729,8 +729,8 @@ export function InvoicesClient({
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('invoices.sumTo')}</label>
-              <input
+              <label htmlFor="invoices-client-4" className="block text-slate-400 font-medium mb-1">{t('invoices.sumTo')}</label>
+              <input id="invoices-client-4"
                 type="number"
                 placeholder="99999.00"
                 value={maxSum}
@@ -1012,7 +1012,7 @@ export function InvoicesClient({
                 <Receipt className="w-5 h-5 text-emerald-400" />
                 <span>{editingSale ? t('invoices.editTitle') : t('invoices.createTitle')}</span>
               </h3>
-              <button 
+              <button aria-label={t('common.close')} 
                 onClick={() => setIsFormOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-800"
               >
@@ -1030,8 +1030,8 @@ export function InvoicesClient({
             <form onSubmit={handleSaveInvoice} className="mt-4 space-y-4 overflow-y-auto pr-1 flex-1 text-xs">
               <div className="grid grid-cols-2 sm:grid-cols-4 items-end gap-3">
                 <div>
-                  <label className="block text-slate-400 font-semibold mb-1">{t('invoices.series')}</label>
-                  <input
+                  <label htmlFor="invoices-client-5" className="block text-slate-400 font-semibold mb-1">{t('invoices.series')}</label>
+                  <input id="invoices-client-5"
                     type="text"
                     required
                     list="sug-sale-series"
@@ -1041,8 +1041,8 @@ export function InvoicesClient({
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-semibold mb-1">{t('invoices.number')}</label>
-                  <input
+                  <label htmlFor="invoices-client-6" className="block text-slate-400 font-semibold mb-1">{t('invoices.number')}</label>
+                  <input id="invoices-client-6"
                     type="text"
                     required
                     value={formData.number}
@@ -1051,8 +1051,8 @@ export function InvoicesClient({
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-semibold mb-1">{t('invoices.issueDate')}</label>
-                  <input
+                  <label htmlFor="invoices-client-7" className="block text-slate-400 font-semibold mb-1">{t('invoices.issueDate')}</label>
+                  <input id="invoices-client-7"
                     type="date"
                     required
                     value={formData.saleDate}
@@ -1061,8 +1061,8 @@ export function InvoicesClient({
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-semibold mb-1">{t('invoices.payUntil')}</label>
-                  <input
+                  <label htmlFor="invoices-client-8" className="block text-slate-400 font-semibold mb-1">{t('invoices.payUntil')}</label>
+                  <input id="invoices-client-8"
                     type="date"
                     value={formData.payUntil}
                     onChange={(e) => setFormData({ ...formData, payUntil: e.target.value })}
@@ -1097,8 +1097,8 @@ export function InvoicesClient({
                 <div className="font-semibold text-slate-300">{t('invoices.buyerDetails')}</div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   <div className="col-span-2 sm:col-span-1">
-                    <label className="block text-slate-400 mb-1">{t('invoices.colName')}</label>
-                    <input
+                    <label htmlFor="invoices-client-9" className="block text-slate-400 mb-1">{t('invoices.colName')}</label>
+                    <input id="invoices-client-9"
                       type="text"
                       list="invoice-clients-datalist"
                       placeholder={t('invoices.clientPlaceholder')}
@@ -1127,8 +1127,8 @@ export function InvoicesClient({
                     </datalist>
                   </div>
                   <div>
-                    <label className="block text-slate-400 mb-1">{t('invoices.companyCode')}</label>
-                    <input
+                    <label htmlFor="invoices-client-10" className="block text-slate-400 mb-1">{t('invoices.companyCode')}</label>
+                    <input id="invoices-client-10"
                       type="text"
                       placeholder="301234567"
                       value={formData.clientCode}
@@ -1137,8 +1137,8 @@ export function InvoicesClient({
                     />
                   </div>
                   <div>
-                    <label className="block text-slate-400 mb-1">{t('invoices.vatCode')}</label>
-                    <input
+                    <label htmlFor="invoices-client-11" className="block text-slate-400 mb-1">{t('invoices.vatCode')}</label>
+                    <input id="invoices-client-11"
                       type="text"
                       placeholder="LT100000000000"
                       value={formData.clientVatCode}
@@ -1173,7 +1173,7 @@ export function InvoicesClient({
                       <div key={idx} className="grid grid-cols-6 items-end gap-2 sm:flex sm:items-center bg-slate-950 p-2 rounded-lg border border-slate-800">
                         <div className="col-span-6 sm:flex-1">
                           <span className="mb-0.5 block text-xs text-slate-400 sm:hidden">{t('invoices.colName')}</span>
-                          <input
+                          <input aria-label={t('invoices.colName')}
                             type="text"
                             required
                             placeholder={t('invoices.namePlaceholder')}
@@ -1185,7 +1185,7 @@ export function InvoicesClient({
                         </div>
                         <div className="col-span-3 sm:w-24">
                           <span className="mb-0.5 block text-xs text-slate-400 sm:hidden">{t('invoices.colCode')}</span>
-                          <input
+                          <input aria-label={t('invoices.colCode')}
                             type="text"
                             placeholder={t('invoices.codePlaceholder')}
                             value={it.itemCode}
@@ -1195,7 +1195,7 @@ export function InvoicesClient({
                         </div>
                         <div className="col-span-3 sm:w-16">
                           <span className="mb-0.5 block text-xs text-slate-400 sm:hidden">{t('invoices.colQty')}</span>
-                          <input
+                          <input aria-label={t('invoices.colQty')}
                             type="number"
                             min="0.01"
                             step="any"
@@ -1206,7 +1206,7 @@ export function InvoicesClient({
                         </div>
                         <div className="col-span-3 sm:w-24">
                           <span className="mb-0.5 block text-xs text-slate-400 sm:hidden">{t('invoices.price')}</span>
-                          <input
+                          <input aria-label={t('invoices.price')}
                             type="number"
                             min="0"
                             step="0.01"
@@ -1217,7 +1217,7 @@ export function InvoicesClient({
                         </div>
                         <div className="col-span-3 sm:w-16">
                           <span className="mb-0.5 block text-xs text-slate-400 sm:hidden">{t('invoices.vatRate')}</span>
-                          <select
+                          <select aria-label={t('invoices.vatRate')}
                             disabled={!formIsVatPayer}
                             value={it.vatRate}
                             onChange={(e) => handleItemChange(idx, 'vatRate', parseInt(e.target.value, 10))}
@@ -1234,7 +1234,7 @@ export function InvoicesClient({
                           {formatMoney(lang, rowWithVat)}
                         </div>
                         {formData.items.length > 1 && (
-                          <button
+                          <button aria-label={t('common.removeRow')}
                             type="button"
                             onClick={() => handleRemoveItemRow(idx)}
                             className="p-1 hover:text-rose-400 text-slate-500"

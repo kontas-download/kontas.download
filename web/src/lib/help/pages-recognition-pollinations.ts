@@ -17,13 +17,13 @@ export const recognitionPollinationsPages: HelpPage[] = [
         title: 'Dokumentų atpažinimas per Pollinations',
         summary: 'Antrasis atpažinimo teikėjas: raktas, modelių pasirinkimas, kaina, PDF ir privatumas.',
         purpose: [
-          'Pollinations yra vartai į kelis nebrangius vaizdus skaitančius modelius. Nustatymai → API skiltyje pasirinkite teikėją „Pollinations“, įveskite jo raktą ir įjunkite atpažinimą: darbo eiga (peržiūra, patvirtinimas, kaina ir mėnesio limitas) lieka tokia pati.',
+          'Pollinations yra vartai į kelis nebrangius vaizdus skaitančius modelius. Nustatymai → Prijungimai skiltyje pasirinkite teikėją „Pollinations“, įveskite jo raktą ir įjunkite atpažinimą: darbo eiga (peržiūra, patvirtinimas, kaina ir mėnesio limitas) lieka tokia pati.',
           `Numatytasis modelis: ${DEFAULT_POLLINATIONS_MODEL} (pigiausias). Kiti: ${models}. Galite įvesti ir kitą modelį pagal pavadinimą; jo kaina vertinama pagal numatytąjį modelį, todėl yra apytikslė.`,
         ],
         steps: [
           `Atidarykite ${POLLINATIONS_KEYS_URL}, prisijunkite ir sukurkite SLAPTĄ raktą (prasideda sk_).`,
           'Pageidautina raktui nustatyti išlaidų biudžetą ir papildyti sąskaitą nedidele suma.',
-          'Programoje: Nustatymai → API → „Dokumentų atpažinimas“, teikėjas „Pollinations“.',
+          'Programoje: Nustatymai → Prijungimai → „Dokumentų atpažinimas“, teikėjas „Pollinations“.',
           'Įklijuokite raktą, pasirinkite modelį, paspauskite „Patikrinti raktą“, tada išsaugokite ir įjunkite atpažinimą.',
         ],
         rules: [
@@ -45,13 +45,13 @@ export const recognitionPollinationsPages: HelpPage[] = [
         title: 'Распознавание документов через Pollinations',
         summary: 'Второй провайдер распознавания: ключ, выбор модели, стоимость, PDF и конфиденциальность.',
         purpose: [
-          'Pollinations — шлюз к нескольким недорогим моделям, читающим изображения. В разделе Настройки → API выберите провайдера «Pollinations», введите его ключ и включите распознавание: порядок работы (проверка, подтверждение, стоимость и месячный лимит) остаётся прежним.',
+          'Pollinations — шлюз к нескольким недорогим моделям, читающим изображения. В разделе Настройки → Подключения выберите провайдера «Pollinations», введите его ключ и включите распознавание: порядок работы (проверка, подтверждение, стоимость и месячный лимит) остаётся прежним.',
           `Модель по умолчанию: ${DEFAULT_POLLINATIONS_MODEL} (самая дешёвая). Другие: ${models}. Можно ввести и другую модель по названию; её стоимость оценивается по модели по умолчанию, поэтому приблизительная.`,
         ],
         steps: [
           `Откройте ${POLLINATIONS_KEYS_URL}, войдите и создайте СЕКРЕТНЫЙ ключ (начинается с sk_).`,
           'Желательно задать для ключа бюджет расходов и пополнить счёт небольшой суммой.',
-          'В программе: Настройки → API → «Распознавание документов», провайдер «Pollinations».',
+          'В программе: Настройки → Подключения → «Распознавание документов», провайдер «Pollinations».',
           'Вставьте ключ, выберите модель, нажмите «Проверить ключ», затем сохраните и включите распознавание.',
         ],
         rules: [
@@ -73,13 +73,13 @@ export const recognitionPollinationsPages: HelpPage[] = [
         title: 'Document recognition through Pollinations',
         summary: 'The second recognition provider: key, model choice, cost, PDF and privacy.',
         purpose: [
-          'Pollinations is a gateway to several inexpensive models that read images. In Settings → API choose the provider "Pollinations", enter its key and enable recognition: the workflow (review, confirmation, cost and the monthly limit) stays the same.',
+          'Pollinations is a gateway to several inexpensive models that read images. In Settings → Connections choose the provider "Pollinations", enter its key and enable recognition: the workflow (review, confirmation, cost and the monthly limit) stays the same.',
           `Default model: ${DEFAULT_POLLINATIONS_MODEL} (cheapest). Others: ${models}. You can also enter another model by name; its cost is estimated at the default model price, so it is approximate.`,
         ],
         steps: [
           `Open ${POLLINATIONS_KEYS_URL}, sign in and create a SECRET key (starts with sk_).`,
           'Preferably set a spending budget on the key and top up the account with a small amount.',
-          'In the application: Settings → API → "Document recognition", provider "Pollinations".',
+          'In the application: Settings → Connections → "Document recognition", provider "Pollinations".',
           'Paste the key, choose a model, press "Test the key", then save and enable recognition.',
         ],
         rules: [

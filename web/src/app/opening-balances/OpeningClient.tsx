@@ -102,7 +102,7 @@ export function OpeningClient({ companyId, accounts, clients, defaultDate }: { c
       <details className="rounded-xl border border-slate-800 bg-slate-900 p-4 text-sm text-slate-300">
         <summary className="cursor-pointer font-semibold text-white">{t('opening.pasteTitle')}</summary>
         <p className="mt-2 text-xs text-slate-400">{t('opening.pasteHint')}</p>
-        <textarea value={paste} onChange={e => setPaste(e.target.value)} rows={6} className={`${input} mt-2 font-mono text-xs`} placeholder={'2410;1200,00;;UAB Pirkėjas\n4430;;800,00;UAB Tiekėjas\n2711;5000;\n301;;5400'} />
+        <textarea aria-label={t('opening.pasteHint')} value={paste} onChange={e => setPaste(e.target.value)} rows={6} className={`${input} mt-2 font-mono text-xs`} placeholder={'2410;1200,00;;UAB Pirkėjas\n4430;;800,00;UAB Tiekėjas\n2711;5000;\n301;;5400'} />
         <button type="button" onClick={importText} disabled={!paste.trim()} className="mt-2 rounded-lg border border-slate-600 px-3 py-1.5 font-semibold text-slate-100 hover:bg-slate-800 disabled:opacity-50">{t('opening.pasteApply')}</button>
       </details>
 

@@ -10,7 +10,7 @@ const lbl = 'block text-xs font-medium text-slate-400';
 const box = 'h-4 w-4 accent-emerald-500';
 
 /** Signature configurator: on/off, person and own contacts, which company details to show, website, extra text, logo; live preview. */
-export function MailSignatureSection({ companyId }: { companyId: number }) {
+export function MailSignatureSection({ companyId, plain = false }: { companyId: number; plain?: boolean }) {
   const t = useT();
   const [s, setS] = useState<Signature | null>(null);
   const [busy, setBusy] = useState(false);
@@ -41,8 +41,8 @@ export function MailSignatureSection({ companyId }: { companyId: number }) {
   const shows: (keyof SignatureConfig['show'])[] = ['companyName', 'codes', 'address', 'contacts', 'bank'];
 
   return (
-    <section className="space-y-3 border-t border-slate-800 pt-4" aria-labelledby="sig-title">
-      <h3 id="sig-title" className="font-semibold text-white">{t('companies.signatureTitle')}</h3>
+    <section className={plain ? 'space-y-3' : 'space-y-3 border-t border-slate-800 pt-4'} aria-labelledby="sig-title">
+      <h3 id="sig-title" className={plain ? 'text-lg font-semibold text-white' : 'font-semibold text-white'}>{t('companies.signatureTitle')}</h3>
       <label className="flex items-center gap-2 text-sm text-slate-200"><input type="checkbox" className={box} checked={s.enabled} onChange={e => set({ enabled: e.target.checked })} />{t('companies.signatureEnable')}</label>
       <fieldset disabled={!s.enabled} className="space-y-3 disabled:opacity-50">
         <div className="grid gap-3 sm:grid-cols-2">

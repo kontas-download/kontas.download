@@ -330,7 +330,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
         <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="relative w-full md:w-80">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-            <input
+            <input aria-label={tr('bank.searchPlaceholder')}
               type="text"
               placeholder={tr('bank.searchPlaceholder')}
               value={search}
@@ -338,7 +338,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
               className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-8 py-2 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
             />
             {search && (
-              <button 
+              <button aria-label={tr('common.clearSearch')} 
                 onClick={() => setSearch('')}
                 className="absolute right-2.5 top-2.5 text-slate-400 hover:text-white"
               >
@@ -351,7 +351,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
             {/* Type selector */}
             <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
               <span className="text-slate-400">{tr('bank.flow')}</span>
-              <select
+              <select aria-label={tr('bank.flow')}
                 value={typeFilter}
                 onChange={(e) => { setTypeFilter(e.target.value as any); setCurrentPage(1); }}
                 className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer"
@@ -378,7 +378,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
             {/* Bank selector */}
             <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
               <span className="text-slate-400">{tr('bank.bank')}</span>
-              <select
+              <select aria-label={tr('bank.bank')}
                 value={bankFilter}
                 onChange={(e) => { setBankFilter(e.target.value); setCurrentPage(1); }}
                 className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer"
@@ -425,8 +425,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
         {showAdvancedFilters && (
           <div className="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{tr('bank.dateFrom')}</label>
-              <input
+              <label htmlFor="bank-client-1" className="block text-slate-400 font-medium mb-1">{tr('bank.dateFrom')}</label>
+              <input id="bank-client-1"
                 type="date"
                 value={fromDate}
                 onChange={(e) => { setFromDate(e.target.value); setCurrentPage(1); }}
@@ -434,8 +434,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{tr('bank.dateTo')}</label>
-              <input
+              <label htmlFor="bank-client-2" className="block text-slate-400 font-medium mb-1">{tr('bank.dateTo')}</label>
+              <input id="bank-client-2"
                 type="date"
                 value={toDate}
                 onChange={(e) => { setToDate(e.target.value); setCurrentPage(1); }}
@@ -443,8 +443,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{tr('bank.sumFrom')}</label>
-              <input
+              <label htmlFor="bank-client-3" className="block text-slate-400 font-medium mb-1">{tr('bank.sumFrom')}</label>
+              <input id="bank-client-3"
                 type="number"
                 placeholder="0.00"
                 value={minSum}
@@ -453,8 +453,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{tr('bank.sumTo')}</label>
-              <input
+              <label htmlFor="bank-client-4" className="block text-slate-400 font-medium mb-1">{tr('bank.sumTo')}</label>
+              <input id="bank-client-4"
                 type="number"
                 placeholder="99999.00"
                 value={maxSum}
@@ -609,7 +609,7 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
                 <Landmark className="w-5 h-5 text-emerald-400" />
                 <span>{editingTx ? tr('bank.modalEdit') : tr('bank.modalNew')}</span>
               </h3>
-              <button 
+              <button aria-label={tr('common.close')} 
                 onClick={() => setIsModalOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-800"
               >
@@ -654,8 +654,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
                   </div>
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{tr('bank.formSum')}</label>
-                  <input
+                  <label htmlFor="bank-client-5" className="block text-slate-300 font-semibold mb-1">{tr('bank.formSum')}</label>
+                  <input id="bank-client-5"
                     type="number"
                     step="0.01"
                     min="0.01"
@@ -669,8 +669,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{tr('bank.formDate')}</label>
-                  <input
+                  <label htmlFor="bank-client-6" className="block text-slate-300 font-semibold mb-1">{tr('bank.formDate')}</label>
+                  <input id="bank-client-6"
                     type="date"
                     required
                     value={formData.date}
@@ -679,8 +679,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{tr('bank.formDoc')}</label>
-                  <input
+                  <label htmlFor="bank-client-7" className="block text-slate-300 font-semibold mb-1">{tr('bank.formDoc')}</label>
+                  <input id="bank-client-7"
                     type="text"
                     value={formData.number}
                     onChange={(e) => setFormData({ ...formData, number: e.target.value })}
@@ -691,8 +691,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{tr('bank.formPayee')}</label>
-                  <input
+                  <label htmlFor="bank-client-8" className="block text-slate-300 font-semibold mb-1">{tr('bank.formPayee')}</label>
+                  <input id="bank-client-8"
                     type="text"
                     placeholder="UAB Partneris"
                     list="sug-clients"
@@ -702,8 +702,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{tr('bank.formCode')}</label>
-                  <input
+                  <label htmlFor="bank-client-9" className="block text-slate-300 font-semibold mb-1">{tr('bank.formCode')}</label>
+                  <input id="bank-client-9"
                     type="text"
                     placeholder="301234567"
                     value={formData.clientCode}
@@ -715,8 +715,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{tr('bank.formBank')}</label>
-                  <input
+                  <label htmlFor="bank-client-10" className="block text-slate-300 font-semibold mb-1">{tr('bank.formBank')}</label>
+                  <input id="bank-client-10"
                     type="text"
                     list="sug-bank-names"
                     value={formData.accountingBankInternalName}
@@ -726,8 +726,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{tr('bank.formAccount')}</label>
-                  <input
+                  <label htmlFor="bank-client-11" className="block text-slate-300 font-semibold mb-1">{tr('bank.formAccount')}</label>
+                  <input id="bank-client-11"
                     type="text"
                     list="sug-accounts"
                     value={formData.correspondenceAccountCode}
@@ -752,8 +752,8 @@ export function BankClient({ initialTransactions, totalCount, companyId, suggest
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">{tr('bank.formPurpose')}</label>
-                <textarea
+                <label htmlFor="bank-client-12" className="block text-slate-300 font-semibold mb-1">{tr('bank.formPurpose')}</label>
+                <textarea id="bank-client-12"
                   rows={2}
                   placeholder={tr('bank.purposePlaceholder')}
                   value={formData.notes}

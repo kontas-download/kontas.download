@@ -29,7 +29,7 @@ export function BulkEmail({ companyId, ids, onClose }: { companyId: number; ids:
   return <BulkDialog title={t('bulk.email')} items={items} confirm={t('bulk.emailDo')} disabled={!configured} maxFailuresInRow={3} onClose={onClose}
     run={r => bulkRequest(`/api/invoices/${r.id}/email`, { to: r.to.trim(), subject: r.subject, text: r.text, lang: r.lang, requestId: r.requestId })}>
     {error && <p role="alert" className="text-rose-300">{error}</p>}
-    {!configured && <p role="alert" className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200">{t('bulk.emailNoSmtp')} <Link href="/companies" className="underline">{t('nav.companies')}</Link></p>}
+    {!configured && <p role="alert" className="rounded-lg border border-amber-700 bg-amber-950/30 p-3 text-amber-200">{t('bulk.emailNoSmtp')} <Link href="/settings/mail" className="underline">{t('settings.mailTitle')}</Link></p>}
     {!rows && !error && <p>{t('common.loading')}</p>}
     {rows && <>
       <p className="text-slate-400">{t('bulk.emailHint')}</p>

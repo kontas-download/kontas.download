@@ -102,7 +102,7 @@ async function runRecurring(db: Database.Database, companyId: number): Promise<D
         const issued = issueRecurring(companyId, t.id);
         const saleId = Number(issued.saleId);
         out.push({ text: `„${t.name}“: išrašyta ${(issued.sale as Row).series ?? ''} ${(issued.sale as Row).number ?? ''} (laikotarpis ${issued.periodDate})`, ok: true });
-        if (mode === 'ISSUE_SEND') out.push(smtp ? await emailInvoice(db, companyId, saleId) : { text: 'SMTP nenustatytas: sąskaita išrašyta, bet neišsiųsta', ok: false });
+        if (mode === 'ISSUE_SEND') out.push(smtp ? await emailInvoice(db, companyId, saleId) : { text: 'Įmonės paštas nenustatytas: sąskaita išrašyta, bet neišsiųsta', ok: false });
       } catch (err) {
         out.push({ text: `„${t.name}“: ${err instanceof Error ? err.message : err}`, ok: false });
         break;

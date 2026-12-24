@@ -247,7 +247,7 @@ const rows: [string, string, string, string][] = [
   ['pln204.f62', '62 — galutinė pelno mokesčio suma', '62 — итоговая сумма налога на прибыль', '62 — final corporate income tax amount'],
   ['pln204.f64', '64 — mokėtinas į biudžetą pelno mokestis', '64 — налог на прибыль к уплате в бюджет', '64 — corporate income tax payable to budget'],
   ['cal.checkStatus', 'Tikrinti būseną', 'Проверить состояние', 'Check status'],
-  ['cal.apiSettingsLink', 'Nustatymai → API', 'Настройки → API', 'Settings → API'],
+  ['cal.apiSettingsLink', 'Nustatymai → Prijungimai', 'Настройки → Подключения', 'Settings → Connections'],
   ['cal.attemptsTitle', 'Pateikimo bandymų istorija', 'История попыток подачи', 'Filing attempt history'],
   ['cal.attemptSubmit', 'siuntimas', 'отправка', 'submit'],
   ['cal.attemptCheck', 'būsenos tikrinimas', 'проверка состояния', 'status check'],
@@ -271,6 +271,11 @@ const rows: [string, string, string, string][] = [
   ['cal.result.ERROR', 'klaida', 'ошибка', 'error'],
   ['cal.result.UNKNOWN', 'neaišku', 'неясно', 'unclear'],
   ['cal.result.NOT_IMPLEMENTED', 'nesiųsta', 'не отправлялось', 'not sent'],
+  ['cal.reason_VAT', 'PVM mokėtojas: deklaracija teikiama', 'Плательщик PVM: декларация сдаётся', 'VAT payer: the return is filed'],
+  ['cal.reason_NO_VAT', 'Ne PVM mokėtojas: deklaracija neteikiama', 'Не плательщик PVM: декларация не сдаётся', 'Not a VAT payer: the return is not filed'],
+  ['cal.reason_NO_VAT_CODE', 'Įmonė neturi PVM mokėtojo kodo: ataskaita neteikiama', 'У компании нет кода плательщика PVM: отчёт не сдаётся', 'The company has no VAT code: the report is not filed'],
+  ['cal.reason_ON', 'Įjungta ranka', 'Включено вручную', 'Switched on by hand'],
+  ['cal.reason_OFF', 'Išjungta. Įjunkite, jei įmonė privalo teikti', 'Выключено. Включите, если компания обязана сдавать', 'Off. Switch it on if the company has to file it'],
 ];
 
 const build = (i: number) => Object.fromEntries(rows.map(r => [r[0], r[i]]));

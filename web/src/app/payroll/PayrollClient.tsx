@@ -182,7 +182,7 @@ export function PayrollClient({ initialEmployees, initialRuns, companyId, sugges
               <button className={btn} disabled={busy} onClick={() => action({ action: 'verify' })}>{t('payroll.rVerify')}</button>
               <button className={btn} disabled={busy} onClick={() => action({ action: 'post' })}>{t('payroll.rPost')}</button>
               <button className={`${btn} text-rose-300`} disabled={busy} onClick={removeRun}>{t('payroll.rDeleteRun')}</button></>}
-            {!draft && <><input className={`${input} w-64`} placeholder={t('payroll.rUnpostReason')} value={unpostReason} onChange={e => setUnpostReason(e.target.value)} />
+            {!draft && <><input aria-label={t('payroll.rUnpostReason')} className={`${input} w-64`} placeholder={t('payroll.rUnpostReason')} value={unpostReason} onChange={e => setUnpostReason(e.target.value)} />
               <button className={btn} disabled={busy} onClick={() => action({ action: 'unpost', reason: unpostReason })}>{t('payroll.rUnpost')}</button></>}
           </div>
 

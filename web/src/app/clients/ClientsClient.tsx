@@ -250,7 +250,7 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
         <div className="flex flex-col md:flex-row items-center justify-between gap-3">
           <div className="relative w-full md:w-80">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-            <input
+            <input aria-label={t('clients.searchPlaceholder')}
               type="text"
               placeholder={t('clients.searchPlaceholder')}
               value={search}
@@ -258,7 +258,7 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
               className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-8 py-2 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
             />
             {search && (
-              <button 
+              <button aria-label={t('common.clearSearch')} 
                 onClick={() => setSearch('')}
                 className="absolute right-2.5 top-2.5 text-slate-400 hover:text-white"
               >
@@ -271,7 +271,7 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
             {/* City */}
             <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
               <span className="text-slate-400">{t('clients.city')}:</span>
-              <select
+              <select aria-label={t('clients.city')}
                 value={cityFilter}
                 onChange={(e) => { setCityFilter(e.target.value); setCurrentPage(1); }}
                 className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer"
@@ -287,7 +287,7 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
             {/* PVM filter */}
             <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
               <span className="text-slate-400">{t('clients.vat')}:</span>
-              <select
+              <select aria-label={t('clients.vat')}
                 value={vatFilter}
                 onChange={(e) => { setVatFilter(e.target.value as any); setCurrentPage(1); }}
                 className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer"
@@ -536,7 +536,7 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
                 <Building2 className="w-5 h-5 text-emerald-400" />
                 <span>{editingClient ? t('clients.editTitle') : t('clients.newTitle')}</span>
               </h3>
-              <button 
+              <button aria-label={t('common.close')} 
                 onClick={() => setIsModalOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-800"
               >
@@ -553,10 +553,10 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
 
             <form onSubmit={handleSave} className="mt-4 space-y-4 text-xs">
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">
+                <label htmlFor="clients-client-1" className="block text-slate-300 font-semibold mb-1">
                   {t('clients.fullName')}
                 </label>
-                <input
+                <input id="clients-client-1"
                   type="text"
                   required
                   placeholder={t('clients.namePlaceholder')}
@@ -568,8 +568,8 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('clients.companyCode')}</label>
-                  <input
+                  <label htmlFor="clients-client-2" className="block text-slate-300 font-semibold mb-1">{t('clients.companyCode')}</label>
+                  <input id="clients-client-2"
                     type="text"
                     placeholder="301234567"
                     value={formData.code}
@@ -598,8 +598,8 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
 
               <div className="grid grid-cols-3 gap-3">
                 <div className="col-span-2">
-                  <label className="block text-slate-300 font-semibold mb-1">{t('clients.address')}</label>
-                  <input
+                  <label htmlFor="clients-client-3" className="block text-slate-300 font-semibold mb-1">{t('clients.address')}</label>
+                  <input id="clients-client-3"
                     type="text"
                     placeholder="Gedimino pr. 10"
                     value={formData.address}
@@ -608,8 +608,8 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('clients.city')}</label>
-                  <input
+                  <label htmlFor="clients-client-4" className="block text-slate-300 font-semibold mb-1">{t('clients.city')}</label>
+                  <input id="clients-client-4"
                     type="text"
                     placeholder="Vilnius"
                     list="sug-cities"
@@ -622,8 +622,8 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('clients.email')}</label>
-                  <input
+                  <label htmlFor="clients-client-5" className="block text-slate-300 font-semibold mb-1">{t('clients.email')}</label>
+                  <input id="clients-client-5"
                     type="email"
                     placeholder="info@company.lt"
                     value={formData.email}
@@ -632,8 +632,8 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('clients.phone')}</label>
-                  <input
+                  <label htmlFor="clients-client-6" className="block text-slate-300 font-semibold mb-1">{t('clients.phone')}</label>
+                  <input id="clients-client-6"
                     type="text"
                     placeholder="+37060000000"
                     value={formData.phone}
@@ -642,8 +642,8 @@ export function ClientsClient({ initialClients, suggest = {} }: { initialClients
                   />
                 </div>
                 <div className="col-span-2">
-                  <label className="block text-slate-300 font-semibold mb-1">{t('clients.correspondenceEmail')}</label>
-                  <input
+                  <label htmlFor="clients-client-7" className="block text-slate-300 font-semibold mb-1">{t('clients.correspondenceEmail')}</label>
+                  <input id="clients-client-7"
                     type="text"
                     placeholder={formData.email || 'buhalterija@company.lt'}
                     value={formData.correspondenceEmail}

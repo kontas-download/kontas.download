@@ -7,7 +7,7 @@ import { rules } from '@/lib/rules';
 import { PayrollsClient, type PayrollRules } from './PayrollsClient';
 import { pageTitle } from '@/lib/i18n/page-title';
 
-export async function generateMetadata() { return { title: await pageTitle('nav.payroll') }; }
+export async function generateMetadata() { return { title: await pageTitle('payroll.title') }; }
 
 export default async function PayrollsPage() {
   await requirePageAccess();

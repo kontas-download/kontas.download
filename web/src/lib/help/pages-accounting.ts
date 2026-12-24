@@ -12,7 +12,7 @@ export const accountingPages: HelpPage[] = [
         summary: 'Automatiniai ir rankiniai buhalteriniai įrašai.',
         purpose: ['Didžiojoje knygoje matomi visi įmonės įrašai: debetas, kreditas, suma, data ir šaltinis. Iš jų sudaromas apyvartos žiniaraštis, pelno (nuostolių) ataskaita ir balansas.'],
         steps: [
-          'Atidarykite „Didžioji knyga (Žurnalas)“ ir filtruokite pagal laikotarpį ar sąskaitą.',
+          'Atidarykite „Didžioji knyga“ ir filtruokite pagal laikotarpį ar sąskaitą.',
           'Rankiniam įrašui (pvz. nusidėvėjimas, atsargų nurašymas, sukauptos sąnaudos) įveskite datą, debeto ir kredito sąskaitas, sumą ir aprašymą.',
           'Automatinius įrašus taisykite per jų šaltinio dokumentą (pardavimą, pirkimą, banko operaciją, darbo užmokestį).',
         ],
@@ -30,11 +30,11 @@ export const accountingPages: HelpPage[] = [
         ],
       },
       ru: {
-        title: 'Главная книга (журнал)',
+        title: 'Главная книга',
         summary: 'Автоматические и ручные бухгалтерские проводки.',
         purpose: ['В главной книге видны все проводки компании: дебет, кредит, сумма, дата и источник. Из них строятся оборотная ведомость, отчёт о прибыли и баланс.'],
         steps: [
-          'Откройте «Главная книга (журнал)» и отфильтруйте по периоду или счёту.',
+          'Откройте «Главная книга» и отфильтруйте по периоду или счёту.',
           'Для ручной проводки (например, амортизация, списание запасов, начисленные расходы) введите дату, счета дебета и кредита, сумму и описание.',
           'Автоматические проводки исправляйте через их исходный документ (продажа, покупка, банковская операция, зарплата).',
         ],
@@ -52,11 +52,11 @@ export const accountingPages: HelpPage[] = [
         ],
       },
       en: {
-        title: 'General ledger (journal)',
+        title: 'General ledger',
         summary: 'Automatic and manual journal entries.',
         purpose: ['The general ledger shows all company entries: debit, credit, amount, date and source. The trial balance, income statement and balance sheet are built from it.'],
         steps: [
-          'Open "General ledger (journal)" and filter by period or account.',
+          'Open "General ledger" and filter by period or account.',
           'For a manual entry (for example depreciation, stock write-off, accruals) enter the date, debit and credit accounts, amount and description.',
           'Correct automatic entries through their source document (sale, purchase, bank transaction, payroll).',
         ],
@@ -96,7 +96,7 @@ export const accountingPages: HelpPage[] = [
         ],
         rules: [
           'Ataskaitos skaičiuojamos tik iš didžiosios knygos; dokumentai be įrašų į jas nepatenka.',
-          'Grupavimas pagal sąskaitų kodų pradžią yra supaprastintas. Oficialias formas rasite puslapyje „Metinės ataskaitos (RC)“.',
+          'Grupavimas pagal sąskaitų kodų pradžią yra supaprastintas. Oficialias formas rasite puslapyje „Metinės ataskaitos“.',
           'Pelno mokestis įregistruojamas ir metai uždaromi puslapyje „Metų uždarymas“; kol mokestis neįregistruotas, ataskaitoje rodomas jo įvertis. Atidėjiniai automatiškai neskaičiuojami.',
           'Kitoje programoje per sąskaitą 390 uždarytų metų pajamos ir sąnaudos taip pat rodomos.',
         ],
@@ -120,7 +120,7 @@ export const accountingPages: HelpPage[] = [
         ],
         rules: [
           'Отчёты считаются только по главной книге; документы без проводок в них не попадают.',
-          'Группировка по началу кода счёта упрощённая. Официальные формы – на странице «Годовая отчётность (RC)».',
+          'Группировка по началу кода счёта упрощённая. Официальные формы – на странице «Годовая отчётность».',
           'Налог на прибыль проводится и год закрывается на странице «Закрытие года»; пока налог не проведён, в отчёте показывается его оценка. Резервы автоматически не рассчитываются.',
           'Доходы и расходы года, закрытого в другой программе через счёт 390, тоже показываются.',
         ],
@@ -144,7 +144,7 @@ export const accountingPages: HelpPage[] = [
         ],
         rules: [
           'Reports are computed only from the general ledger; documents without entries are not included.',
-          'Grouping by account code prefix is simplified. The official forms are on the "Annual statements (RC)" page.',
+          'Grouping by account code prefix is simplified. The official forms are on the "Annual statements" page.',
           'The corporate income tax is posted and the year is closed on the "Year-end closing" page; until the tax is posted the report shows an estimate. Provisions are not calculated automatically.',
           'The income and expenses of a year closed in another program through account 390 are shown as well.',
         ],
@@ -406,7 +406,7 @@ export const accountingPages: HelpPage[] = [
         ],
         steps: [
           'Uždarykite metus: įregistruokite pelno mokestį ir užrakinkite laikotarpį („Metų uždarymas“).',
-          'Atidarykite „Metinės ataskaitos (RC)“, pasirinkite metus ir formas: 38 VAS mažajai bendrijai, IĮ ar ūkinei bendrijai arba trumpą balansą labai mažai įmonei.',
+          'Atidarykite „Metinės ataskaitos“, pasirinkite metus ir formas: 38 VAS mažajai bendrijai, IĮ ar ūkinei bendrijai arba trumpą balansą labai mažai įmonei.',
           'Peržiūrėkite patikrinimus ir sąskaitų eilutes. Permokas ir avansus priskirkite tinkamai eilutei.',
           'Įrašykite pasirašančius asmenis ir aiškinamojo rašto tekstą, išsaugokite ir peržiūrėkite PDF projektą.',
           'Kai rinkinį patvirtina narių ar akcininkų susirinkimas, įrašykite datą ir protokolą. Tada atsisiųskite PDF, pasirašykite ir pateikite registrui.',
@@ -438,7 +438,7 @@ export const accountingPages: HelpPage[] = [
         ],
         steps: [
           'Закройте год: проведите налог на прибыль и заблокируйте период («Закрытие года»).',
-          'Откройте «Годовая отчётность (RC)», выберите год и формы: 38 VAS для MB, IĮ или товарищества либо краткий баланс для очень малой компании.',
+          'Откройте «Годовая отчётность», выберите год и формы: 38 VAS для MB, IĮ или товарищества либо краткий баланс для очень малой компании.',
           'Просмотрите проверки и строки счетов. Переплаты и авансы отнесите к подходящей строке.',
           'Впишите подписывающих лиц и текст пояснительной записки, сохраните и просмотрите проект PDF.',
           'Когда комплект утвердит собрание участников или акционеров, впишите дату и протокол. Затем скачайте PDF, подпишите и подайте в регистр.',
@@ -470,7 +470,7 @@ export const accountingPages: HelpPage[] = [
         ],
         steps: [
           'Close the year: post the corporate income tax and lock the period ("Year-end closing").',
-          'Open "Annual statements (RC)", choose the year and the forms: 38 VAS for an MB, a sole proprietorship or a partnership, or the short balance sheet for a very small company.',
+          'Open "Annual statements", choose the year and the forms: 38 VAS for an MB, a sole proprietorship or a partnership, or the short balance sheet for a very small company.',
           'Review the checks and the lines of the accounts. Move overpayments and prepayments to the right line.',
           'Enter the signatories and the text of the notes, save and look through the draft PDF.',
           'When the meeting of members or shareholders approves the set, enter the date and the minutes. Then download the PDF, sign it and file it with the register.',

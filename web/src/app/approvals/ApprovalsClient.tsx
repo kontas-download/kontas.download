@@ -108,7 +108,7 @@ export function ApprovalsClient({ companyId }: { companyId: number }) {
       </section>
       <section aria-labelledby="others" className={card}><h2 id="others" className="text-lg font-semibold text-white">{t('approvals.others')}</h2>{list(queue.filter(r => !r.mine && r.state === 'PENDING'), 'approvals.noneOthers')}</section>
       <section aria-labelledby="rejected" className={card}><h2 id="rejected" className="text-lg font-semibold text-white">{t('approvals.rejected')}</h2>{list(queue.filter(r => r.state === 'REJECTED'), 'approvals.noneRejected')}</section>
-      <section aria-labelledby="route" className={card}>
+      <section id="approval-route" aria-labelledby="route" className={card}>
         <h2 id="route" className="text-lg font-semibold text-white">{t('approvals.route')}</h2>
         <p className="text-sm text-slate-400">{t('approvals.routeHint')}</p>
         {data.admin ? <RouteEditor data={data} companyId={companyId} onSaved={setData} />

@@ -9,13 +9,13 @@ export const systemPages: HelpPage[] = [
     text: {
       lt: {
         title: 'Įmonės ir kelių įmonių apskaita',
-        summary: 'Įmonių kūrimas, rekvizitai, PVM režimas, SMTP, perjungimas, importas ir trynimas.',
-        purpose: ['Vienoje programoje galima tvarkyti kelias įmones. Kiekvienos įmonės dokumentai, kontrahentai, bankas, nustatymai ir SMTP yra atskiri; aktyvi įmonė pasirenkama šoniniame meniu.'],
+        summary: 'Įmonių kūrimas, rekvizitai, PVM režimas, perjungimas, importas ir trynimas.',
+        purpose: ['Vienoje programoje galima tvarkyti kelias įmones. Kiekvienos įmonės dokumentai, kontrahentai, bankas, nustatymai ir paštas yra atskiri; aktyvi įmonė pasirenkama šoniniame meniu.'],
         steps: [
-          'Atidarykite „Įmonių valdymas“ ir sukurkite naują įmonę (pavadinimas privalomas).',
+          'Atidarykite Nustatymai → Įmonės ir sukurkite naują įmonę (pavadinimas privalomas).',
           'Redaguokite rekvizitus: kodas, PVM kodas, adresas, el. paštas, telefonas, banko pavadinimas, IBAN, SWIFT/BIC.',
           'Nustatykite PVM režimą (PVM mokėtojas / ne mokėtojas / SVS) ir jo galiojimo datą.',
-          'Nustatykite SMTP (mygtukas kortelėje), jei siųsite sąskaitas.',
+          'Nustatykite paštą (Nustatymai → Paštas), jei siųsite sąskaitas.',
           'Laikotarpio uždarymą ir audito žurnalą rasite kortelės apskaitos kontrolės lange.',
           'Perjunkite aktyvią įmonę mygtuku kortelėje arba šoniniame meniu.',
           'Duomenis iš JSON atsarginės kopijos galite importuoti į pasirinktą įmonę.',
@@ -34,13 +34,13 @@ export const systemPages: HelpPage[] = [
       },
       ru: {
         title: 'Компании и учёт нескольких компаний',
-        summary: 'Создание компаний, реквизиты, режим PVM, SMTP, переключение, импорт и удаление.',
-        purpose: ['В одной программе можно вести несколько компаний. Документы, контрагенты, банк, настройки и SMTP каждой компании раздельны; активная компания выбирается в боковом меню.'],
+        summary: 'Создание компаний, реквизиты, режим PVM, переключение, импорт и удаление.',
+        purpose: ['В одной программе можно вести несколько компаний. Документы, контрагенты, банк, настройки и почта каждой компании раздельны; активная компания выбирается в боковом меню.'],
         steps: [
-          'Откройте «Управление компаниями» и создайте новую компанию (название обязательно).',
+          'Откройте Настройки → Компании и создайте новую компанию (название обязательно).',
           'Отредактируйте реквизиты: код, PVM-код, адрес, e-mail, телефон, название банка, IBAN, SWIFT/BIC.',
           'Задайте режим PVM (плательщик / неплательщик / SVS) и дату начала его действия.',
-          'Настройте SMTP (кнопка в карточке), если будете отправлять счета.',
+          'Настройте почту (Настройки → Почта), если будете отправлять счета.',
           'Закрытие периода и журнал аудита находятся в окне учётного контроля карточки.',
           'Переключите активную компанию кнопкой в карточке или в боковом меню.',
           'Данные из резервной копии JSON можно импортировать в выбранную компанию.',
@@ -59,13 +59,13 @@ export const systemPages: HelpPage[] = [
       },
       en: {
         title: 'Companies and multi-company accounting',
-        summary: 'Creating companies, details, VAT mode, SMTP, switching, import and deletion.',
-        purpose: ['One installation can keep several companies. Each company\'s documents, counterparties, bank, settings and SMTP are separate; the active company is chosen in the sidebar.'],
+        summary: 'Creating companies, details, VAT mode, switching, import and deletion.',
+        purpose: ['One installation can keep several companies. Each company\'s documents, counterparties, bank, settings and mail are separate; the active company is chosen in the sidebar.'],
         steps: [
-          'Open "Company management" and create a new company (name is required).',
+          'Open Settings → Companies and create a new company (name is required).',
           'Edit the details: code, VAT code, address, e-mail, phone, bank name, IBAN, SWIFT/BIC.',
           'Set the VAT mode (VAT payer / non-payer / SVS) and its effective date.',
-          'Configure SMTP (button on the card) if you will e-mail invoices.',
+          'Set up the mail (Settings → Mail) if you will e-mail invoices.',
           'Period locking and the audit log are in the accounting control window of the card.',
           'Switch the active company with the button on the card or in the sidebar.',
           'Data from a JSON backup can be imported into a chosen company.',
@@ -95,7 +95,7 @@ export const systemPages: HelpPage[] = [
         summary: 'Laikotarpio užrakinimas, pakeitimų žurnalas ir dokumentų numerių unikalumas.',
         purpose: ['Apskaitos kontrolė apsaugo jau deklaruotus ar patikrintus laikotarpius nuo pakeitimų ir registruoja kiekvieną dokumentų pakeitimą.'],
         steps: [
-          'Įmonių valdyme atidarykite įmonės apskaitos kontrolės langą.',
+          'Skyriuje Nustatymai → Įmonės atidarykite įmonės apskaitos kontrolės langą.',
           'Nurodykite datą „uždaryta iki“ ir pakeitimo priežastį, išsaugokite.',
           'Norėdami atidaryti laikotarpį, pakeiskite datą (tuščia data atidaro visus laikotarpius) ir nurodykite priežastį.',
           'Peržiūrėkite pakeitimų įvykius tame pačiame lange.',
@@ -165,7 +165,7 @@ export const systemPages: HelpPage[] = [
         summary: 'Nuoseklios SQLite duomenų bazės kopijos ir šifravimo rakto saugojimas.',
         purpose: ['Visi duomenys saugomi vienoje SQLite duomenų bazėje serveryje. Atsarginės kopijos daromos serverio administratoriaus įrankiu, ne iš naršyklės.'],
         steps: [
-          'Administratorius gali atsisiųsti nuoseklią visos duomenų bazės kopiją adresu /api/admin/backup (mygtukas „Atsisiųsti visos duomenų bazės kopiją“ puslapyje „Įmonių valdymas“). Kopiją galima daryti ir komanda: docker exec kontas-app node -e "const D=require(\'better-sqlite3\');new D(\'/app/prisma/dev.db\',{readonly:true}).backup(\'/tmp/b.db\').then(()=>console.log(\'ok\'))" && docker cp kontas-app:/tmp/b.db ./kopija.db',
+          'Administratorius gali atsisiųsti nuoseklią visos duomenų bazės kopiją adresu /api/admin/backup (mygtukas „Atsisiųsti visos duomenų bazės kopiją“ skyriuje Nustatymai → Programa). Kopiją galima daryti ir komanda: docker exec kontas-app node -e "const D=require(\'better-sqlite3\');new D(\'/app/prisma/dev.db\',{readonly:true}).backup(\'/tmp/b.db\').then(()=>console.log(\'ok\'))" && docker cp kontas-app:/tmp/b.db ./kopija.db',
           'Nekopijuokite veikiančios duomenų bazės failo paprastu failų kopijavimu: naudokite aukščiau pateiktą kopijavimo būdą arba prieš kopijuodami sustabdykite programą.',
           'Kopija sukuriama aplanke backups/database ir patikrinama PRAGMA integrity_check.',
           'Prieš duomenų migracijas ar masinius taisymus visada padarykite kopiją.',
@@ -174,12 +174,12 @@ export const systemPages: HelpPage[] = [
         rules: [
           'Kopija daroma SQLite backup mechanizmu iš veikiančios bazės tik skaitymo režimu, todėl ji nuosekli.',
           'Neatidarykite veikiančios bazės vienu metu iš Windows ir Linux; prieš taisant duomenis iš serverio pusės sustabdykite programą.',
-          'SMTP slaptažodžių šifravimo raktas (SMTP_ENCRYPTION_KEY) ir .env failas į kopiją neįeina ir neturi patekti į Git; saugokite juos atskirai ir saugiai.',
+          'Pašto slaptažodžių šifravimo raktas (SMTP_ENCRYPTION_KEY) ir .env failas į kopiją neįeina ir neturi patekti į Git; saugokite juos atskirai ir saugiai.',
           'Kopijoje yra asmens duomenų – saugokite ją pagal BDAR reikalavimus.',
         ],
         mistakes: [
           'Kopijuojamas veikiančios bazės failas tiesiogiai (be backup mechanizmo) – kopija gali būti nenuosekli.',
-          'Prarandamas šifravimo raktas – tada išsaugotų SMTP slaptažodžių nebeįmanoma perskaityti, juos tektų įvesti iš naujo.',
+          'Prarandamas šifravimo raktas – tada išsaugotų pašto slaptažodžių nebeįmanoma perskaityti, juos tektų įvesti iš naujo.',
         ],
       },
       ru: {
@@ -187,7 +187,7 @@ export const systemPages: HelpPage[] = [
         summary: 'Согласованные копии базы SQLite и хранение ключа шифрования.',
         purpose: ['Все данные хранятся в одной базе SQLite на сервере. Резервные копии делает администратор сервера инструментом, а не из браузера.'],
         steps: [
-          'Администратор может скачать согласованную копию всей базы по адресу /api/admin/backup (кнопка «Скачать копию всей базы» на странице «Управление компаниями»). Копию можно сделать и командой: docker exec kontas-app node -e "const D=require(\'better-sqlite3\');new D(\'/app/prisma/dev.db\',{readonly:true}).backup(\'/tmp/b.db\').then(()=>console.log(\'ok\'))" && docker cp kontas-app:/tmp/b.db ./kopija.db',
+          'Администратор может скачать согласованную копию всей базы по адресу /api/admin/backup (кнопка «Скачать копию всей базы» в разделе Настройки → Программа). Копию можно сделать и командой: docker exec kontas-app node -e "const D=require(\'better-sqlite3\');new D(\'/app/prisma/dev.db\',{readonly:true}).backup(\'/tmp/b.db\').then(()=>console.log(\'ok\'))" && docker cp kontas-app:/tmp/b.db ./kopija.db',
           'Не копируйте файл работающей базы обычным копированием файлов: используйте способ выше или остановите программу перед копированием.',
           'Копия создаётся в папке backups/database и проверяется PRAGMA integrity_check.',
           'Перед миграциями данных или массовыми исправлениями всегда делайте копию.',
@@ -196,12 +196,12 @@ export const systemPages: HelpPage[] = [
         rules: [
           'Копия делается механизмом backup SQLite из работающей базы в режиме только чтения, поэтому она согласованна.',
           'Не открывайте рабочую базу одновременно из Windows и Linux; перед исправлением данных со стороны хоста остановите приложение.',
-          'Ключ шифрования SMTP-паролей (SMTP_ENCRYPTION_KEY) и файл .env в копию не входят и не должны попадать в Git; храните их отдельно и надёжно.',
+          'Ключ шифрования паролей почты (SMTP_ENCRYPTION_KEY) и файл .env в копию не входят и не должны попадать в Git; храните их отдельно и надёжно.',
           'Копия содержит персональные данные — храните её по требованиям GDPR.',
         ],
         mistakes: [
           'Прямое копирование файла работающей базы (без механизма backup) — копия может быть несогласованной.',
-          'Потеря ключа шифрования — сохранённые SMTP-пароли станет невозможно прочитать, их придётся ввести заново.',
+          'Потеря ключа шифрования — сохранённые пароли почты станет невозможно прочитать, их придётся ввести заново.',
         ],
       },
       en: {
@@ -209,7 +209,7 @@ export const systemPages: HelpPage[] = [
         summary: 'Consistent SQLite database backups and keeping the encryption key.',
         purpose: ['All data is stored in one SQLite database on the server. Backups are made by the server administrator with a tool, not from the browser.'],
         steps: [
-          'An administrator can download a consistent copy of the whole database at /api/admin/backup (the "Download a copy of the whole database" button on the Company management page). You can also make a copy with the command: docker exec kontas-app node -e "const D=require(\'better-sqlite3\');new D(\'/app/prisma/dev.db\',{readonly:true}).backup(\'/tmp/b.db\').then(()=>console.log(\'ok\'))" && docker cp kontas-app:/tmp/b.db ./kopija.db',
+          'An administrator can download a consistent copy of the whole database at /api/admin/backup (the "Download a copy of the whole database" button in Settings → Program). You can also make a copy with the command: docker exec kontas-app node -e "const D=require(\'better-sqlite3\');new D(\'/app/prisma/dev.db\',{readonly:true}).backup(\'/tmp/b.db\').then(()=>console.log(\'ok\'))" && docker cp kontas-app:/tmp/b.db ./kopija.db',
           'Do not copy the file of a running database with a plain file copy: use the method above or stop the program before copying.',
           'The copy is created in backups/database and checked with PRAGMA integrity_check.',
           'Always make a backup before data migrations or bulk repairs.',
@@ -218,12 +218,12 @@ export const systemPages: HelpPage[] = [
         rules: [
           'The copy uses the SQLite backup mechanism on the running database in read-only mode, so it is consistent.',
           'Never open the live database from Windows and Linux at the same time; stop the application before host-side data repairs.',
-          'The SMTP password encryption key (SMTP_ENCRYPTION_KEY) and the .env file are not part of the backup and must stay out of Git; keep them separately and securely.',
+          'The mail password encryption key (SMTP_ENCRYPTION_KEY) and the .env file are not part of the backup and must stay out of Git; keep them separately and securely.',
           'The backup contains personal data: keep it in line with the GDPR.',
         ],
         mistakes: [
           'Copying the live database file directly (without the backup mechanism): the copy may be inconsistent.',
-          'Losing the encryption key: saved SMTP passwords can then no longer be read and must be entered again.',
+          'Losing the encryption key: saved mail passwords can then no longer be read and must be entered again.',
         ],
       },
     },
@@ -235,19 +235,19 @@ export const systemPages: HelpPage[] = [
     sources: ['vmi-eds'],
     text: {
       lt: {
-        title: 'API nustatymai',
-        summary: 'Prisijungimai prie dokumentų atpažinimo, VMI EDS, Sodros EDAS ir programos adresas.',
+        title: 'Prijungimai',
+        summary: 'Dokumentų atpažinimas, bankas, VMI EDS, i.MAS ir Sodros EDAS.',
         purpose: [
-          'Skiltyje Nustatymai → API vienoje vietoje laikomi prisijungimai prie išorinių sistemų aktyviai įmonei: dokumentų atpažinimo raktas, VMI EDS ir Sodros EDAS duomenų perdavimo vartotojai. Registrų centras ir bankų API kol kas tik aprašyti.',
+          'Skiltyje Nustatymai → Prijungimai vienoje vietoje laikomi prisijungimai prie išorinių sistemų aktyviai įmonei: dokumentų atpažinimo raktas, bankas, VMI EDS, i.MAS ir Sodros EDAS. Viršuje rodoma kiekvieno prijungimo būsena: veikia, įjungta, nebaigta, klaida ar nenustatyta.',
           'Slaptažodžiai ir raktai saugomi užšifruoti, po išsaugojimo niekada nerodomi ir į įmonės eksporto paketą neįtraukiami.',
         ],
         steps: [
-          'Atidarykite Nustatymai → API.',
+          'Atidarykite Nustatymai → Prijungimai.',
           'Dokumentų atpažinimas: įveskite raktą, pasirinkite modelį ir, jei reikia, mėnesio limitą.',
           'VMI i.MAS (i.SAF): programa parengia sertifikato užklausą (CSR); įmonės atstovas i.MAS portale („Nustatymai“ → „Žiniatinklio paslaugos“) pagal ją gauna sertifikatą (.crt) ir įkelia jį čia. Privatusis raktas saugomas užšifruotas. Prieš baigiantis galiojimui parenkite naują užklausą.',
           'VMI EDS: įmonės atstovas EDS skyriuje „Nustatymai“ → „Mano duomenys“ pažymi, kad naudos žiniatinklio paslaugą, ir sukuria duomenų perdavimo vardą bei slaptažodį. Įveskite juos čia, įjunkite siuntimą ir paspauskite „Tikrinti prisijungimą“.',
           'Sodra EDAS: EDAS skyriuje „Naudotojo nustatymai“ pažymėkite pranešimų teikimą per tinklinę sąsają ir sugeneruokite slaptažodį. Įveskite duomenis čia, įjunkite siuntimą ir patikrinkite prisijungimą.',
-          'Programos adresas: nurodykite viešą programos adresą (pvz., https://apskaita.example.lt); jis naudojamas nuorodoms priminimų laiškuose.',
+          'Programos adresas (Nustatymai → Programa): nurodykite viešą programos adresą (pvz., https://apskaita.example.lt); jis naudojamas nuorodoms priminimų laiškuose.',
         ],
         rules: [
           'Programa pati nieko nesiunčia: kiekvieną failą siunčiate mygtuku mokesčių kalendoriuje arba Sodros pranešimų puslapyje. Kol siuntimas išjungtas, į EDS ir EDAS nesikreipiama. Po 5 neteisingų slaptažodžių EDS vartotoją užblokuoja 30 minučių, o EDAS paslaugą išjungia, kol ją vėl įjungsite EDAS.',
@@ -260,19 +260,19 @@ export const systemPages: HelpPage[] = [
         ],
       },
       ru: {
-        title: 'Настройки API',
-        summary: 'Подключения к распознаванию документов, VMI EDS, Sodra EDAS и адрес программы.',
+        title: 'Подключения',
+        summary: 'Распознавание документов, банк, VMI EDS, i.MAS и Sodra EDAS.',
         purpose: [
-          'В разделе Настройки → API в одном месте хранятся подключения к внешним системам для активной компании: ключ распознавания документов, пользователи передачи данных VMI EDS и Sodra EDAS. Центр регистров и API банков пока только описаны.',
+          'В разделе Настройки → Подключения в одном месте хранятся подключения к внешним системам для активной компании: ключ распознавания документов, пользователи передачи данных VMI EDS и Sodra EDAS. Вверху показано состояние каждого подключения: работает, включено, не закончено, ошибка или не настроено.',
           'Пароли и ключи хранятся в зашифрованном виде, после сохранения не показываются и в пакет экспорта компании не включаются.',
         ],
         steps: [
-          'Откройте Настройки → API.',
+          'Откройте Настройки → Подключения.',
           'Распознавание документов: введите ключ, выберите модель и при необходимости месячный лимит.',
           'VMI i.MAS (i.SAF): программа готовит запрос на сертификат (CSR); представитель компании в портале i.MAS («Nustatymai» → «Žiniatinklio paslaugos») получает по нему сертификат (.crt) и загружает его сюда. Закрытый ключ хранится в зашифрованном виде. До окончания срока подготовьте новый запрос.',
           'VMI EDS: представитель компании в разделе EDS «Nustatymai» → «Mano duomenys» отмечает использование веб-службы и создаёт имя и пароль для передачи данных. Введите их здесь, включите отправку и нажмите «Проверить подключение».',
           'Sodra EDAS: в разделе EDAS «Naudotojo nustatymai» отметьте подачу через сетевой интерфейс и сгенерируйте пароль. Введите данные здесь, включите отправку и проверьте подключение.',
-          'Адрес программы: укажите публичный адрес программы (например, https://apskaita.example.lt); он используется для ссылок в письмах-напоминаниях.',
+          'Адрес программы (Настройки → Программа): укажите публичный адрес программы (например, https://apskaita.example.lt); он используется для ссылок в письмах-напоминаниях.',
         ],
         rules: [
           'Программа сама ничего не отправляет: каждый файл вы отправляете кнопкой в налоговом календаре или на странице уведомлений Sodra. Пока отправка выключена, обращений к EDS и EDAS нет. После 5 неверных паролей EDS блокирует пользователя на 30 минут, а EDAS отключает службу, пока вы снова не включите её в EDAS.',
@@ -285,19 +285,19 @@ export const systemPages: HelpPage[] = [
         ],
       },
       en: {
-        title: 'API settings',
-        summary: 'Connections for document recognition, VMI EDS, Sodra EDAS and the application address.',
+        title: 'Connections',
+        summary: 'Document recognition, bank, VMI EDS, i.MAS and Sodra EDAS.',
         purpose: [
-          'Settings → API keeps the connections to external systems for the active company in one place: the document recognition key and the data-transfer users of VMI EDS and Sodra EDAS. The Centre of Registers and bank APIs are only described for now.',
+          'Settings → Connections keeps the connections to external systems for the active company in one place: the document recognition key and the data-transfer users of VMI EDS and Sodra EDAS. The list at the top shows the state of each connection: working, on, unfinished, error or not set up.',
           'Passwords and keys are stored encrypted, are never shown after saving and are not part of the company export package.',
         ],
         steps: [
-          'Open Settings → API.',
+          'Open Settings → Connections.',
           'Document recognition: enter the key, choose the model and, if needed, a monthly limit.',
           'VMI i.MAS (i.SAF): the program prepares a certificate request (CSR); a representative of the company gets a certificate (.crt) for it in the i.MAS portal ("Nustatymai" → "Žiniatinklio paslaugos") and uploads it here. The private key is stored encrypted. Prepare a new request before the certificate expires.',
           'VMI EDS: in EDS, under "Nustatymai" → "Mano duomenys", the company representative ticks the use of the web service and creates the data-transfer user name and password. Enter them here, switch sending on and press "Check the connection".',
           'Sodra EDAS: in EDAS, under "Naudotojo nustatymai", tick submission through the web service and generate a password. Enter the data here, switch sending on and check the connection.',
-          'Application address: enter the public address of the application (for example https://apskaita.example.lt); it is used for links in reminder e-mails.',
+          'Application address (Settings → Program): enter the public address of the application (for example https://apskaita.example.lt); it is used for links in reminder e-mails.',
         ],
         rules: [
           'The program sends nothing on its own: you send each file with a button in the tax calendar or on the Sodra notices page. While sending is off, EDS and EDAS are not contacted. After 5 wrong passwords EDS blocks the user for 30 minutes, and EDAS switches the service off until you switch it on again in EDAS.',

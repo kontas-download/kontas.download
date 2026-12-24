@@ -4,7 +4,7 @@ const dataTransfer: Namespace = {
   lt: {
     title: 'Duomenys ir istorija — {name}',
     exportTitle: 'Eksportas',
-    exportNote: 'Įmonės paketas: visi įmonės duomenys viename JSON faile su kontroline suma. SMTP nustatymai, naudotojai ir slaptažodžiai neįtraukiami.',
+    exportNote: 'Įmonės paketas: visi įmonės duomenys viename faile su kontroline suma. Pašto nustatymai, naudotojai ir slaptažodžiai neįtraukiami.',
     exportPackage: 'Atsisiųsti įmonės paketą',
     section_clients: 'Klientai',
     section_stock: 'Prekės',
@@ -122,7 +122,7 @@ const dataTransfer: Namespace = {
   ru: {
     title: 'Данные и история — {name}',
     exportTitle: 'Экспорт',
-    exportNote: 'Пакет компании: все данные компании в одном JSON-файле с контрольной суммой. Настройки SMTP, пользователи и пароли не включаются.',
+    exportNote: 'Пакет компании: все данные компании в одном файле с контрольной суммой. Настройки почты, пользователи и пароли не включаются.',
     exportPackage: 'Скачать пакет компании',
     section_clients: 'Клиенты',
     section_stock: 'Товары',
@@ -240,7 +240,7 @@ const dataTransfer: Namespace = {
   en: {
     title: 'Data and history — {name}',
     exportTitle: 'Export',
-    exportNote: 'Company package: all company data in one JSON file with a checksum. SMTP settings, users and passwords are not included.',
+    exportNote: 'Company package: all company data in one file with a checksum. Mail settings, users and passwords are not included.',
     exportPackage: 'Download company package',
     section_clients: 'Clients',
     section_stock: 'Stock items',

@@ -20,6 +20,7 @@ export function PurchaseBankMatches({ purchaseId, onChange }: { purchaseId?: num
   const [one, setOne] = useState<OneData | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState(false);
   const money = (n: number) => Math.abs(n).toLocaleString(LOCALES[lang], { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const load = useCallback(async () => {
@@ -91,12 +92,24 @@ export function PurchaseBankMatches({ purchaseId, onChange }: { purchaseId?: num
   }
 
   if (!list || (!list.suggestions.length && !list.drafts.length && !list.reimbursements.length)) return message ? <p role="alert" className="text-xs text-rose-300">{message}</p> : null;
+  const total = list.suggestions.length + list.drafts.length + list.reimbursements.length;
+  // One line until asked for: old unlinked payments may give hundreds of suggestions.
+  if (!shown) return (
+    <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-800 bg-sky-950/20 px-4 py-2.5 text-sm text-slate-200" aria-label={t('bank.pm.title')}>
+      <span>{t('bank.pm.collapsed', { count: total })}</span>
+      {message && <span role="status" className="text-xs text-emerald-300">{message}</span>}
+      <button type="button" aria-expanded={false} onClick={() => setShown(true)} className={btn}>{t('bank.pm.show')}</button>
+    </section>
+  );
   const reliable = list.suggestions.filter(s => s.confidence >= list.reliableThreshold).length;
   return (
     <section className="space-y-3 rounded-xl border border-sky-800 bg-sky-950/20 p-4 text-sm text-slate-200 font-sans" aria-label={t('bank.pm.title')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-bold text-white">{t('bank.pm.title')}</h2>
+        <div className="flex flex-wrap items-center gap-2">
         {reliable > 0 && <button disabled={busy} onClick={() => linkAll(reliable)} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50 transition-colors">{t('bank.pm.linkAll', { count: reliable })}</button>}
+        <button type="button" aria-expanded onClick={() => setShown(false)} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition-colors">{t('bank.pm.hide')}</button>
+        </div>
       </div>
       <p className="text-xs text-slate-400">{t('bank.pm.intro')}</p>
       {message && <p role="alert" className="text-xs text-rose-300">{message}</p>}

@@ -64,8 +64,8 @@ export function removeImas(db: Database.Database, companyId: number): PublicImas
 
 export function imasAccess(db: Database.Database, companyId: number, now = Date.now()): ImasAccess {
   const r = row(db, companyId);
-  if (!r?.certificate) throw new HttpError(400, 'i.MAS sertifikatas neįkeltas: Nustatymai → API');
-  if (r.environment === 'OFF') throw new HttpError(400, 'Siuntimas išjungtas: įjunkite jį Nustatymai → API');
+  if (!r?.certificate) throw new HttpError(400, 'i.MAS sertifikatas neįkeltas: Nustatymai → Prijungimai');
+  if (r.environment === 'OFF') throw new HttpError(400, 'Siuntimas išjungtas: įjunkite jį Nustatymai → Prijungimai');
   if (isExpired(r.validTo, now)) throw new HttpError(400, 'Sertifikato galiojimas pasibaigęs');
   return { environment: r.environment, key: decryptSecret(r.keyEncrypted, companyId), cert: r.certificate };
 }

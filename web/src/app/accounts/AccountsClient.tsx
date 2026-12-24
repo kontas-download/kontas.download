@@ -177,7 +177,7 @@ export function AccountsClient({ initialAccounts }: { initialAccounts: any[] }) 
       <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row items-center justify-between gap-4">
         <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
-          <input
+          <input aria-label={t('accounts.searchPlaceholder')}
             type="text"
             placeholder={t('accounts.searchPlaceholder')}
             value={search}
@@ -185,7 +185,7 @@ export function AccountsClient({ initialAccounts }: { initialAccounts: any[] }) 
             className="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-8 py-2 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-emerald-500"
           />
           {search && (
-            <button 
+            <button aria-label={t('common.clearSearch')} 
               onClick={() => setSearch('')}
               className="absolute right-2.5 top-2.5 text-slate-400 hover:text-white"
             >
@@ -314,7 +314,7 @@ export function AccountsClient({ initialAccounts }: { initialAccounts: any[] }) 
                 <BookOpen className="w-5 h-5 text-emerald-400" />
                 <span>{editingAcc ? t('accounts.editAccount') : t('accounts.newAccount')}</span>
               </h3>
-              <button 
+              <button aria-label={t('common.close')} 
                 onClick={() => setIsModalOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-800"
               >
@@ -331,8 +331,8 @@ export function AccountsClient({ initialAccounts }: { initialAccounts: any[] }) 
 
             <form onSubmit={handleSave} className="mt-4 space-y-4 text-xs">
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">{t('accounts.codeRequired')}</label>
-                <input
+                <label htmlFor="accounts-client-1" className="block text-slate-300 font-semibold mb-1">{t('accounts.codeRequired')}</label>
+                <input id="accounts-client-1"
                   type="text"
                   required
                   placeholder={t('accounts.placeholderCode')}
@@ -343,8 +343,8 @@ export function AccountsClient({ initialAccounts }: { initialAccounts: any[] }) 
               </div>
 
               <div>
-                <label className="block text-slate-300 font-semibold mb-1">{t('accounts.nameRequired')}</label>
-                <input
+                <label htmlFor="accounts-client-2" className="block text-slate-300 font-semibold mb-1">{t('accounts.nameRequired')}</label>
+                <input id="accounts-client-2"
                   type="text"
                   required
                   placeholder={t('accounts.placeholderName')}

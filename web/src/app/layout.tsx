@@ -3,6 +3,8 @@ import { GeistSans } from 'geist/font/sans';
 import { GeistMono } from 'geist/font/mono';
 import './globals.css';
 import { Sidebar } from '@/components/Sidebar';
+import { SectionTabs } from '@/components/SectionTabs';
+import { HashScroll } from '@/components/HashScroll';
 import { Toaster } from '@/components/Toaster';
 import { TableCards } from '@/components/TableCards';
 import { ConfirmHost } from '@/components/ConfirmHost';
@@ -32,8 +34,10 @@ export default async function RootLayout({
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-emerald-600 focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-white no-print">{t('common.skipToContent')}</a>
           <Sidebar />
           <main id="main" className="min-w-0 flex-1 overflow-x-clip bg-slate-950">
+            <SectionTabs />
             {children}
           </main>
+          <HashScroll />
           <Toaster />
           <TableCards />
           <ConfirmHost />

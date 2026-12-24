@@ -150,7 +150,7 @@ export function AssetsClient({ initialAssets, initialDefaultMethod, companyId }:
             <label className="flex flex-col gap-1">{t('assets.method')}<select className={input} value={form.method} onChange={e => set({ method: e.target.value as Method })}>{METHODS.map(m => <option key={m} value={m}>{t(`assets.${m}`)}</option>)}</select></label>
             {field(t('assets.factor'), 'decliningFactor', 'number', '0.1')}
             {field(t('assets.notes'), 'notes')}
-            {editId && <div className="sm:col-span-3 space-y-1"><div className="font-medium text-slate-100">{t('assets.overrideTitle')}</div><input className={`${input} w-full`} placeholder={t('assets.reason')} value={form.reason} onChange={e => set({ reason: e.target.value })} /></div>}
+            {editId && <div className="sm:col-span-3 space-y-1"><div className="font-medium text-slate-100">{t('assets.overrideTitle')}</div><input aria-label={t('assets.reason')} className={`${input} w-full`} placeholder={t('assets.reason')} value={form.reason} onChange={e => set({ reason: e.target.value })} /></div>}
             <div className="flex gap-2 sm:col-span-3"><button className={btn} disabled={busy} onClick={save}>{t('assets.save')}</button><button className={btn} onClick={() => { setForm(null); setEditId(null); }}>{t('assets.cancel')}</button></div>
           </div>
         )}

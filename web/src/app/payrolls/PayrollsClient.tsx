@@ -356,7 +356,7 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
             {/* Year selector */}
             <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
               <span className="text-slate-400">{t('payroll.year')}</span>
-              <select
+              <select aria-label={t('payroll.year')}
                 value={yearFilter}
                 onChange={(e) => { setYearFilter(e.target.value); setCurrentPage(1); }}
                 className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer"
@@ -372,7 +372,7 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
             {/* Month selector */}
             <div className="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-300">
               <span className="text-slate-400">{t('payroll.month')}</span>
-              <select
+              <select aria-label={t('payroll.month')}
                 value={monthFilter}
                 onChange={(e) => { setMonthFilter(e.target.value); setCurrentPage(1); }}
                 className="bg-transparent text-emerald-400 font-bold focus:outline-none cursor-pointer"
@@ -418,8 +418,8 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
         {showAdvancedFilters && (
           <div className="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 text-xs">
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('payroll.grossFrom')}</label>
-              <input
+              <label htmlFor="payrolls-client-1" className="block text-slate-400 font-medium mb-1">{t('payroll.grossFrom')}</label>
+              <input id="payrolls-client-1"
                 type="number"
                 placeholder="0.00"
                 value={minGross}
@@ -428,8 +428,8 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
               />
             </div>
             <div>
-              <label className="block text-slate-400 font-medium mb-1">{t('payroll.grossTo')}</label>
-              <input
+              <label htmlFor="payrolls-client-2" className="block text-slate-400 font-medium mb-1">{t('payroll.grossTo')}</label>
+              <input id="payrolls-client-2"
                 type="number"
                 placeholder="99999.00"
                 value={maxGross}
@@ -563,7 +563,7 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                 <Wallet className="w-5 h-5 text-emerald-400" />
                 <span>{editingPayroll ? t('payroll.modalEdit') : t('payroll.modalNew')}</span>
               </h3>
-              <button 
+              <button aria-label={t('common.close')} 
                 onClick={() => setIsModalOpen(false)}
                 className="p-1 rounded-lg text-slate-400 hover:bg-slate-800"
               >
@@ -581,8 +581,8 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
             <form onSubmit={handleSave} className="mt-4 space-y-4 overflow-y-auto pr-1 flex-1 text-xs">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('payroll.formYear')}</label>
-                  <input
+                  <label htmlFor="payrolls-client-3" className="block text-slate-300 font-semibold mb-1">{t('payroll.formYear')}</label>
+                  <input id="payrolls-client-3"
                     type="number"
                     min="2010"
                     max="2035"
@@ -593,8 +593,8 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-300 font-semibold mb-1">{t('payroll.formMonth')}</label>
-                  <input
+                  <label htmlFor="payrolls-client-4" className="block text-slate-300 font-semibold mb-1">{t('payroll.formMonth')}</label>
+                  <input id="payrolls-client-4"
                     type="number"
                     min="1"
                     max="12"
@@ -625,7 +625,7 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                     <div key={idx} className="bg-slate-950 p-2.5 rounded-lg border border-slate-800 space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <div className="basis-full sm:flex-1 sm:basis-0">
-                          <input
+                          <input aria-label={t('payroll.namePlaceholder')}
                             type="text"
                             required
                             placeholder={t('payroll.namePlaceholder')}
@@ -636,7 +636,7 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                           />
                         </div>
                         <div className="w-32">
-                          <input
+                          <input aria-label={t('payroll.namePlaceholder')}
                             type="text"
                             placeholder={t('payroll.codePlaceholder')}
                             value={emp.employeeCode}
@@ -645,7 +645,7 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                           />
                         </div>
                         <div className="w-24">
-                          <input
+                          <input aria-label={t('payroll.codePlaceholder')}
                             type="number"
                             min="0"
                             step="0.01"
@@ -657,7 +657,7 @@ export function PayrollsClient({ initialPayrolls, payrollRules, employeesList = 
                           />
                         </div>
                         {formData.employees.length > 1 && (
-                          <button
+                          <button aria-label={t('common.removeRow')}
                             type="button"
                             onClick={() => handleRemoveEmployee(idx)}
                             className="p-1 hover:text-rose-400 text-slate-500"
